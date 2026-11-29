@@ -1132,3 +1132,42 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 3. One engine trace from Grim's machine before stage 8.
 4. Decide on live monitoring in v0.
 5. December checkpoint: raise the "Database and starter book index" appetite.
+
+## November 23, 2026 (later) — Review tooling in place; baseline review found 11 issues
+
+**Conclusion:** Build stage 0b is done (PR #37, decision 11.11), and the first review of existing code found 11 real issues and no security holes.
+- **The reviewer:** one versioned file, `.claude/commands/review-pr.md`, adapted from Anthropic's code-review plugin. It has light, full and baseline modes, a separate validating agent per finding, and keeps only findings at 80%+ confidence. Its first review (PR #37 itself) caught 4 contradictions in its own setup, all fixed before merge.
+- **GitHub safety tools:** CodeQL code scanning, secret scanning with push protection, Dependabot alerts and security updates, and the dependency graph.
+- **Baseline review** (tested 6 core folders with 4 independent agents plus validators): 6 must-fix issues, 5 suggestions. Findings and fix plan: [baseline review](./quality/baseline-review-2026-11.md). The fixes are in three PRs: B (model-call reliability), C (input limits), D (eval correctness).
+- **Standing direction (Grim):** work as an elite developer, and always lay out the options with pros and cons before coding.
+
+**Next:**
+1. Triage the 13 Dependabot PRs that opened on switch-on.
+2. PR B, then C, then D.
+3. Build stage 1: test readers v2.
+
+## November 24, 2026 — Dependency updates under control
+
+**Conclusion:** The one-time backlog of 13 Dependabot PRs is cleared, and new rules keep future volume to about 0–2 PRs a week.
+- **Merged:** the routine updates (Next.js 16.4.6, React 19.3.1, GitHub actions v7) and 4 grouped security fixes. Checks were green and a light review found no breaking changes.
+- **Held back on purpose:** TypeScript 7 (the linting tools don't support it yet) and Node type definitions 26 (we run Node 22). The reasons are in [dependencies](./engineering/dependencies.md).
+- **New rules (PR #51):** security fixes arrive as one grouped PR, and major versions are never automatic. Grim turned on GitHub's "Grouped security updates" setting.
+- **Plan:** a smoke test on previews goes in alongside live monitoring, before the friend test (PR #53).
+
+**Next:**
+1. PR B: model-call reliability.
+2. PRs C and D.
+
+## November 29, 2026 — PR B: model calls recover from drops and stalls
+
+**Conclusion:** A temporary model-call failure now retries that one call once, every outside call has a time limit, and any unexpected failure returns the clean error body (decision 6.29).
+- **Limits:** each streamed call stops after 30s of silence or 120s in total. These are starting values, to be checked against the engine trace.
+- **Retry:** only temporary failures (dropped connection, stall, unreadable stream, overloaded or server fault), once, after a 1s pause, and only in the first 150s of a request. Searches already done are kept, and picks from the failed try are dropped. A request rejected as wrong is never retried.
+- **Safety net:** the route returns `internal_error` (500) for anything unexpected.
+- **Also fixed:** the Hardcover tag-mapping call and pool fetch now stop at 5s. The golden test now shows every outgoing call with a time limit.
+- **Checked:** 13 new offline tests (drop, stall, garble, overload, rejection, version C, time budget, safety net). 11 fail on the old code and pass now; the 12th, that a rejection isn't retried, passes on both by design. The new time-budget test runs only against the new code.
+
+**Next:**
+1. Independent full review and security pass on PR B, then merge.
+2. PR C: input limits.
+3. PR D: eval correctness, before build stage 1.
