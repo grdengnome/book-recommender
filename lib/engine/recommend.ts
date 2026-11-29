@@ -43,7 +43,8 @@ import {
 } from "@/lib/engine/picks/validatePicks";
 import { writeCard } from "@/lib/engine/cards/writeCards";
 import { createPickScanner } from "@/lib/engine/picks/streamSelection";
-import { modelFor, streamModel } from "@/lib/ai/gateway";
+import { modelFor, streamModelWithRetry, type StreamResult } from "@/lib/ai/gateway";
+import type { AiMessage } from "@/lib/contracts/ai";
 import { formatShorten, shortenFields } from "@/lib/engine/cards/shortenFields";
 
 // Bounds the search_books retry loop (spec.md 5b leaves the retry judgment call
@@ -65,6 +66,29 @@ const MAX_TOOL_ROUNDS = 3;
 // be written (lib/engine/cards/writeCards.ts). Length overflow is deliberately not a failure:
 // it's repaired after the cards are written (shortenFields below).
 const MAX_GENERATION_ATTEMPTS = 3;
+
+// Limits on each streamed model call (the search loop's turns and version C's final choice;
+// decision 6.29). A stalled connection fails after a silence, so it's caught fast; the total
+// cap is a backstop for one that trickles forever. A healthy answer never goes silent this
+// long (Anthropic sends keep-alive pings), and the whole request takes ~35s today, so neither
+// limit should cut off a real answer. Revisit both with the engine trace (docs/plan.md).
+const STREAM_LIMITS = { idleTimeoutMs: 30_000, timeoutMs: 120_000 };
+// A temporary failure (dropped connection, stall, overloaded) retries that one call once,
+// keeping the searches already done, but only if enough of the request's time is left: the
+// route stops at 300s (maxDuration), and a retry can take up to STREAM_LIMITS.timeoutMs.
+const RETRY_CUTOFF_MS = 150_000;
+// The time budget is measured from when the engine started this request.
+type StartedAt = number;
+const retryAllowed = (startedAt: StartedAt) => () => performance.now() - startedAt < RETRY_CUTOFF_MS;
+
+// One plain log line and trace entry per failed try of a streamed call. The detail never
+// reaches the response.
+function noteStreamFailures(where: string, call: StreamResult, trace: RequestTrace, stage: "C" | "S"): void {
+  for (const failure of call.failures) {
+    console.error(`recommend: model call failed in ${where}: ${failure}`);
+    trace.add(stage, { kind: "model_call_failed", detail: failure });
+  }
+}
 
 // Hardcover pre-fetch — spec.md 5b, architecture decided 2026-08-19 (docs/progress-log.md):
 // fixed pre-fetch derived from the taste description up front, intentionally asymmetric
@@ -189,7 +213,14 @@ function errorText(err: unknown): string {
 // Error body for the screens (spec.md §4b): a stable code to pick the error state from, and
 // a plain message. Upstream detail (the Anthropic error, model text) stays in the server log
 // and the trace, never in the response.
-export type ErrorCode = "misconfigured" | "bad_request" | "upstream_error" | "no_grounded_picks" | "not_enough_books";
+// internal_error: an unexpected failure inside our own code, caught by the route's safety net.
+export type ErrorCode =
+  | "misconfigured"
+  | "bad_request"
+  | "upstream_error"
+  | "no_grounded_picks"
+  | "not_enough_books"
+  | "internal_error";
 export function errorBody(code: ErrorCode, message: string) {
   return { error: { code, message } };
 }
@@ -225,6 +256,7 @@ export interface RecommendResult {
 // The whole recommendation pipeline for one reader. The caller (app/api/recommend/route.ts)
 // has already checked the request and that the AI gateway is configured.
 export async function recommend({ tasteDescription, length, avoid = [], evalTag = null }: RecommendInput): Promise<RecommendResult> {
+  const startedAt: StartedAt = performance.now();
   // TEMPORARY (query-tracing session, 2026-08-03): optional eval-case tag, only
   // ever set by the eval driver script. Absent in normal use, where this is a
   // no-op passthrough — does not affect retrieval, dedupe, or shuffle behavior.
@@ -247,7 +279,7 @@ export async function recommend({ tasteDescription, length, avoid = [], evalTag 
   // the Hardcover pre-fetch is shared since it depends only on tasteDescription.
   for (let attempt = 1; attempt <= MAX_GENERATION_ATTEMPTS; attempt++) {
     const attemptTrace = trace.with({ attempt });
-    const generation = await generateOnce(tasteDescription, hardcoverPoolPromise, attemptTrace, length, avoid);
+    const generation = await generateOnce(tasteDescription, hardcoverPoolPromise, attemptTrace, startedAt, length, avoid);
     if (!generation.ok) return respond(trace, generation.body, generation.status);
 
     if (generation.status === "ready") {
@@ -322,12 +354,14 @@ type PickOutcome =
 // object completes, that pick is checked (contract, grounding), looked up in its catalog and
 // its card written, while the rest of the selection is still arriving. Once the stream ends,
 // the full answer is checked (finished, exactly 3 picks) and every pick's outcome collected.
-// An Anthropic API failure ends the request — API failures are not retried here — with a
-// generic error body; the detail goes to the server log and the trace.
+// A temporary model-call failure retries that one call (streamModelWithRetry; decision 6.29). A
+// failure that remains ends the request with a generic error body; the detail goes to the
+// server log and the trace.
 async function generateOnce(
   tasteDescription: string,
   hardcoverPoolPromise: Promise<HardcoverBookCandidate[]>,
   trace: RequestTrace,
+  startedAt: StartedAt,
   length?: LengthBand,
   avoid: string[] = [],
 ): Promise<GenerationResult> {
@@ -366,19 +400,36 @@ async function generateOnce(
 
     // Picks that arrive in this round's text start their pipeline at once. A round that
     // ends in tool_use instead discards them (none observed: the text is the final answer).
-    const roundOutcomes: Promise<PickOutcome>[] = [];
-    const callStart = performance.now();
-    const arrivals: number[] = [];
-    const arrivedTitles: string[] = [];
-    // Version C's search call lists finalists, not picks: nothing starts until the final choice.
-    const scan = mode === "shortlist" ? () => {} : createPickScanner((raw, index) => {
-      arrivals.push(Math.round(performance.now() - callStart));
-      const earlierTitles = arrivedTitles.slice();
-      const title = (raw as { poolTitle?: unknown } | null)?.poolTitle;
-      if (typeof title === "string" && title.trim()) arrivedTitles.push(title.trim());
-      roundOutcomes.push(runPick(tasteDescription, raw, index, seenCandidates, earlierTitles, roundTrace, avoid));
-    });
-    const streamed = await streamModel(requestBody, scan);
+    // Each try of the call starts fresh, so picks from a try that failed are dropped (their
+    // pipelines finish on their own and never reject).
+    let roundOutcomes: Promise<PickOutcome>[] = [];
+    let callStart = performance.now();
+    let arrivals: number[] = [];
+    let arrivedTitles: string[] = [];
+    const startAttempt = () => {
+      roundOutcomes = [];
+      arrivals = [];
+      arrivedTitles = [];
+      callStart = performance.now();
+      // Version C's search call lists finalists, not picks: nothing starts until the final choice.
+      return mode === "shortlist" ? () => {} : createPickScanner((raw, index) => {
+        arrivals.push(Math.round(performance.now() - callStart));
+        const earlierTitles = arrivedTitles.slice();
+        const title = (raw as { poolTitle?: unknown } | null)?.poolTitle;
+        if (typeof title === "string" && title.trim()) arrivedTitles.push(title.trim());
+        roundOutcomes.push(runPick(tasteDescription, raw, index, seenCandidates, earlierTitles, roundTrace, avoid));
+      });
+    };
+    const call = await streamModelWithRetry(requestBody, startAttempt, { ...STREAM_LIMITS, canRetry: retryAllowed(startedAt) });
+    noteStreamFailures("the search loop", call, roundTrace, "C");
+    const streamed = call.response;
+    if (!streamed) {
+      return {
+        ok: false,
+        status: 502,
+        body: errorBody("upstream_error", "The recommendation service is unavailable. Please try again."),
+      };
+    }
     data = streamed.data;
     // Snapshotted now, before `messages` grows: this is exactly what this call sent.
     roundTrace.modelCall("C", {
@@ -477,7 +528,7 @@ async function generateOnce(
   // Version C (decision 6.13): the search call's answer is the shortlist; the final choice runs
   // now and its picks go through the same checks below as a one-call selection's.
   if (mode === "shortlist" && data?.stop_reason === "end_turn" && !(length && seenCandidates.size < 3)) {
-    const stage = await chooseFromShortlist(tasteDescription, data, seenCandidates, trace, avoid);
+    const stage = await chooseFromShortlist(tasteDescription, data, seenCandidates, trace, startedAt, avoid);
     if (stage.kind === "rejected") return { ok: true, status: "rejected", detail: stage.detail };
     if (stage.kind === "error") return { ok: false, status: 502, body: errorBody("upstream_error", "The recommendation service is unavailable. Please try again.") };
     data = stage.data;
@@ -556,7 +607,7 @@ async function generateOnce(
 // the final choice. Picks start their pipelines as they arrive, grounded against the shortlist
 // only, so a final pick can't come from outside it.
 type ShortlistStage =
-  | { kind: "ok"; data: Awaited<ReturnType<typeof streamModel>>["data"]; outcomes: Promise<PickOutcome>[] }
+  | { kind: "ok"; data: AiMessage; outcomes: Promise<PickOutcome>[] }
   | { kind: "rejected"; detail: string }
   | { kind: "error" };
 
@@ -565,6 +616,7 @@ async function chooseFromShortlist(
   searchAnswer: { content?: unknown[] },
   seen: SeenCandidates,
   trace: RequestTrace,
+  startedAt: StartedAt,
   avoid: string[],
 ): Promise<ShortlistStage> {
   const text = String((searchAnswer.content as Array<{ type: string; text?: string }> | undefined)?.find((b) => b.type === "text")?.text ?? "");
@@ -603,16 +655,25 @@ async function chooseFromShortlist(
 
   const restricted = shortlistAsSeen(shortlist.finalists);
   const body = finalChoiceRequest(tasteDescription, shortlistText);
-  const outcomes: Promise<PickOutcome>[] = [];
-  const arrivedTitles: string[] = [];
-  const callStart = performance.now();
-  const scan = createPickScanner((raw, index) => {
-    const earlierTitles = arrivedTitles.slice();
-    const title = (raw as { poolTitle?: unknown } | null)?.poolTitle;
-    if (typeof title === "string" && title.trim()) arrivedTitles.push(title.trim());
-    outcomes.push(runPick(tasteDescription, raw, index, restricted, earlierTitles, trace, avoid));
-  });
-  const streamed = await streamModel(body, scan);
+  // Each try starts fresh, as in the search loop: picks from a failed try are dropped.
+  let outcomes: Promise<PickOutcome>[] = [];
+  let arrivedTitles: string[] = [];
+  let callStart = performance.now();
+  const startAttempt = () => {
+    outcomes = [];
+    arrivedTitles = [];
+    callStart = performance.now();
+    return createPickScanner((raw, index) => {
+      const earlierTitles = arrivedTitles.slice();
+      const title = (raw as { poolTitle?: unknown } | null)?.poolTitle;
+      if (typeof title === "string" && title.trim()) arrivedTitles.push(title.trim());
+      outcomes.push(runPick(tasteDescription, raw, index, restricted, earlierTitles, trace, avoid));
+    });
+  };
+  const call = await streamModelWithRetry(body, startAttempt, { ...STREAM_LIMITS, canRetry: retryAllowed(startedAt) });
+  noteStreamFailures("the final choice", call, trace, "S");
+  const streamed = call.response;
+  if (!streamed) return { kind: "error" };
   trace.modelCall("S", { model: body.model, request: body, response: streamed.data, httpStatus: streamed.status, ms: Math.round(performance.now() - callStart) });
   if (!streamed.ok) {
     console.error(`recommend: Anthropic API error ${streamed.status} in the final choice: ${JSON.stringify(streamed.data?.error ?? streamed.data).slice(0, 300)}`);

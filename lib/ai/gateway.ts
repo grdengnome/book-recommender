@@ -5,7 +5,7 @@
 // that serves the model (lib/ai/models.ts) and hands the request over unchanged. So changing
 // which model does a job is one line in lib/ai/slots.ts (or one override setting), and adding
 // a provider is one new adapter here; no engine file changes.
-import type { AiCallOptions, AiJob, AiProvider, AiRequestBody, AiResponse, ProviderId } from "../contracts/ai";
+import type { AiCallOptions, AiJob, AiProvider, AiRequestBody, AiResponse, AiStreamOptions, ProviderId } from "../contracts/ai";
 import { anthropicProvider } from "./anthropic";
 import { MODELS } from "./models";
 import { AI_SLOTS } from "./slots";
@@ -52,6 +52,65 @@ export function callModel(body: AiRequestBody, options?: AiCallOptions): Promise
   return providerFor(body.model).send(body, options);
 }
 
-export function streamModel(body: AiRequestBody, onText?: (delta: string) => void): Promise<AiResponse> {
-  return providerFor(body.model).stream(body, onText);
+export function streamModel(
+  body: AiRequestBody,
+  onText?: (delta: string) => void,
+  options?: AiStreamOptions,
+): Promise<AiResponse> {
+  return providerFor(body.model).stream(body, onText, options);
+}
+
+export interface RetryOptions {
+  // Total tries, the first included (default 2: one retry).
+  attempts?: number;
+  // Pause before a retry, so a briefly overloaded service gets a moment (default 1s).
+  retryDelayMs?: number;
+  // Asked before each retry; false stops early (e.g. too little of the request's time is left).
+  canRetry?: () => boolean;
+}
+
+export interface StreamResult {
+  // The last reply received, or null if the last try failed without one (a dropped connection,
+  // a timeout); then `error` holds what it threw. A reply may be an error reply (ok: false).
+  response: AiResponse | null;
+  error: unknown;
+  // One plain line per failed try, for the server log and the trace. Never sent to readers.
+  failures: string[];
+}
+
+function describeFailure(err: unknown): string {
+  if (err instanceof Error || err instanceof DOMException) return `${err.name}: ${err.message}`;
+  return String(err);
+}
+
+// A streamed call that tries again after a temporary failure: a dropped connection, a timeout,
+// an unreadable stream, or an error reply the provider marks as temporary (overloaded, rate
+// limited, a server fault). A request rejected as wrong isn't retried: it would fail the same way.
+// startAttempt runs before each try and returns that try's text handler, so the caller can
+// throw away whatever a failed try had started. Never throws for a failed call.
+export async function streamModelWithRetry(
+  body: AiRequestBody,
+  startAttempt: (attempt: number) => ((delta: string) => void) | undefined,
+  options: AiStreamOptions & RetryOptions = {},
+): Promise<StreamResult> {
+  const { attempts = 2, retryDelayMs = 1_000, canRetry = () => true, ...streamOptions } = options;
+  const provider = providerFor(body.model);
+  const failures: string[] = [];
+  let response: AiResponse | null = null;
+  let error: unknown = null;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      response = await provider.stream(body, startAttempt(attempt), streamOptions);
+      error = null;
+      if (response.ok || !provider.isTemporaryFailure(response)) return { response, error, failures };
+      failures.push(`HTTP ${response.status} (temporary)`);
+    } catch (err) {
+      response = null;
+      error = err;
+      failures.push(describeFailure(err));
+    }
+    if (attempt === attempts || !canRetry()) break;
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+  }
+  return { response, error, failures };
 }

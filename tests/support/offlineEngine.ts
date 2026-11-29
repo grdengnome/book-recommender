@@ -221,6 +221,42 @@ function cannedAnthropic(body: any): Response {
   return reply([{ type: "text", text: JSON.stringify({ picks }) }], "end_turn");
 }
 
+// --- failures on streamed model calls (tests/model-call-reliability.test.mts) ----------------
+// Each streamed Anthropic call takes the next fault from this list, if any, instead of its
+// normal answer: drop (the connection dies mid-answer), garbled (an unreadable event), stall
+// (it starts, then goes silent until the caller's timeout cuts it), errorEvent (an error event
+// mid-answer, as Anthropic sends when overloaded), overloaded (a 529 reply), rejected (a 400
+// reply: a request the service refuses as wrong). null lets that call answer normally.
+export type StreamFault = "drop" | "garbled" | "stall" | "errorEvent" | "overloaded" | "rejected";
+export const streamFaults: Array<StreamFault | null> = [];
+
+async function faultyStream(fault: StreamFault, normal: Response, signal?: AbortSignal | null): Promise<Response> {
+  if (fault === "overloaded") return json({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } }, 529);
+  if (fault === "rejected") return json({ type: "error", error: { type: "invalid_request_error", message: "bad request" } }, 400);
+  const text = await normal.text();
+  const firstEvent = text.slice(0, text.indexOf("\n\n") + 2);
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      if (fault === "drop") {
+        controller.enqueue(encoder.encode(text.slice(0, Math.floor(text.length / 2))));
+        controller.error(new TypeError("terminated"));
+      } else if (fault === "garbled") {
+        controller.enqueue(encoder.encode(firstEvent + "event: content_block_delta\ndata: {not json\n\n"));
+        controller.close();
+      } else if (fault === "errorEvent") {
+        controller.enqueue(encoder.encode(firstEvent + `event: error\ndata: ${JSON.stringify({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } })}\n\n`));
+        controller.close();
+      } else {
+        // stall: the first event, then silence until the caller aborts.
+        controller.enqueue(encoder.encode(firstEvent));
+        signal?.addEventListener("abort", () => controller.error(signal.reason));
+      }
+    },
+  });
+  return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+}
+
 // --- fetch stub + capture --------------------------------------------------------------------
 // headers: as sent, with key and token values replaced by a placeholder. hasTimeout: whether the
 // request carried an abort signal (the engine's per-call timeouts).
@@ -239,7 +275,11 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
   const body = typeof init?.body === "string" ? init.body : null;
   captured.push({ url: url.href, method: init?.method ?? "GET", headers: capturedHeaders(init), hasTimeout: init?.signal != null, body });
-  if (url.hostname === "api.anthropic.com") return cannedAnthropic(JSON.parse(body!));
+  if (url.hostname === "api.anthropic.com") {
+    const request = JSON.parse(body!);
+    const fault = request.stream ? streamFaults.shift() : undefined;
+    return fault ? faultyStream(fault, cannedAnthropic(request), init?.signal) : cannedAnthropic(request);
+  }
   if (url.hostname === "api.hardcover.app") return cannedHardcover(JSON.parse(body!));
   if (url.hostname === "openlibrary.org") return cannedOpenLibrary(url);
   throw new Error(`offline check: unexpected request to ${url.href}`);

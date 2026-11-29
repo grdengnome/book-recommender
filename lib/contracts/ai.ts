@@ -43,6 +43,12 @@ export interface AiCallOptions {
   timeoutMs?: number;
 }
 
+export interface AiStreamOptions extends AiCallOptions {
+  // Aborts a streamed call that sends nothing at all for this many milliseconds (a stalled
+  // connection); the error's name is "TimeoutError". timeoutMs still caps the whole call.
+  idleTimeoutMs?: number;
+}
+
 export interface AiProvider {
   id: ProviderId;
   // A readable reason the provider can't be used (e.g. a missing key), or null if it's ready.
@@ -51,5 +57,9 @@ export interface AiProvider {
   send(body: AiRequestBody, options?: AiCallOptions): Promise<AiResponse>;
   // Same, streamed: onText receives each piece of answer text as it arrives, and the result
   // is the same message object send would have returned. The body must say stream: true.
-  stream(body: AiRequestBody, onText?: (delta: string) => void): Promise<AiResponse>;
+  // Also throws if the connection drops mid-answer or sends something unreadable.
+  stream(body: AiRequestBody, onText?: (delta: string) => void, options?: AiStreamOptions): Promise<AiResponse>;
+  // Whether an error reply is temporary (overloaded, rate-limited, a server fault), so the same
+  // request may succeed if sent again. A request the provider rejects as wrong is not.
+  isTemporaryFailure(res: AiResponse): boolean;
 }

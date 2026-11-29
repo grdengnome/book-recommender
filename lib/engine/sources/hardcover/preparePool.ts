@@ -76,8 +76,11 @@ export interface PreparePoolResult {
   poolSize: number;
 }
 
-// Exported for lib/engine/verify/lookupPickMetadata.ts. `signal` is optional so the pool
-// pre-fetch's behavior is unchanged; the pick lookup passes a timeout signal.
+// Exported for lib/engine/verify/lookupPickMetadata.ts. Every caller passes a timeout signal.
+
+// The engine stops waiting for the whole Hardcover pre-fetch after 5s (HARDCOVER_DEADLINE_MS in
+// lib/engine/recommend.ts), so this fetch stops then too instead of running on unobserved.
+const POOL_FETCH_TIMEOUT_MS = 5_000;
 export async function hcGraphql<T>(
   query: string,
   variables: Record<string, unknown>,
@@ -140,10 +143,11 @@ async function fetchTaggableCounts(tagIds: number[]): Promise<TaggableCountRow[]
         }
       }
     }`;
-  const data = await hcGraphql<{ taggable_counts: TaggableCountRow[] }>(query, {
-    tagIds,
-    limit: RAW_FETCH_LIMIT,
-  });
+  const data = await hcGraphql<{ taggable_counts: TaggableCountRow[] }>(
+    query,
+    { tagIds, limit: RAW_FETCH_LIMIT },
+    AbortSignal.timeout(POOL_FETCH_TIMEOUT_MS),
+  );
   return data.taggable_counts;
 }
 

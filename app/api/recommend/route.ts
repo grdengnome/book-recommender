@@ -1,6 +1,6 @@
 // The web front door for the recommendation engine (spec.md §4b): POST { profile } (a taste
 // profile, decision 2.24) or the legacy { tasteDescription } paragraph → { picks }, or
-// { error: { code, message } }. Checks the request and the AI configuration, turns a profile
+// { error: { code, message } }, including for a failure nothing else expected. Checks the request and the AI configuration, turns a profile
 // into the reader brief, then hands the work to the engine (lib/engine/recommend.ts).
 import { NextRequest, NextResponse } from "next/server";
 import { aiConfigError } from "@/lib/ai/gateway";
@@ -12,7 +12,21 @@ import type { LengthBand } from "@/lib/engine/profile/slots";
 // Engine runs take up to ~2 min; 300s is the Vercel Hobby maximum.
 export const maxDuration = 300;
 
+// The safety net: anything our own code didn't expect still gets the clean error body, never
+// Next's default error page. The detail goes to the server log only.
 export async function POST(request: NextRequest) {
+  try {
+    return await handle(request);
+  } catch (err) {
+    console.error("recommend route: unexpected failure:", err);
+    return NextResponse.json(
+      errorBody("internal_error", "Something went wrong on our side. Please try again."),
+      { status: 500 },
+    );
+  }
+}
+
+async function handle(request: NextRequest): Promise<NextResponse> {
   const configError = aiConfigError();
   if (configError) {
     return NextResponse.json(errorBody("misconfigured", configError), { status: 500 });
