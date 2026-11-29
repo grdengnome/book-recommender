@@ -6,16 +6,19 @@
 // harness's fake Anthropic replies take the faults listed in streamFaults.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ROOT, run, streamFaults, type StreamFault } from "./support/offlineEngine";
+import { hardcoverOptions, ROOT, run, streamFaults, traceDir, type StreamFault } from "./support/offlineEngine";
 import { anthropicProvider } from "@/lib/ai/anthropic";
 import { streamModelWithRetry } from "@/lib/ai/gateway";
 
 const golden = JSON.parse(readFileSync(path.join(ROOT, "tests", "golden", "engine-requests.json"), "utf8"));
 const streamedCalls = (requests: Array<{ url: string; body: string | null }>) =>
   requests.filter((r) => r.url.startsWith("https://api.anthropic.com/") && JSON.parse(r.body!).stream).length;
+// Card writing is the paid step a dropped pick must not reach (lib/engine/cards/writeCards.ts).
+const cardCalls = (requests: Array<{ url: string; body: string | null }>) =>
+  requests.filter((r) => r.url.startsWith("https://api.anthropic.com/") && String(JSON.parse(r.body!).messages?.[0]?.content).startsWith("<reader_taste>")).length;
 // Today's engine streams two calls for the standard case: the search turn and the final answer.
 const NORMAL_STREAMED_CALLS = 2;
 
@@ -42,18 +45,22 @@ for (const fault of ["drop", "garbled", "errorEvent", "overloaded"] as const) {
   test(`a temporary failure (${fault}) in the search turn is retried once and the reader still gets picks`, async () => {
     const r = await runWith([fault]);
     assert.equal(r.status, 200, r.responseText);
-    // Not the saved answer's exact books: during the retry's pause the parallel Hardcover
-    // fetch finishes, so the retried search sees a fuller pool. That's correct behaviour.
+    // The same pool of books, but not the saved answer's exact picks: the retry's pause changes
+    // the order the parallel steps draw the test's seeded random numbers, so the pool is
+    // shuffled differently. That's the test's fake randomness, not a change in the engine.
     assert.equal(r.body.picks.length, 3);
     assert.equal(streamedCalls(r.requests), NORMAL_STREAMED_CALLS + 1);
   });
 }
 
 test("a drop in the final answer is retried, and picks from the failed try are thrown away", async () => {
+  // The failed try's first half holds one complete pick, so its pipeline starts.
   const r = await runWith([null, "drop"]);
   assert.equal(r.status, 200, r.responseText);
   assert.deepEqual(r.body, golden.response.body);
   assert.equal(r.body.picks.length, 3);
+  // Three cards, for the answer's picks only: the dropped pick stopped before its paid card.
+  assert.equal(cardCalls(r.requests), 3);
 });
 
 test("a failure that happens again on the retry ends in the clean error body", async () => {
@@ -79,8 +86,10 @@ test("version C's final choice is retried the same way", async () => {
   assert.equal(r.status, 200, r.responseText);
   assert.equal(r.leftover, 0);
   assert.equal(streamedCalls(r.requests), 4);
-  // The failed try's picks are dropped: the answer is exactly what an unfailed run gives.
+  // The failed try's picks are dropped: the answer is exactly what an unfailed run gives, and
+  // no extra card was written.
   assert.deepEqual(r.body, normal.body);
+  assert.equal(cardCalls(r.requests), cardCalls(normal.requests));
 });
 
 test("no retry when too little of the request's time is left", async () => {
@@ -139,5 +148,28 @@ test("an unexpected failure in our own code still gets the clean error body", as
     assert.doesNotMatch(text, /secret internal detail/);
   } finally {
     console.error = realError;
+  }
+});
+
+test("which error replies count as temporary (and are retried)", () => {
+  const reply = (status: number) => ({ ok: false, status, data: {} });
+  for (const status of [408, 409, 429, 500, 502, 503, 529]) assert.equal(anthropicProvider.isTemporaryFailure(reply(status)), true, `HTTP ${status}`);
+  for (const status of [400, 401, 403, 404, 413, 422]) assert.equal(anthropicProvider.isTemporaryFailure(reply(status)), false, `HTTP ${status}`);
+  assert.equal(anthropicProvider.isTemporaryFailure({ ok: true, status: 200, data: {} }), false);
+});
+
+test("a slow Hardcover pool fetch is stopped at the engine's deadline and logged once, as a timeout", { timeout: 15_000 }, async () => {
+  const failureLog = path.join(traceDir, "..", "hardcover-failure-log.json");
+  rmSync(failureLog, { force: true });
+  hardcoverOptions.poolDelayMs = 8_000;
+  try {
+    const r = await runWith([]);
+    assert.equal(r.status, 200, r.responseText);
+    // Long enough for a fetch on a later clock of its own to end and log too.
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    const entries = existsSync(failureLog) ? readFileSync(failureLog, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+    assert.deepEqual(entries.map((e) => e.category), ["hardcover_timeout"]);
+  } finally {
+    delete hardcoverOptions.poolDelayMs;
   }
 });

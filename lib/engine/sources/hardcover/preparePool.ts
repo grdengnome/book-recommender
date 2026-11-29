@@ -77,10 +77,6 @@ export interface PreparePoolResult {
 }
 
 // Exported for lib/engine/verify/lookupPickMetadata.ts. Every caller passes a timeout signal.
-
-// The engine stops waiting for the whole Hardcover pre-fetch after 5s (HARDCOVER_DEADLINE_MS in
-// lib/engine/recommend.ts), so this fetch stops then too instead of running on unobserved.
-const POOL_FETCH_TIMEOUT_MS = 5_000;
 export async function hcGraphql<T>(
   query: string,
   variables: Record<string, unknown>,
@@ -125,7 +121,7 @@ export async function hcGraphql<T>(
 // Queries `taggable_counts` directly (root-queryable) rather than `books`, since it
 // carries the per-(book, tag) `count` that step 2's ranking needs — `books` has no
 // such field itself.
-async function fetchTaggableCounts(tagIds: number[]): Promise<TaggableCountRow[]> {
+async function fetchTaggableCounts(tagIds: number[], signal: AbortSignal): Promise<TaggableCountRow[]> {
   const query = `
     query BooksByTags($tagIds: [Int!], $limit: Int!) {
       taggable_counts(
@@ -146,7 +142,7 @@ async function fetchTaggableCounts(tagIds: number[]): Promise<TaggableCountRow[]
   const data = await hcGraphql<{ taggable_counts: TaggableCountRow[] }>(
     query,
     { tagIds, limit: RAW_FETCH_LIMIT },
-    AbortSignal.timeout(POOL_FETCH_TIMEOUT_MS),
+    signal,
   );
   return data.taggable_counts;
 }
@@ -205,12 +201,16 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
+// `deadline` ends the fetch when the engine stops waiting for Hardcover (one clock for the whole
+// pre-fetch, started with the request: HARDCOVER_DEADLINE_MS in lib/engine/recommend.ts), so it
+// never runs on unobserved.
 export async function prepareHardcoverPool(
   tagIds: number[],
+  deadline: AbortSignal,
   trace: RequestTrace = noopTrace,
 ): Promise<PreparePoolResult> {
   const fetchStart = performance.now();
-  const rows = await fetchTaggableCounts(tagIds); // 1: retrieve
+  const rows = await fetchTaggableCounts(tagIds, deadline); // 1: retrieve
   const fetchMs = Math.round(performance.now() - fetchStart);
   const ranked = rankByTagRelevance(rows); // 2: rank by tag-match relevance
   // 3: fill up to WORKING_POOL_SIZE with candidates clearing RELEVANCE_FLOOR, in ranked

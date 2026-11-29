@@ -87,10 +87,12 @@ function describeFailure(err: unknown): string {
 // an unreadable stream, or an error reply the provider marks as temporary (overloaded, rate
 // limited, a server fault). A request rejected as wrong isn't retried: it would fail the same way.
 // startAttempt runs before each try and returns that try's text handler, so the caller can
-// throw away whatever a failed try had started. Never throws for a failed call.
+// throw away whatever a failed try had started. Its signal is cancelled the moment that try
+// fails, so work the try started can stop (a successful try's signal is never cancelled).
+// Never throws for a failed call.
 export async function streamModelWithRetry(
   body: AiRequestBody,
-  startAttempt: (attempt: number) => ((delta: string) => void) | undefined,
+  startAttempt: (attempt: number, cancelled: AbortSignal) => ((delta: string) => void) | undefined,
   options: AiStreamOptions & RetryOptions = {},
 ): Promise<StreamResult> {
   const { attempts = 2, retryDelayMs = 1_000, canRetry = () => true, ...streamOptions } = options;
@@ -99,12 +101,16 @@ export async function streamModelWithRetry(
   let response: AiResponse | null = null;
   let error: unknown = null;
   for (let attempt = 1; attempt <= attempts; attempt++) {
+    const thisTry = new AbortController();
     try {
-      response = await provider.stream(body, startAttempt(attempt), streamOptions);
+      response = await provider.stream(body, startAttempt(attempt, thisTry.signal), streamOptions);
       error = null;
-      if (response.ok || !provider.isTemporaryFailure(response)) return { response, error, failures };
+      if (response.ok) return { response, error, failures };
+      thisTry.abort();
+      if (!provider.isTemporaryFailure(response)) return { response, error, failures };
       failures.push(`HTTP ${response.status} (temporary)`);
     } catch (err) {
+      thisTry.abort();
       response = null;
       error = err;
       failures.push(describeFailure(err));

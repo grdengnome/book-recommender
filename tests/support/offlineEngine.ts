@@ -223,7 +223,8 @@ function cannedAnthropic(body: any): Response {
 
 // --- failures on streamed model calls (tests/model-call-reliability.test.mts) ----------------
 // Each streamed Anthropic call takes the next fault from this list, if any, instead of its
-// normal answer: drop (the connection dies mid-answer), garbled (an unreadable event), stall
+// normal answer: drop (the connection dies mid-answer: the first half of the answer arrives,
+// which in a final answer holds one complete pick, then the connection fails), garbled (an unreadable event), stall
 // (it starts, then goes silent until the caller's timeout cuts it), errorEvent (an error event
 // mid-answer, as Anthropic sends when overloaded), overloaded (a 529 reply), rejected (a 400
 // reply: a request the service refuses as wrong). null lets that call answer normally.
@@ -236,12 +237,22 @@ async function faultyStream(fault: StreamFault, normal: Response, signal?: Abort
   const text = await normal.text();
   const firstEvent = text.slice(0, text.indexOf("\n\n") + 2);
   const encoder = new TextEncoder();
+  if (fault === "drop") {
+    // Pull-based, so the first half is actually read before the failure (erroring in the same
+    // step would throw the queued half away unread).
+    let sent = false;
+    const dropping = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent) return controller.error(new TypeError("terminated"));
+        sent = true;
+        controller.enqueue(encoder.encode(text.slice(0, Math.floor(text.length / 2))));
+      },
+    });
+    return new Response(dropping, { status: 200, headers: { "content-type": "text/event-stream" } });
+  }
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
-      if (fault === "drop") {
-        controller.enqueue(encoder.encode(text.slice(0, Math.floor(text.length / 2))));
-        controller.error(new TypeError("terminated"));
-      } else if (fault === "garbled") {
+      if (fault === "garbled") {
         controller.enqueue(encoder.encode(firstEvent + "event: content_block_delta\ndata: {not json\n\n"));
         controller.close();
       } else if (fault === "errorEvent") {
@@ -255,6 +266,20 @@ async function faultyStream(fault: StreamFault, normal: Response, signal?: Abort
     },
   });
   return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+}
+
+// A slow Hardcover pool fetch (the deadline tests): the tag-matched pool query answers only
+// after this many milliseconds, or fails when the caller's signal ends it, as a real fetch does.
+export const hardcoverOptions: { poolDelayMs?: number } = {};
+
+function slowly(ms: number, signal: AbortSignal | null | undefined, answer: () => Response): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(answer()), ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
 }
 
 // --- fetch stub + capture --------------------------------------------------------------------
@@ -280,7 +305,13 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     const fault = request.stream ? streamFaults.shift() : undefined;
     return fault ? faultyStream(fault, cannedAnthropic(request), init?.signal) : cannedAnthropic(request);
   }
-  if (url.hostname === "api.hardcover.app") return cannedHardcover(JSON.parse(body!));
+  if (url.hostname === "api.hardcover.app") {
+    const request = JSON.parse(body!);
+    if (hardcoverOptions.poolDelayMs && request.query.includes("taggable_counts")) {
+      return slowly(hardcoverOptions.poolDelayMs, init?.signal, () => cannedHardcover(request));
+    }
+    return cannedHardcover(request);
+  }
   if (url.hostname === "openlibrary.org") return cannedOpenLibrary(url);
   throw new Error(`offline check: unexpected request to ${url.href}`);
 }) as typeof fetch;
