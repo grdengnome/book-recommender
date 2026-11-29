@@ -29,4 +29,13 @@
 
 **Dropped:** misleading advice in `evals/run.mjs` when a case fails with a 400 (confidence 70; the real error is still printed).
 
-**Also found while fixing #2 (PR B):** the Hardcover pool fetch had no time limit either, and neither did the tag-mapping call. Both now stop at 5s, matching the deadline the engine already applied to them.
+**Also found while fixing #2 (PR B):** the Hardcover pool fetch had no time limit either, and neither did the tag-mapping call. Both now stop at the engine's existing 5-second Hardcover deadline, on one shared clock.
+
+**PR B's own review** (full mode with a security pass) confirmed 5 issues, all fixed in that PR:
+- the drop test delivered nothing before failing, so it couldn't catch the bug it named
+- picks from a failed try kept running and paying for cards
+- the new Hardcover limit ran on its own clock and logged one timeout twice
+- the docs overstated the time budget
+- a test comment gave the wrong reason
+
+Each fix was proven by breaking it on purpose and watching its test fail.

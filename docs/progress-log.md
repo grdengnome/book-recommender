@@ -1164,10 +1164,11 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Limits:** each streamed call stops after 30s of silence or 120s in total. These are starting values, to be checked against the engine trace.
 - **Retry:** only temporary failures (dropped connection, stall, unreadable stream, overloaded or server fault), once, after a 1s pause, and only in the first 150s of a request. Searches already done are kept, and picks from the failed try are dropped. A request rejected as wrong is never retried.
 - **Safety net:** the route returns `internal_error` (500) for anything unexpected.
-- **Also fixed:** the Hardcover tag-mapping call and pool fetch now stop at 5s. The golden test now shows every outgoing call with a time limit.
-- **Checked:** 13 new offline tests (drop, stall, garble, overload, rejection, version C, time budget, safety net). 11 fail on the old code and pass now; the 12th, that a rejection isn't retried, passes on both by design. The new time-budget test runs only against the new code.
+- **Also fixed:** the Hardcover tag-mapping call and pool fetch now stop at the engine's 5s Hardcover deadline, on one clock, and a timeout is logged once. The golden test now shows every outgoing call with a time limit.
+- **Checked:** 15 new offline tests. 11 fail on the old code. The independent review (full, plus security: no vulnerabilities) confirmed 5 issues, all fixed. The worst: the drop test never delivered a pick before failing, so it passed even with the protection removed. Each fix was proven by breaking it and watching its test fail.
 
 **Next:**
-1. Independent full review and security pass on PR B, then merge.
+1. Grim reviews and merges PR B.
 2. PR C: input limits.
 3. PR D: eval correctness, before build stage 1.
+4. Proposed: a whole-request deadline, so a slow request ends with the clean error, not Vercel's 504.
