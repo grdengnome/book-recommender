@@ -17,6 +17,17 @@ Grouping of security fixes is set in `.github/dependabot.yml`, and the repo's **
 
 Every update PR gets the normal checks and a light review before merging. Nothing yet sends a real request to a PR's preview before merge; a smoke test on previews is planned alongside live monitoring, before the friend test (see the plan). Updates to Next.js get extra care: this project's Next.js version has breaking changes from older ones (see `AGENTS.md`), so read its upgrade notes first.
 
+## When Dependabot says it "cannot update to the required version"
+
+This happens when the vulnerable package is buried inside another one that only accepts the old version. Dependabot's security fixes only bump the vulnerable package itself, so they fail. The fix is to update the package that holds it, if its allowed range already includes a version that uses the fixed one. That's a lock-file-only change.
+
+1. Find the holder with `npm ls <package>`.
+2. Check that a newer version within the holder's allowed range uses the fixed version: `npm view <holder>@latest dependencies`.
+3. Run `npx npm@11 update <holder>`. Use the same npm major version that wrote the lock file: an older npm silently drops the platform labels (`libc`) from some entries.
+4. Confirm that `npm audit` is clean, that only developer packages changed (`npm ls --omit=dev` is unchanged), and that `npm run check` passes.
+
+The first case was Nov 29, 2026: alert #48 (`minimatch`, through `typescript-eslint`). It was fixed by updating `typescript-eslint` from 8.62 to 8.74. The same PR updated `zod` (a high-severity audit warning, also linter-only). No app package changed.
+
 ## Held-back upgrades
 
 Packages we're deliberately not upgrading yet. Each has a reason and a trigger to revisit it.
