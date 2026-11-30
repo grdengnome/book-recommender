@@ -17,4 +17,7 @@
 ## Security review
 <!-- Code PRs only (decision 11.11): /security-review was run (in claude.ai sessions, the same method run by a separate reviewer agent), and what it found. Docs-only PRs: "Docs only; not needed." -->
 
+## Docs kept current
+<!-- If this changes how the code works, a rule, or the plan: CLAUDE.md and docs/plan.md updated here (or "not needed", and why). -->
+
 ## Left for later

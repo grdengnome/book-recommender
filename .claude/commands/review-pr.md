@@ -139,6 +139,7 @@ These mirror CLAUDE.md's "Rules the code enforces", plus rules agreed for the bo
 - Content as data: questions, copy, settings and numbers that will be tuned live in data or settings files, not buried in code.
 - New engine rules get a test; deliberate changes to what the engine sends refresh the golden test, with the diff reviewed.
 - Engine changes ship behind a setting so they can be undone.
+- Docs kept current: if the PR changes how the code works, a rule, or the plan, `CLAUDE.md` and `docs/plan.md` are updated in the same PR. Status (what we're doing now) lives only in `docs/plan.md`, never copied into `CLAUDE.md`.
 
 **Data and storage:**
 - No personal details stored (no names, emails, IPs or device fingerprints); visitor IDs are random.
