@@ -77,7 +77,8 @@ const MAX_GENERATION_ATTEMPTS = 3;
 const STREAM_LIMITS = { idleTimeoutMs: 30_000, timeoutMs: 120_000 };
 // A temporary failure (dropped connection, stall, overloaded) retries that one call once,
 // keeping the searches already done, but only in the first 150s of the request: the route stops
-// at 300s (maxDuration), and the retried call itself ends by ~271s at worst (1s pause + 120s).
+// at 300s (maxDuration), and the retried call itself ends by ~280s at worst (a wait of up to 10s,
+// when Anthropic asks for one, + 120s).
 // The steps after it share no time budget yet; a whole-request deadline is a planned follow-up.
 const RETRY_CUTOFF_MS = 150_000;
 // The time budget is measured from when the engine started this request.

@@ -182,7 +182,12 @@ async function stream(
       if (done) break;
     }
 
-    if (streamError) return errorReply(res, { error: streamError }, 502);
+    // An error mid-answer: keep the request ID, but not the retry advice, which belongs to the
+    // successful reply that started the stream, not to this error (decision 6.29 retries it).
+    if (streamError) {
+      const requestId = res.headers.get("request-id") ?? undefined;
+      return { ok: false, status: 502, data: { error: streamError }, ...(requestId ? { requestId } : {}) };
+    }
     return { ok: true, status: res.status, data: message };
   } catch (err) {
     // A timeout surfaces as its own TimeoutError, whatever the connection threw when it was cut.
