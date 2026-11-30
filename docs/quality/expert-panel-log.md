@@ -1,0 +1,8 @@
+# Expert panel log
+
+> **Status:** Living · Each expert's track record, one row per review (decision 11.12). It's how the panel earns its place: an expert that keeps finding nothing gets trimmed or dropped, and one that keeps finding the same kind of issue gets that turned into an automatic check. See [`.claude/reviewers/README.md`](../../.claude/reviewers/README.md).
+
+| Date | PR or sweep | Expert (version) | Verdict | Findings kept (level) | Dropped below 80 | Real bug? | Notes |
+|---|---|---|---|---|---|---|---|
+| Nov 29, 2026 | #55 | Reliability (before the panel; ad hoc) | Merge with tweaks | 1 (P1: Anthropic's `retry-after` and `x-should-retry` ignored; a spend-cap 429 retried) | 0 | Yes | Fixed in #55 with 6 tests. Led to the panel. |
+| Nov 29, 2026 | #56 | Supply chain (before the panel; ad hoc) | Merge as-is | 0; 2 notes (a 4-day-old `ignore` release with no provenance; doc wording) | 0 | No | The doc wording was fixed in #56. |

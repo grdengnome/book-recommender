@@ -40,6 +40,7 @@ Each doc starts with a status line:
 | [Architecture](./engineering/architecture.md) | The engine pipeline today and the target structure | Living |
 | [Contracts and adapters](./engineering/contracts-and-adapters.md) | How every part stays swappable, and when not to bother | Living |
 | [Code review](./engineering/code-review.md) | How code gets reviewed: the layers, the reviewer, triage, proving fixes | Living |
+| [Expert panel](../.claude/reviewers/README.md) | The specialist reviewers, routing, urgency levels (P0–P3), cadence and how experts improve | Living |
 | [Dependencies](./engineering/dependencies.md) | How dependency updates arrive, and the upgrades we're deliberately holding back | Living |
 | [Repo guide](./engineering/repo-guide.md) | How the repo is organized, its rules, and restructure progress | Living |
 | [Book index design](./engineering/book-index-design.md) | Our own book database: records, sources, tags, reader data, storage, covers, engine use and the starter set (all 7 parts agreed) | Draft |
@@ -52,6 +53,8 @@ Each doc starts with a status line:
 | [Readiness bar](./quality/readiness-bar.md) | The pass marks for a wider rollout, written before any results | Living |
 | [Eval strategy](./quality/eval-strategy.md) | How every part of the product gets measured and hill-climbed | Living |
 | [Escaped-bug log](./quality/escaped-bugs.md) | Bugs found after merge that review missed; how the reviewer is measured | Living |
+| [Expert panel log](./quality/expert-panel-log.md) | Each expert's track record, one row per review | Living |
+| [Baseline review, Nov 2026](./quality/baseline-review-2026-11.md) | The first review of existing code: findings and their status | Living until closed |
 | [Eval log](./quality/eval-log.md) | Findings from each eval run | Living |
 | [Results history](./quality/results-history.md) | Raw outputs from early eval runs | Reference |
 

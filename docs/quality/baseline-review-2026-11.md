@@ -10,8 +10,8 @@
 
 | # | Finding | Confidence | Fix |
 |---|---|---|---|
-| 1 | A dropped connection mid-answer crashed the request: a non-JSON 500 instead of the clean error body, no retry, and eval runs stopped with a misleading "couldn't reach the dev server" | 90 | PR B (decision 6.29) |
-| 2 | Streamed model calls had no time limit, so a stall could hang until Vercel's 300s cutoff | 92 | PR B (decision 6.29) |
+| 1 | A dropped connection mid-answer crashed the request: a non-JSON 500 instead of the clean error body, no retry, and eval runs stopped with a misleading "couldn't reach the dev server" | 90 | ✅ Fixed in #55 (merged Nov 29; decision 6.29) |
+| 2 | Streamed model calls had no time limit, so a stall could hang until Vercel's 300s cutoff | 92 | ✅ Fixed in #55 (merged Nov 29; decision 6.29) |
 | 3 | The legacy `tasteDescription` paragraph had no length cap and wasn't quoted as data; `evalTag` was unbounded | 95 | PR C |
 | 4 | Two profile lists (`loved[].hooked`, `style`) had no size cap and allowed duplicates; the route had no body size limit | 90 | PR C |
 | 5 | The readiness verdict could say READY when a catalog lookup error hid fake or wrong picks | 95 | PR D |

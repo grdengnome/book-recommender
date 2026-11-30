@@ -1,6 +1,6 @@
 # How code gets reviewed
 
-> **Status:** In use from Nov 23, 2026 (decision 11.11). Changes to the reviewer go through a pull request.
+> **Status:** In use from Nov 23, 2026 (decision 11.11); expert panel added Nov 29 (decision 11.12). Changes to the reviewer or the panel go through a pull request.
 
 Every code change is checked by several reviewers that think differently, so one reviewer's blind spots are covered by another. No single reviewer is trusted on its own.
 
@@ -14,6 +14,8 @@ Every code change is checked by several reviewers that think differently, so one
 | Dependabot | Vulnerable or outdated libraries and actions | Security fixes as published, grouped; routine updates weekly or monthly, grouped; major versions only deliberately ([dependencies](./dependencies.md)) | `.github/dependabot.yml`, repo settings |
 | The reviewer | Logic mistakes, missed edge cases, breaking our own rules | Every code PR | `.claude/commands/review-pr.md` |
 | Security review | Exploitable security problems in the change | Every code PR | Claude Code's built-in `/security-review`; in claude.ai sessions, where that command isn't available, a separate reviewer agent applies the same method |
+| The expert panel | Gaps against outside best practice: reliability, supply chain, app security, AI safety, cost and performance, eval methods, data and privacy | The experts a PR's files call for (at most 3); sweeps at each build gate, before the friend test, and quarterly | `.claude/reviewers/` (one versioned file per expert, plus the routing table and urgency levels in its README) |
+| Package audit | Known vulnerabilities in installed packages, rated high or critical | Every PR and push to main (a separate job; it shows red but doesn't block a merge) | The `audit` job in `.github/workflows/checks.yml` |
 | A human expert | Blind spots shared by the AI builder and the AI reviewer | At a major gate, such as before public launch | Booked when needed |
 
 ## The reviewer
@@ -30,9 +32,14 @@ One file, `.claude/commands/review-pr.md`, holds the reviewer's process, our che
 
 Either way, the reviewer is a separate agent that didn't build the change.
 
+## The expert panel
+
+The reviewer checks against **our own rules**. The panel checks against **outside best practice**, each expert tied to named primary sources. The routing table, the urgency levels (P0 at once; P1 before the next milestone; P2 grouped; P3 backlog), the rules for fixing without changing what the app is, the cadence and how experts improve are all in [`.claude/reviewers/README.md`](../../.claude/reviewers/README.md). Each expert's track record is kept in [`docs/quality/expert-panel-log.md`](../quality/expert-panel-log.md).
+
 ## Triage: what blocks a merge
 
-- **Must fix:** a concrete failure (a bug, a security risk, a broken rule of ours, or a measured cost or speed problem), stated as "given X, Y goes wrong." It blocks the merge.
+- **Must fix:** a concrete failure (a bug, a security risk, a broken rule of ours, or a measured cost or speed problem), stated as "given X, Y goes wrong." It blocks the merge. This includes expert findings at P0 or P1.
+- **Decision needed:** a fix that would change what readers notice, what the model sees or how it chooses. It goes to the owner with options; it's never applied as a plain fix.
 - **Suggestion:** a real improvement that doesn't block. The owner decides now, later or never.
 - **Declined as noise:** style preferences, rewrites with no measurable benefit, anything a linter catches.
 - **Out-of-scope ideas** go to the backlog; clean-ups wait until we're working on that code anyway.
