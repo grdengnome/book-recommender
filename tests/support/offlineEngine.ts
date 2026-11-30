@@ -49,8 +49,8 @@ const workKey = (i: number) => `/works/OL${1000 + i}W`;
 const olDoc = (i: number) => ({ key: workKey(i), title: BOOKS[i][0], author_name: [BOOKS[i][1]], subject: ["Fiction", "Psychological fiction", "Quiet"] });
 const olWork = (i: number) => ({ key: workKey(i), title: BOOKS[i][0], authors: [{ name: BOOKS[i][1] }] });
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...extraHeaders } });
 }
 
 let leakTitle: string | null = null; // set by the redaction run only
@@ -221,6 +221,91 @@ function cannedAnthropic(body: any): Response {
   return reply([{ type: "text", text: JSON.stringify({ picks }) }], "end_turn");
 }
 
+// --- failures on streamed model calls (tests/model-call-reliability.test.mts) ----------------
+// Each streamed Anthropic call takes the next fault from this list, if any, instead of its
+// normal answer: drop (the connection dies mid-answer: the first half of the answer arrives,
+// which in a final answer holds one complete pick, then the connection fails), garbled (an unreadable event), stall
+// (it starts, then goes silent until the caller's timeout cuts it), errorEvent (an error event
+// mid-answer, as Anthropic sends when overloaded), overloaded (a 529 reply), rejected (a 400
+// reply: a request the service refuses as wrong). Replies that carry Anthropic's advice (its
+// error docs): rateLimited (429, retry-after 2s), rateLimitedLong (429, retry-after 30s),
+// spendCap (429 spend cap: no retry-after, error_code enforced_spend_limit_reached),
+// overloadedDontRetry (529 with x-should-retry: false). Every error reply carries a request-id.
+// null lets that call answer normally.
+export type StreamFault =
+  | "drop"
+  | "garbled"
+  | "stall"
+  | "errorEvent"
+  | "overloaded"
+  | "rejected"
+  | "rateLimited"
+  | "rateLimitedLong"
+  | "spendCap"
+  | "overloadedDontRetry";
+export const FAULT_REQUEST_ID = "req_offline_fault";
+export const streamFaults: Array<StreamFault | null> = [];
+
+async function faultyStream(fault: StreamFault, normal: Response, signal?: AbortSignal | null): Promise<Response> {
+  const id = { "request-id": FAULT_REQUEST_ID };
+  const overloaded = { type: "error", error: { type: "overloaded_error", message: "Overloaded" } };
+  const rateLimited = { type: "error", error: { type: "rate_limit_error", message: "Rate limited" } };
+  if (fault === "overloaded") return json(overloaded, 529, id);
+  if (fault === "overloadedDontRetry") return json(overloaded, 529, { ...id, "x-should-retry": "false" });
+  if (fault === "rejected") return json({ type: "error", error: { type: "invalid_request_error", message: "bad request" } }, 400, id);
+  if (fault === "rateLimited") return json(rateLimited, 429, { ...id, "retry-after": "2" });
+  if (fault === "rateLimitedLong") return json(rateLimited, 429, { ...id, "retry-after": "30" });
+  if (fault === "spendCap") {
+    return json({ type: "error", error: { type: "rate_limit_error", message: "Spend limit reached", details: { error_code: "enforced_spend_limit_reached" } } }, 429, id);
+  }
+  const text = await normal.text();
+  const firstEvent = text.slice(0, text.indexOf("\n\n") + 2);
+  const encoder = new TextEncoder();
+  if (fault === "drop") {
+    // Pull-based, so the first half is actually read before the failure (erroring in the same
+    // step would throw the queued half away unread).
+    let sent = false;
+    const dropping = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent) return controller.error(new TypeError("terminated"));
+        sent = true;
+        controller.enqueue(encoder.encode(text.slice(0, Math.floor(text.length / 2))));
+      },
+    });
+    return new Response(dropping, { status: 200, headers: { "content-type": "text/event-stream" } });
+  }
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      if (fault === "garbled") {
+        controller.enqueue(encoder.encode(firstEvent + "event: content_block_delta\ndata: {not json\n\n"));
+        controller.close();
+      } else if (fault === "errorEvent") {
+        controller.enqueue(encoder.encode(firstEvent + `event: error\ndata: ${JSON.stringify({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } })}\n\n`));
+        controller.close();
+      } else {
+        // stall: the first event, then silence until the caller aborts.
+        controller.enqueue(encoder.encode(firstEvent));
+        signal?.addEventListener("abort", () => controller.error(signal.reason));
+      }
+    },
+  });
+  return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+}
+
+// A slow Hardcover pool fetch (the deadline tests): the tag-matched pool query answers only
+// after this many milliseconds, or fails when the caller's signal ends it, as a real fetch does.
+export const hardcoverOptions: { poolDelayMs?: number } = {};
+
+function slowly(ms: number, signal: AbortSignal | null | undefined, answer: () => Response): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(answer()), ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
+}
+
 // --- fetch stub + capture --------------------------------------------------------------------
 // headers: as sent, with key and token values replaced by a placeholder. hasTimeout: whether the
 // request carried an abort signal (the engine's per-call timeouts).
@@ -239,8 +324,18 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
   const body = typeof init?.body === "string" ? init.body : null;
   captured.push({ url: url.href, method: init?.method ?? "GET", headers: capturedHeaders(init), hasTimeout: init?.signal != null, body });
-  if (url.hostname === "api.anthropic.com") return cannedAnthropic(JSON.parse(body!));
-  if (url.hostname === "api.hardcover.app") return cannedHardcover(JSON.parse(body!));
+  if (url.hostname === "api.anthropic.com") {
+    const request = JSON.parse(body!);
+    const fault = request.stream ? streamFaults.shift() : undefined;
+    return fault ? faultyStream(fault, cannedAnthropic(request), init?.signal) : cannedAnthropic(request);
+  }
+  if (url.hostname === "api.hardcover.app") {
+    const request = JSON.parse(body!);
+    if (hardcoverOptions.poolDelayMs && request.query.includes("taggable_counts")) {
+      return slowly(hardcoverOptions.poolDelayMs, init?.signal, () => cannedHardcover(request));
+    }
+    return cannedHardcover(request);
+  }
   if (url.hostname === "openlibrary.org") return cannedOpenLibrary(url);
   throw new Error(`offline check: unexpected request to ${url.href}`);
 }) as typeof fetch;

@@ -109,6 +109,11 @@ function parseSelectedTags(responseText: string): string[] {
   return parsed.filter((t): t is string => typeof t === "string");
 }
 
+// The engine stops waiting for the whole Hardcover pre-fetch after 5s (HARDCOVER_DEADLINE_MS in
+// lib/engine/recommend.ts), so a slower tag call can't help; this limit makes it stop too,
+// instead of running on unobserved. Goes when the book index replaces this call (6.21, 6.27).
+const TAG_MAPPING_TIMEOUT_MS = 5_000;
+
 export async function mapTasteToHardcoverTags(
   tasteDescription: string,
   trace: RequestTrace = noopTrace,
@@ -123,7 +128,7 @@ export async function mapTasteToHardcoverTags(
     messages: [{ role: "user", content: prompt }],
   };
   const callStart = performance.now();
-  const res = await callModel(requestBody);
+  const res = await callModel(requestBody, { timeoutMs: TAG_MAPPING_TIMEOUT_MS });
   const data = res.data;
   // Recorded before parsing, so a call whose answer can't be parsed still shows its cost.
   trace.modelCall("A", {
