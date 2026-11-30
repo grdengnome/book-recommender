@@ -87,6 +87,8 @@ An expert file changes, through a PR, when:
 3. **Its sources change:** a new Anthropic doc, OWASP edition, attack type or advisory.
 4. **The app grows into its area:** a new expert, or new checklist items, arrives with the feature.
 
+**Promoting a finding to a rule:** when a finding reflects a lasting principle (not a one-off bug) that would apply to future changes in that area, it becomes a rule in `CLAUDE.md` and the reviewer's checklist (`.claude/commands/review-pr.md`), in the same PR, with the owner's OK. Most findings won't qualify. Example: Anthropic's retry advice (PR #55) became the `CLAUDE.md` rule on following the provider's retry advice.
+
 Each expert file has a **Version** and **Last updated** line. Bump them with every change.
 
 **An honest limit:** the experts are Claude agents with different instructions and sources, not independent people. Tying every claim to an outside source and an automatic tool reduces the blind spots they share. A paid human security review is still the gold standard before public launch (see `docs/engineering/code-review.md`).
