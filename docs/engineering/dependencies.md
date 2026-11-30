@@ -21,10 +21,15 @@ Every update PR gets the normal checks and a light review before merging. Nothin
 
 This happens when the vulnerable package is buried inside another one that only accepts the old version. Dependabot's security fixes only bump the vulnerable package itself, so they fail. The fix is to update the package that holds it, if its allowed range already includes a version that uses the fixed one. That's a lock-file-only change.
 
-1. Find the holder with `npm ls <package>`.
-2. Check that a newer version within the holder's allowed range uses the fixed version: `npm view <holder>@latest dependencies`.
-3. Run `npx npm@11 update <holder>`. Use the same npm major version that wrote the lock file: an older npm silently drops the platform labels (`libc`) from some entries.
-4. Confirm that `npm audit` is clean, that only developer packages changed (`npm ls --omit=dev` is unchanged), and that `npm run check` passes.
+1. Run `npm ls <package>` and find the package directly above the vulnerable one. That's the one that pins the old version. It may be nested inside the package you'll actually update (here `@typescript-eslint/typescript-estree`, inside `typescript-eslint`).
+2. Check that a newer version of that package needs the fixed version (`npm view <package>@latest dependencies`). Then check that its top-level parent's allowed range, set by whatever depends on it (here `eslint-config-next` allows `typescript-eslint` ^8.56), includes that newer version.
+3. Run `npx npm@11 update <top-level package>`. Use the same npm major version that wrote the lock file: an older npm silently drops the platform labels (`libc`) from some entries.
+4. Confirm the result:
+   - `npm audit` is clean
+   - only developer packages changed (`npm ls --omit=dev` is unchanged)
+   - `npm run check` passes
+   - small neighbouring packages that `npm update` also bumped within their ranges (here `ignore` and `semver`) are noted in the PR
+   - any brand-new version (published in the last few days) is a known package, ideally with npm provenance (`npm view <package>@<version> time`)
 
 The first case was Nov 29, 2026: alert #48 (`minimatch`, through `typescript-eslint`). It was fixed by updating `typescript-eslint` from 8.62 to 8.74. The same PR updated `zod` (a high-severity audit warning, also linter-only). No app package changed.
 
