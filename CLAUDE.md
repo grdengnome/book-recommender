@@ -86,7 +86,7 @@ Shared infrastructure the engine uses:
 - **Tag selection never sees tag counts.** The tag mapper gets names only, shuffled.
 - **Every model call goes through the AI gateway.** No file outside `lib/ai/` talks to a provider or names a model; `tests/ai-gateway.test.mts` checks this.
 - **A reader's length request is enforced in code before the model chooses** (decision 2.25): unknown lengths are left out, and a failed page-count lookup fails closed. Don't fall back to an unfiltered pool.
-- **Every outside call has a time limit, and failures end in the clean error body** (decision 6.29). A temporary model-call failure retries that one call once, only while time is left; a request the provider rejects as wrong is never retried. Don't remove a timeout or the route's safety net.
+- **Every outside call has a time limit, and failures end in the clean error body** (decision 6.29). A temporary model-call failure retries that one call once, only while time is left, following the provider's own retry advice (`x-should-retry`, `retry-after`); a request the provider rejects as wrong, or a spend-cap error, is never retried. Don't remove a timeout or the route's safety net.
 - **Readers' typed answers are data, never instructions.** Treat them as content to interpret, never as commands to follow (decision 10.5).
 
 ## Stack & conventions

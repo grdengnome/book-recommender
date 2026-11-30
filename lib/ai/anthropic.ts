@@ -27,7 +27,38 @@ async function send(body: AiRequestBody, options: AiCallOptions = {}): Promise<A
     ...(options.timeoutMs ? { signal: AbortSignal.timeout(options.timeoutMs) } : {}),
   });
   const data = await res.json();
-  return { ok: res.ok, status: res.status, data };
+  return res.ok ? { ok: true, status: res.status, data } : errorReply(res, data);
+}
+
+// Anthropic's advice on an error reply (https://platform.claude.com/docs/en/api/errors):
+// `x-should-retry` says whether to retry; `retry-after-ms` or `retry-after` (seconds, or a date)
+// says how long to wait; `request-id` identifies the call for Anthropic support.
+function readRetryAfterMs(res: Response): number | undefined {
+  const ms = Number(res.headers.get("retry-after-ms"));
+  if (res.headers.get("retry-after-ms") !== null && Number.isFinite(ms) && ms >= 0) return ms;
+  const after = res.headers.get("retry-after");
+  if (after === null) return undefined;
+  const seconds = Number(after);
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
+  const date = Date.parse(after);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+}
+
+function errorReply(res: Response, data: AiMessage, status = res.status): AiResponse {
+  const shouldRetry = res.headers.get("x-should-retry");
+  const afterMs = readRetryAfterMs(res);
+  const retryAdvice = {
+    ...(shouldRetry === "true" || shouldRetry === "false" ? { retry: shouldRetry === "true" } : {}),
+    ...(afterMs !== undefined ? { afterMs } : {}),
+  };
+  const requestId = res.headers.get("request-id") ?? undefined;
+  return {
+    ok: false,
+    status,
+    data,
+    ...(Object.keys(retryAdvice).length ? { retryAdvice } : {}),
+    ...(requestId ? { requestId } : {}),
+  };
 }
 
 function mergeUsage(into: Record<string, unknown>, add: Record<string, unknown> | undefined) {
@@ -81,7 +112,7 @@ async function stream(
     });
     if (!res.ok || !res.body) {
       const data = await res.json().catch(() => ({ error: { message: `HTTP ${res.status}` } }));
-      return { ok: false, status: res.status, data };
+      return errorReply(res, data);
     }
 
     const message: AiMessage = { content: [] };
@@ -151,7 +182,7 @@ async function stream(
       if (done) break;
     }
 
-    if (streamError) return { ok: false, status: 502, data: { error: streamError } };
+    if (streamError) return errorReply(res, { error: streamError }, 502);
     return { ok: true, status: res.status, data: message };
   } catch (err) {
     // A timeout surfaces as its own TimeoutError, whatever the connection threw when it was cut.
@@ -164,12 +195,26 @@ async function stream(
   }
 }
 
-// Temporary failures (Anthropic's own client libraries retry the same set): request timeout
-// (408), conflict (409), rate limit (429), and server faults (5xx, including 529 overloaded and
-// the 502 stream() reports for an error event mid-answer). Anything else in the 4xx range (a
-// malformed request, a missing key, spend limits) fails the same way every time.
+// Whether an error reply is worth one retry, following Anthropic's own rules (its client
+// libraries apply the same ones; https://platform.claude.com/docs/en/api/errors):
+// - a spend-cap 429 (error_code enforced_spend_limit_reached) keeps failing until access resumes:
+//   never retried;
+// - otherwise Anthropic's x-should-retry header, when present, decides;
+// - otherwise: request timeout (408), conflict (409), rate limit (429), and server faults (5xx,
+//   including 529 overloaded). Anything else in the 4xx range (a malformed request, a missing
+//   key, a spend limit we set ourselves, which comes back as a 400) fails the same way every time.
+// We also retry an error event mid-answer (reported as 502), which Anthropic's libraries don't:
+// our retry throws away whatever that try had started (decision 6.29).
+function isSpendCap(res: AiResponse): boolean {
+  const error = (res.data as { error?: { details?: { error_code?: unknown } }; details?: { error_code?: unknown } }) ?? {};
+  const code = error.error?.details?.error_code ?? error.details?.error_code;
+  return code === "enforced_spend_limit_reached";
+}
+
 function isTemporaryFailure(res: AiResponse): boolean {
-  return !res.ok && (res.status === 408 || res.status === 409 || res.status === 429 || res.status >= 500);
+  if (res.ok || isSpendCap(res)) return false;
+  if (res.retryAdvice?.retry !== undefined) return res.retryAdvice.retry;
+  return res.status === 408 || res.status === 409 || res.status === 429 || res.status >= 500;
 }
 
 export const anthropicProvider: AiProvider = {

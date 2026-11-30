@@ -63,8 +63,12 @@ export function streamModel(
 export interface RetryOptions {
   // Total tries, the first included (default 2: one retry).
   attempts?: number;
-  // Pause before a retry, so a briefly overloaded service gets a moment (default 1s).
+  // Pause before a retry, so a briefly overloaded service gets a moment (default 1s). When the
+  // provider asks for a longer wait (retry-after), that wait is used instead.
   retryDelayMs?: number;
+  // The longest provider-requested wait worth sitting through (default 10s); asked to wait
+  // longer, the call fails now instead, as the retry would likely come too late to help.
+  maxAdvisedWaitMs?: number;
   // Asked before each retry; false stops early (e.g. too little of the request's time is left).
   canRetry?: () => boolean;
 }
@@ -95,20 +99,31 @@ export async function streamModelWithRetry(
   startAttempt: (attempt: number, cancelled: AbortSignal) => ((delta: string) => void) | undefined,
   options: AiStreamOptions & RetryOptions = {},
 ): Promise<StreamResult> {
-  const { attempts = 2, retryDelayMs = 1_000, canRetry = () => true, ...streamOptions } = options;
+  const { attempts = 2, retryDelayMs = 1_000, maxAdvisedWaitMs = 10_000, canRetry = () => true, ...streamOptions } = options;
   const provider = providerFor(body.model);
   const failures: string[] = [];
   let response: AiResponse | null = null;
   let error: unknown = null;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const thisTry = new AbortController();
+    let wait = retryDelayMs;
     try {
       response = await provider.stream(body, startAttempt(attempt, thisTry.signal), streamOptions);
       error = null;
       if (response.ok) return { response, error, failures };
       thisTry.abort();
-      if (!provider.isTemporaryFailure(response)) return { response, error, failures };
-      failures.push(`HTTP ${response.status} (temporary)`);
+      const id = response.requestId ? `, request-id ${response.requestId}` : "";
+      if (!provider.isTemporaryFailure(response)) {
+        failures.push(`HTTP ${response.status} (not retried${id})`);
+        return { response, error, failures };
+      }
+      const advised = response.retryAdvice?.afterMs;
+      if (advised !== undefined && advised > maxAdvisedWaitMs) {
+        failures.push(`HTTP ${response.status} (temporary, but asked to wait ${Math.round(advised / 1000)}s: not retried${id})`);
+        break;
+      }
+      wait = Math.max(retryDelayMs, advised ?? 0);
+      failures.push(`HTTP ${response.status} (temporary${id})`);
     } catch (err) {
       thisTry.abort();
       response = null;
@@ -116,7 +131,7 @@ export async function streamModelWithRetry(
       failures.push(describeFailure(err));
     }
     if (attempt === attempts || !canRetry()) break;
-    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    await new Promise((resolve) => setTimeout(resolve, wait));
   }
   return { response, error, failures };
 }

@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { hardcoverOptions, ROOT, run, streamFaults, traceDir, type StreamFault } from "./support/offlineEngine";
+import { FAULT_REQUEST_ID, hardcoverOptions, ROOT, run, streamFaults, traceDir, type StreamFault } from "./support/offlineEngine";
 import { anthropicProvider } from "@/lib/ai/anthropic";
 import { streamModelWithRetry } from "@/lib/ai/gateway";
 
@@ -156,6 +156,47 @@ test("which error replies count as temporary (and are retried)", () => {
   for (const status of [408, 409, 429, 500, 502, 503, 529]) assert.equal(anthropicProvider.isTemporaryFailure(reply(status)), true, `HTTP ${status}`);
   for (const status of [400, 401, 403, 404, 413, 422]) assert.equal(anthropicProvider.isTemporaryFailure(reply(status)), false, `HTTP ${status}`);
   assert.equal(anthropicProvider.isTemporaryFailure({ ok: true, status: 200, data: {} }), false);
+  // Anthropic's x-should-retry header overrides the status rule, both ways.
+  assert.equal(anthropicProvider.isTemporaryFailure({ ...reply(529), retryAdvice: { retry: false } }), false);
+  assert.equal(anthropicProvider.isTemporaryFailure({ ...reply(400), retryAdvice: { retry: true } }), true);
+  // A spend-cap 429 keeps failing until access resumes: never retried, whatever else it says.
+  const spendCap = { ok: false, status: 429, data: { error: { type: "rate_limit_error", details: { error_code: "enforced_spend_limit_reached" } } } };
+  assert.equal(anthropicProvider.isTemporaryFailure(spendCap), false);
+  assert.equal(anthropicProvider.isTemporaryFailure({ ...spendCap, retryAdvice: { retry: true } }), false);
+});
+
+test("a rate limit that asks for a short wait is retried after that wait", { timeout: 20_000 }, async () => {
+  const started = performance.now();
+  const r = await runWith(["rateLimited"]);
+  assert.equal(r.status, 200, r.responseText);
+  assert.equal(streamedCalls(r.requests), NORMAL_STREAMED_CALLS + 1);
+  assert.ok(performance.now() - started >= 2_000, "waited the 2s Anthropic asked for, not the default 1s");
+});
+
+for (const [fault, why] of [
+  ["rateLimitedLong", "asks for a 30s wait (longer than worth waiting)"],
+  ["spendCap", "is a spend cap, which keeps failing until access resumes"],
+  ["overloadedDontRetry", "says x-should-retry: false"],
+] as const) {
+  test(`an error reply that ${why} is not retried`, async () => {
+    const started = performance.now();
+    const r = await runWith([fault]);
+    assert.equal(r.status, 502);
+    assert.equal(r.body.error.code, "upstream_error");
+    assert.equal(streamedCalls(r.requests), 1);
+    assert.ok(performance.now() - started < 5_000, "failed straight away, without waiting");
+  });
+}
+
+test("each failed try's log line carries Anthropic's request ID, for support", async () => {
+  for (const fault of ["overloaded", "rejected"] as const) {
+    streamFaults.length = 0;
+    streamFaults.push(fault, fault);
+    const result = await streamModelWithRetry(STREAM_BODY, () => undefined, { retryDelayMs: 1 });
+    streamFaults.length = 0;
+    assert.ok(result.failures.length >= 1);
+    for (const line of result.failures) assert.match(line, new RegExp(`request-id ${FAULT_REQUEST_ID}`));
+  }
 });
 
 test("a slow Hardcover pool fetch is stopped at the engine's deadline and logged once, as a timeout", { timeout: 15_000 }, async () => {

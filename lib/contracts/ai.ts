@@ -36,6 +36,11 @@ export interface AiResponse {
   ok: boolean;
   status: number;
   data: AiMessage;
+  // On an error reply, the provider's own advice when it gives any: whether retrying can help
+  // (absent: no advice), and how long to wait first.
+  retryAdvice?: { retry?: boolean; afterMs?: number };
+  // The provider's ID for this call, for its support team. Logged on failures, never shown to readers.
+  requestId?: string;
 }
 
 export interface AiCallOptions {

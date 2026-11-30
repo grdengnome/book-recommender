@@ -49,8 +49,8 @@ const workKey = (i: number) => `/works/OL${1000 + i}W`;
 const olDoc = (i: number) => ({ key: workKey(i), title: BOOKS[i][0], author_name: [BOOKS[i][1]], subject: ["Fiction", "Psychological fiction", "Quiet"] });
 const olWork = (i: number) => ({ key: workKey(i), title: BOOKS[i][0], authors: [{ name: BOOKS[i][1] }] });
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...extraHeaders } });
 }
 
 let leakTitle: string | null = null; // set by the redaction run only
@@ -227,13 +227,37 @@ function cannedAnthropic(body: any): Response {
 // which in a final answer holds one complete pick, then the connection fails), garbled (an unreadable event), stall
 // (it starts, then goes silent until the caller's timeout cuts it), errorEvent (an error event
 // mid-answer, as Anthropic sends when overloaded), overloaded (a 529 reply), rejected (a 400
-// reply: a request the service refuses as wrong). null lets that call answer normally.
-export type StreamFault = "drop" | "garbled" | "stall" | "errorEvent" | "overloaded" | "rejected";
+// reply: a request the service refuses as wrong). Replies that carry Anthropic's advice (its
+// error docs): rateLimited (429, retry-after 2s), rateLimitedLong (429, retry-after 30s),
+// spendCap (429 spend cap: no retry-after, error_code enforced_spend_limit_reached),
+// overloadedDontRetry (529 with x-should-retry: false). Every error reply carries a request-id.
+// null lets that call answer normally.
+export type StreamFault =
+  | "drop"
+  | "garbled"
+  | "stall"
+  | "errorEvent"
+  | "overloaded"
+  | "rejected"
+  | "rateLimited"
+  | "rateLimitedLong"
+  | "spendCap"
+  | "overloadedDontRetry";
+export const FAULT_REQUEST_ID = "req_offline_fault";
 export const streamFaults: Array<StreamFault | null> = [];
 
 async function faultyStream(fault: StreamFault, normal: Response, signal?: AbortSignal | null): Promise<Response> {
-  if (fault === "overloaded") return json({ type: "error", error: { type: "overloaded_error", message: "Overloaded" } }, 529);
-  if (fault === "rejected") return json({ type: "error", error: { type: "invalid_request_error", message: "bad request" } }, 400);
+  const id = { "request-id": FAULT_REQUEST_ID };
+  const overloaded = { type: "error", error: { type: "overloaded_error", message: "Overloaded" } };
+  const rateLimited = { type: "error", error: { type: "rate_limit_error", message: "Rate limited" } };
+  if (fault === "overloaded") return json(overloaded, 529, id);
+  if (fault === "overloadedDontRetry") return json(overloaded, 529, { ...id, "x-should-retry": "false" });
+  if (fault === "rejected") return json({ type: "error", error: { type: "invalid_request_error", message: "bad request" } }, 400, id);
+  if (fault === "rateLimited") return json(rateLimited, 429, { ...id, "retry-after": "2" });
+  if (fault === "rateLimitedLong") return json(rateLimited, 429, { ...id, "retry-after": "30" });
+  if (fault === "spendCap") {
+    return json({ type: "error", error: { type: "rate_limit_error", message: "Spend limit reached", details: { error_code: "enforced_spend_limit_reached" } } }, 429, id);
+  }
   const text = await normal.text();
   const firstEvent = text.slice(0, text.indexOf("\n\n") + 2);
   const encoder = new TextEncoder();

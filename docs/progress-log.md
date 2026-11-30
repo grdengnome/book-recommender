@@ -1165,7 +1165,8 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Retry:** only temporary failures (dropped connection, stall, unreadable stream, overloaded or server fault), once, after a 1s pause, and only in the first 150s of a request. Searches already done are kept, and picks from the failed try are dropped. A request rejected as wrong is never retried.
 - **Safety net:** the route returns `internal_error` (500) for anything unexpected.
 - **Also fixed:** the Hardcover tag-mapping call and pool fetch now stop at the engine's 5s Hardcover deadline, on one clock, and a timeout is logged once. The golden test now shows every outgoing call with a time limit.
-- **Checked:** 15 new offline tests. 11 fail on the old code. The independent review (full, plus security: no vulnerabilities) confirmed 5 issues, all fixed. The worst: the drop test never delivered a pick before failing, so it passed even with the protection removed. Each fix was proven by breaking it and watching its test fail.
+- **Follows Anthropic's retry advice:** "wait N seconds" (up to 10s), "don't retry", and never retrying a spend-cap error (our live account is spend-capped). Anthropic's request ID is logged on every failure. These were added after an independent reliability review checked the design against Anthropic's docs and AWS and Google guidance: "merge with small tweaks"; this was the one real gap.
+- **Checked:** 20 new offline tests. 11 fail on the old code, and the 6 for the retry advice fail on the version before it. The independent review (full, plus security: no vulnerabilities) confirmed 5 issues, all fixed. The worst: the drop test never delivered a pick before failing, so it passed even with the protection removed. Each fix was proven by breaking it and watching its test fail.
 
 **Next:**
 1. Grim reviews and merges PR B.
