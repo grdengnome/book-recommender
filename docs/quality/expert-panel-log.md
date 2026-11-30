@@ -6,3 +6,4 @@
 |---|---|---|---|---|---|---|---|
 | Nov 29, 2026 | #55 | Reliability (before the panel; ad hoc) | Merge with tweaks | 1 (P1: Anthropic's `retry-after` and `x-should-retry` ignored; a spend-cap 429 retried) | 0 | Yes | Fixed in #55 with 6 tests. Led to the panel. |
 | Nov 29, 2026 | #56 | Supply chain (before the panel; ad hoc) | Merge as-is | 0; 2 notes (a 4-day-old `ignore` release with no provenance; doc wording) | 0 | No | The doc wording was fixed in #56. |
+| Nov 29, 2026 | #57 | Supply chain (v1) | Merge with tweaks | 4 (all P3: an unneeded install step in the audit job; npm-outage false alarms; an outdated link; missing checklist items) | 0 | No | All fixed in #57; the expert's own file moved to v2. |

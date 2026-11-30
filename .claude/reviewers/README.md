@@ -20,19 +20,21 @@ The reviewer (`.claude/commands/review-pr.md`) checks a change against **our own
 
 ## Routing: which experts review a PR
 
-The reviewer picks experts from **what the PR touches**, using the table above. It doesn't use judgement about how risky the PR feels.
+The reviewer picks experts mostly from **what the PR touches**, using the table above. Two rows need a quick reading of the change: "any prompt text" and "if picks could change". When in doubt, include the expert.
 
 | PR touches | Experts |
 |---|---|
 | `lib/ai/**` | Reliability, Cost and performance |
 | `lib/engine/picks/**`, `lib/engine/profile/**`, any prompt text | AI safety, plus Eval methods if picks could change |
 | `app/api/**`, `lib/engine/profile/validateProfile.ts` | App security, AI safety |
+| `lib/engine/pool/**` (grounding, the length filter) | AI safety, Eval methods |
+| `lib/engine/cards/**` (the text readers see) | AI safety |
 | `lib/engine/sources/**`, `lib/engine/verify/**` | Reliability |
 | `lib/engine/recommend.ts` | Reliability, plus whichever of the above the change touches |
 | `evals/**`, `docs/quality/readiness-bar.md` | Eval methods |
 | `package.json`, `package-lock.json`, `.github/**` | Supply chain |
-| Logs, traces, stored data, `.local/` paths | Data and privacy |
-| Docs only | None |
+| `lib/trace/**`, logs, stored data, `.local/` paths | Data and privacy |
+| Docs only | None, except a doc named above (such as `docs/quality/readiness-bar.md`), which still gets its expert |
 
 - **At most 3 experts per PR.** If more match, choose those closest to what reaches readers, safety or money, and name the ones skipped in the review.
 - **The owner can always ask for an extra expert.**
@@ -54,7 +56,7 @@ The reviewer picks experts from **what the PR touches**, using the table above. 
 | **P2, medium** | Real but unlikely, or a quality dent | Grouped into themed PRs, each with a target milestone |
 | **P3, low** | Nice to have | Backlog; done when that code is touched anyway, or never |
 
-In a PR review, P0 and P1 findings are **must fix**. P2 and P3 are suggestions the owner schedules.
+In a PR review, any concrete failure the PR itself introduces is **must fix**, whoever finds it, and so are P0 and P1 findings. Other P2 and P3 findings are suggestions the owner schedules. If a must-fix change would alter what readers notice, or what the model sees or how it chooses, it's a decision, and the merge waits for the owner.
 
 ## Fixing without changing what the app is
 

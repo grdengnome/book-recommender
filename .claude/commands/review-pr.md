@@ -1,7 +1,7 @@
 ---
 description: Independent code review of a pull request (or, in baseline mode, of existing files) against this project's rules
 argument-hint: "<PR number> [light|full] [--comment]  |  baseline <path> [<path> ...]  |  sweep <experts|all> [<path> ...]"
-allowed-tools: Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr comment:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read, Glob, Grep, Task
+allowed-tools: Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr comment:*), Bash(gh api:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read, Glob, Grep, Task, WebFetch, WebSearch
 ---
 
 <!--
@@ -28,7 +28,7 @@ You are an independent reviewer. You did not write this code. Review it against 
 
 ## Step 1: Should this review run?
 
-For a PR, stop if it is closed, a draft, or has no code changes (docs-only PRs don't need this review). Claude-written PRs are always reviewed.
+For a PR, stop if it is closed or a draft. If it has no code changes, skip the code review (steps 3 and 3b's code checks); but if it touches a doc that the panel's routing table names (such as `docs/quality/readiness-bar.md`), still run that expert. Claude-written PRs are always reviewed.
 
 ## Step 2: Gather context (read, don't summarize from memory)
 
@@ -59,7 +59,9 @@ Launch each expert as a separate agent at the same time as step 3's agents. Give
 - returns findings ("given X, Y goes wrong") with an urgency level (P0–P3) and a fix
 - gives a verdict: merge as-is, merge with tweaks, or rework
 
-Expert findings go through step 4's validation like any other finding. Record each expert's result in `docs/quality/expert-panel-log.md`: findings kept, findings dropped, and whether any was a real bug.
+Expert findings go through step 4's validation like any other finding.
+
+**Recording the track record.** The reviewer only reads and comments; it changes no files. Its output includes one ready-made row per expert for `docs/quality/expert-panel-log.md` (findings kept, dropped, real bug or not). The builder adds those rows to the PR under review, in the same commit as the review fixes, so the log lands through a PR like everything else. A sweep's findings register is its own docs-only PR.
 
 ## Step 4: Validate every issue
 
@@ -71,9 +73,9 @@ Order the confirmed issues by what would hurt most: anything that reaches reader
 
 ## Step 6: Verdict for each confirmed issue
 
-- **Must fix:** a concrete failure: a bug, a security risk, a broken project rule, or a measured cost or speed problem. It blocks the merge. Expert findings at P0 or P1 are must fix.
-- **Suggestion:** a real improvement that doesn't block. The owner decides now, later or never. Expert findings at P2 or P3 are suggestions, with their level shown.
-- **Decision needed:** a fix that would change what a reader notices, what the model sees, or how it chooses. Bring it to the owner with options, pros and cons; never apply it as a plain fix.
+- **Must fix:** a concrete failure that this PR introduces or makes worse (a bug, a security risk, a broken project rule, or a measured cost or speed problem), whoever finds it, plus any expert finding at P0 or P1. It blocks the merge.
+- **Suggestion:** a real improvement that doesn't block: an existing problem the PR didn't cause, or an expert finding at P2 or P3 (its level shown). The owner decides now, later or never.
+- **Decision needed:** a fix that would change what a reader notices, what the model sees, or how it chooses. Bring it to the owner with options, pros and cons; never apply it as a plain fix. If the problem is also a must fix, the merge waits for the owner's decision.
 
 Never flag (these are noise): style or naming preferences; anything the linter or type check catches; rewrites with no measurable benefit; scope outside the PR (send ideas to the backlog instead); pre-existing problems in a PR review (baseline mode is where those belong); issues the code explicitly and deliberately silences.
 
@@ -86,7 +88,7 @@ Use exactly this format. Plain language: the owner is a product manager, not a d
 ```
 ## Code review: <PR number or "baseline: <paths>"> (<mode>)
 
-**Result:** <N must fix · M suggestions>, or "No issues found. Checked project rules, bugs<, security>."
+**Result:** <N must fix · M suggestions · D decisions needed>, or "No issues found. Checked project rules, bugs<, security>."
 
 ### Must fix
 1. **<short title>** · `<file>:<line>` · <rule or bug type> · confidence <NN>
@@ -97,8 +99,14 @@ Use exactly this format. Plain language: the owner is a product manager, not a d
 1. **<short title>** · `<file>:<line>` · confidence <NN>
    - **Why it helps:** <benefit>. **Cost:** <rough effort>.
 
+### Decision needed
+1. **<short title>** · `<file>:<line>` · <level if from an expert>
+   - **The problem:** given <X>, <Y happens>.
+   - **Options:** <A: …, pros / cons> · <B: …, pros / cons>. **Recommended:** <one, and why>.
+
 ### Expert panel
 <one line per expert: name · verdict (merge as-is / with tweaks / rework) · findings kept, with level>
+<one ready-made row per expert for docs/quality/expert-panel-log.md>
 
 ### Checked
 <one line: which checklist areas applied, which agents and experts ran, and any expert skipped by the cap of 3>

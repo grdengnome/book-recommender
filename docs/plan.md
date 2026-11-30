@@ -45,7 +45,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; targets set from a trace and the index pilot, decision 6.27) · the bake-off running long · scope creep.
 
 ## Shipped
-- **Nov 29:** model calls recover from drops and stalls (PR B) · vulnerable linter packages cleared (alert #48) · expert review panel
+- **Nov 29:** model calls recover from drops and stalls (PR B) · vulnerable linter packages cleared (alert #48)
 - **Nov 10:** search cap and spend safeguards
 - **Nov 8:** honest cards
 - **Nov 7:** page-count length rules · taste profile, judge and baseline

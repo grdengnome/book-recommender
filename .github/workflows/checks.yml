@@ -1,5 +1,6 @@
 # Runs on every pull request and on every push to main: the type check, the linter on app
-# code, and the tests (the required `checks` job), plus a package audit (the `audit` job). No API keys are used; every test runs offline on canned data.
+# code, and the tests (the required `checks` job), plus a package audit (the `audit` job,
+# not required). No API keys are used; every test runs offline on canned data.
 # Paid evals are run deliberately, not here. Vercel builds and previews each PR separately.
 name: Checks
 
@@ -32,7 +33,7 @@ jobs:
   # Known vulnerabilities in installed packages, rated high or critical (decision 11.12). A
   # separate job, not a required status check: a newly published advisory shows red here
   # without blocking an unrelated urgent fix. Fix it by its urgency level, using the method in
-  # docs/engineering/dependencies.md.
+  # docs/engineering/dependencies.md. npm audit reads the lock file only, so nothing is installed.
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -41,7 +42,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci --ignore-scripts
       - name: Package audit (high and critical)
         run: npm audit --audit-level=high
