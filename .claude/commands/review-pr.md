@@ -1,7 +1,7 @@
 ---
 description: Independent code review of a pull request (or, in baseline mode, of existing files) against this project's rules
-argument-hint: "<PR number> [light|full] [--comment]  |  baseline <path> [<path> ...]"
-allowed-tools: Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr comment:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read, Glob, Grep, Task
+argument-hint: "<PR number> [light|full] [--comment]  |  baseline <path> [<path> ...]  |  sweep <experts|all> [<path> ...]"
+allowed-tools: Bash(gh pr view:*), Bash(gh pr diff:*), Bash(gh pr comment:*), Bash(gh api:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Read, Glob, Grep, Task, WebFetch, WebSearch
 ---
 
 <!--
@@ -23,11 +23,12 @@ You are an independent reviewer. You did not write this code. Review it against 
 - `<PR number> light`: low-stakes PR (docs-adjacent code, scripts, tests, tooling). Steps 1–4 and 6–7, with one bug agent.
 - `<PR number> full`: high-stakes PR (the engine's prompt or what the model sees, hard-rule enforcement, the input guard, anything that reaches readers, safety or money). All steps, two bug agents and the security pass. **If unsure which, use full.**
 - `baseline <paths…>`: a one-time review of existing code, not a diff. Pre-existing issues are in scope. Review only the listed paths.
+- `sweep <experts…|all> [<paths…>]`: an expert sweep of the existing app (a build gate, the readiness review, a quarterly drift check, or a retroactive pass). Runs only step 3b, with the named experts over the whole app or the listed paths, then steps 4, 6 and 7. Its output is a findings register (see `.claude/reviewers/README.md`), saved under `docs/quality/` and brought to the owner for triage.
 - `--comment`: post the result on the PR. Without it, print the result only.
 
 ## Step 1: Should this review run?
 
-For a PR, stop if it is closed, a draft, or has no code changes (docs-only PRs don't need this review). Claude-written PRs are always reviewed.
+For a PR, stop if it is closed or a draft. If it has no code changes, skip the code review (steps 3 and 3b's code checks); but if it touches a doc that the panel's routing table names (such as `docs/quality/readiness-bar.md`), still run that expert. Claude-written PRs are always reviewed.
 
 ## Step 2: Gather context (read, don't summarize from memory)
 
@@ -49,6 +50,19 @@ Launch these agents at the same time. Each returns a list of possible issues, ea
 
 **Agent D (full and baseline modes), security.** Apply the method of Claude Code's built-in `/security-review`: only issues with a concrete exploit path and at least 80% confidence. Focus on untrusted input (readers' answers, catalog text, typed feedback) reaching the model, the database, the file system, logs or responses; secrets in code or logs; data leaking through responses or errors. Exclude theoretical issues, missing hardening, denial of service and outdated libraries (Dependabot covers those).
 
+## Step 3b (light, full and sweep modes): The expert panel
+
+Pick experts using the **routing table** in `.claude/reviewers/README.md`, from the files the PR touches (at most 3; docs-only PRs get none). The owner can add one. In sweep mode, use the experts named.
+
+Launch each expert as a separate agent at the same time as step 3's agents. Give each one its own file from `.claude/reviewers/`, the PR title, description and diff (or the paths, in sweep mode), and the panel's "How an expert reviews" section. Each expert:
+- checks against the sources named in its file, fetching them when the question turns on current facts, and cites a URL for each claim drawn from a source
+- returns findings ("given X, Y goes wrong") with an urgency level (P0–P3) and a fix
+- gives a verdict: merge as-is, merge with tweaks, or rework
+
+Expert findings go through step 4's validation like any other finding.
+
+**Recording the track record.** The reviewer only reads and comments; it changes no files. Its output includes one ready-made row per expert for `docs/quality/expert-panel-log.md` (findings kept, dropped, real bug or not). The builder adds those rows to the PR under review, in the same commit as the review fixes, so the log lands through a PR like everything else. A sweep's findings register is its own docs-only PR.
+
 ## Step 4: Validate every issue
 
 For each issue from step 3, launch a separate validating agent with the issue and the intent. It reads the actual code and confirms or rejects the issue, with a confidence from 0 to 100. **Drop anything below 80.** Rule findings must quote a rule that really applies to that file.
@@ -59,8 +73,9 @@ Order the confirmed issues by what would hurt most: anything that reaches reader
 
 ## Step 6: Verdict for each confirmed issue
 
-- **Must fix:** a concrete failure: a bug, a security risk, a broken project rule, or a measured cost or speed problem. It blocks the merge.
-- **Suggestion:** a real improvement that doesn't block. The owner decides now, later or never.
+- **Must fix:** a concrete failure that this PR introduces or makes worse (a bug, a security risk, a broken project rule, or a measured cost or speed problem), whoever finds it, plus any expert finding at P0 or P1. It blocks the merge.
+- **Suggestion:** a real improvement that doesn't block: an existing problem the PR didn't cause, or an expert finding at P2 or P3 (its level shown). The owner decides now, later or never.
+- **Decision needed:** a fix that would change what a reader notices, what the model sees, or how it chooses. Bring it to the owner with options, pros and cons; never apply it as a plain fix. If the problem is also a must fix, the merge waits for the owner's decision.
 
 Never flag (these are noise): style or naming preferences; anything the linter or type check catches; rewrites with no measurable benefit; scope outside the PR (send ideas to the backlog instead); pre-existing problems in a PR review (baseline mode is where those belong); issues the code explicitly and deliberately silences.
 
@@ -73,7 +88,7 @@ Use exactly this format. Plain language: the owner is a product manager, not a d
 ```
 ## Code review: <PR number or "baseline: <paths>"> (<mode>)
 
-**Result:** <N must fix · M suggestions>, or "No issues found. Checked project rules, bugs<, security>."
+**Result:** <N must fix · M suggestions · D decisions needed>, or "No issues found. Checked project rules, bugs<, security>."
 
 ### Must fix
 1. **<short title>** · `<file>:<line>` · <rule or bug type> · confidence <NN>
@@ -84,8 +99,17 @@ Use exactly this format. Plain language: the owner is a product manager, not a d
 1. **<short title>** · `<file>:<line>` · confidence <NN>
    - **Why it helps:** <benefit>. **Cost:** <rough effort>.
 
+### Decision needed
+1. **<short title>** · `<file>:<line>` · <level if from an expert>
+   - **The problem:** given <X>, <Y happens>.
+   - **Options:** <A: …, pros / cons> · <B: …, pros / cons>. **Recommended:** <one, and why>.
+
+### Expert panel
+<one line per expert: name · verdict (merge as-is / with tweaks / rework) · findings kept, with level>
+<one ready-made row per expert for docs/quality/expert-panel-log.md>
+
 ### Checked
-<one line: which checklist areas applied, and which agents ran>
+<one line: which checklist areas applied, which agents and experts ran, and any expert skipped by the cap of 3>
 ```
 
 If `--comment` was given, post this with `gh pr comment`, once per review. (In claude.ai sessions, where that command can't reach GitHub, use `gh api repos/<owner>/<repo>/issues/<PR number>/comments -F body=@<file>`.) Link code as `https://github.com/<owner>/<repo>/blob/<full commit sha>/<path>#L<start>-L<end>`, with a line of context either side.

@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Nov 12, 2026 · **Next checkpoint:** early December 2026
+> **Updated:** Nov 29, 2026 · **Next checkpoint:** early December 2026
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
@@ -12,9 +12,17 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (design done Nov 23; review tooling done; fixing the baseline review's findings in PRs B–D, then test readers) | Starter index in the engine | Friend test, then fixes |
+| Book index build (design done Nov 23; review tooling done; PR B merged Nov 29; next: PRs C, D and the whole-request deadline, then test readers) | Starter index in the engine | Friend test, then fixes |
 | Eval cost fixes and a bigger reader set | Café screens in the new style | More themes (up to 5) |
-| Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring and a smoke test on previews (proposed; build together, before the friend test) | |
+| Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) and a smoke test on previews (proposed; build together, before the friend test) | |
+
+## Quality system (decision 11.12)
+
+Every code PR gets our rules reviewer plus the experts its files call for (`.claude/reviewers/`). Findings are fixed by urgency: P0 at once, P1 before the next milestone, P2 grouped, P3 backlog.
+
+| Now | Next | Later |
+|---|---|---|
+| Expert panel set up (Nov 29) · retroactive expert sweep of today's app, triaged into PRs C and D or new PRs | Sweep at each build gate | Readiness review with a threat model before the friend test · quarterly drift sweep at each checkpoint, starting in December |
 
 ## Milestones
 
@@ -34,9 +42,10 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 
 ## Budget and top risks
 - **Budget:** evals capped at $25 a month; a smoke test before every paid run.
-- **Risks:** engine speed (about 35s today; targets set from a trace and the index pilot, decision 6.27) · the bake-off running long · scope creep.
+- **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; targets set from a trace and the index pilot, decision 6.27) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Nov 29:** model calls recover from drops and stalls (PR B) · vulnerable linter packages cleared (alert #48)
 - **Nov 10:** search cap and spend safeguards
 - **Nov 8:** honest cards
 - **Nov 7:** page-count length rules · taste profile, judge and baseline

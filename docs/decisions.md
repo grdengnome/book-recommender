@@ -2,7 +2,7 @@
 
 > **Status:** Living · Every product and architecture decision, and the paths rejected.
 
-*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal and model-call reliability (November 29, 2026). Further decisions are added as they're made.*
+*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel (November 29, 2026). Further decisions are added as they're made.*
 
 The product and architecture decisions behind this recommender, and the paths I rejected. The [progress log](./progress-log.md) is the session-by-session diary; this file is the story told by decision. Each entry gives the decision and why, with a link to the full detail.
 
@@ -771,6 +771,10 @@ The paid GitHub Action version (the same analysis, run automatically on every PR
 
 Set up as one small PR at the start of the index build.
 **Why:** Grim isn't a developer and wants his blind spots covered without friction. A Claude reviewer checking Claude-written code can share blind spots, so the stack mixes deterministic tools, a cold reviewer, our own checklist and an occasional human. Strict triage and test-backed fixes keep changes to real, provable improvements that serve the app's direction. ([progress log, Nov 22](./progress-log.md))
+
+### 11.12 An expert panel reviews against outside best practice, routed by what a PR touches
+**Decision:** Seven specialist reviewers each live in one versioned file in `.claude/reviewers/`: reliability, supply chain, app security, AI safety, cost and performance, eval methods, and data and privacy. Each has a checklist tied to named primary sources (Anthropic's docs, OWASP, Google SRE, npm and OpenSSF). A routing table picks the experts from the files a PR touches, at most 3 per PR and none for docs-only PRs. Each expert gives a verdict, and findings use the same 80% confidence bar and an urgency level: P0 fixed at once in its own PR, P1 before the next milestone, P2 grouped into themed PRs, P3 to the backlog. A fix that would change what readers notice, or what the model sees or how it chooses, is a decision for the owner, never a plain fix. Sweeps run at each build gate (decision 9.14), as a full readiness review with a threat model before the friend test, and quarterly at the checkpoint as a drift check that also reviews the panel itself. A retroactive sweep of today's app runs first, before PR C. The panel improves through PRs, driven by the escaped-bug log, each expert's track record (`docs/quality/expert-panel-log.md`), changes in its sources, and the app growing into new areas (design and database experts arrive with those features). A package-audit job flags high or critical vulnerabilities on every PR without blocking merges.
+**Why:** Our reviewer checks against our own rules, so it can't catch a gap in outside practice. On Nov 29, two ad hoc experts found what it couldn't: Anthropic's retry advice on PR #55, and a 4-day-old package release on PR #56. The owner isn't a developer and can't be the one who knows when to call an expert, so the routing makes it automatic. Running every expert on every PR was rejected, as slow, costly and mostly noise. The experts are still Claude agents, so tying each claim to an outside source and an automatic tool limits their shared blind spots; a paid human review stays the gold standard before public launch. The audit job doesn't block merges because a newly published advisory shouldn't block an unrelated urgent fix; it shows red, and the fix is scheduled by its level. (Grim, Nov 29.) ([progress log, Nov 29](./progress-log.md); [panel](../.claude/reviewers/README.md))
 
 ---
 

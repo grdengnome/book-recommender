@@ -1173,3 +1173,23 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. PR C: input limits.
 3. PR D: eval correctness, before build stage 1.
 4. Proposed: a whole-request deadline, so a slow request ends with the clean error, not Vercel's 504.
+
+## November 29, 2026 (evening) — Dependency fix and the expert panel
+
+**Conclusion:** PR B (#55) and the dependency fix (#56) are merged, and an expert review panel now checks every code PR against outside best practice (decision 11.12).
+- **#56:** Dependabot couldn't fix alert #48 (`minimatch`, inside the linter), so we updated the package that holds it (`typescript-eslint` 8.62 → 8.74) and also `zod`. Both are linter-only, and the app's own packages are unchanged. `npm audit`: 8 → 0. Its supply-chain review said merge as-is.
+- **The panel:**
+  - **Experts:** seven, one versioned file each in `.claude/reviewers/`.
+  - **Routing:** decided by the files a PR touches, at most 3 per PR.
+  - **Urgency levels:** P0–P3.
+  - **"Fix or decision":** anything readers would notice is the owner's call.
+  - **Sweeps:** at each build gate, before the friend test (with a threat model) and quarterly.
+  - **Track record:** kept in `docs/quality/expert-panel-log.md`.
+  - **Audit job:** a non-blocking package-audit job was added to the checks.
+- **Why:** the two ad hoc experts on #55 and #56 found gaps our own rules couldn't.
+
+**Next:**
+1. Retroactive expert sweep of today's app; triage its findings into PRs C and D or new PRs.
+2. PR C: input limits.
+3. PR D: eval correctness.
+4. Whole-request deadline PR.
