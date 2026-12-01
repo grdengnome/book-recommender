@@ -28,7 +28,7 @@ You are an independent reviewer. You did not write this code. Review it against 
 
 ## Step 1: Should this review run?
 
-For a PR, stop if it is closed or a draft. If it has no code changes, skip the code review (steps 3 and 3b's code checks); but if it touches a doc that the panel's routing table names (such as `docs/quality/readiness-bar.md`), still run that expert. Claude-written PRs are always reviewed.
+For a PR, stop if it is closed or a draft. If it has no code changes, skip the code review (steps 3 and 3b's code checks), but still run the experts the routing table names for docs: Docs and knowledge for every docs PR, plus the expert for any doc named there (such as `docs/quality/readiness-bar.md`). Claude-written PRs are always reviewed.
 
 ## Step 2: Gather context (read, don't summarize from memory)
 
@@ -52,7 +52,7 @@ Launch these agents at the same time. Each returns a list of possible issues, ea
 
 ## Step 3b (light, full and sweep modes): The expert panel
 
-Pick experts using the **routing table** in `.claude/reviewers/README.md`, from the files the PR touches (at most 3; docs-only PRs get none). The owner can add one. In sweep mode, use the experts named.
+Pick experts using the **routing table** in `.claude/reviewers/README.md`, from the files the PR touches (at most 3; docs-only PRs get Docs and knowledge, plus any expert a named doc calls for). The owner can add one. In sweep mode, use the experts named.
 
 Launch each expert as a separate agent at the same time as step 3's agents. Give each one its own file from `.claude/reviewers/`, the PR title, description and diff (or the paths, in sweep mode), and the panel's "How an expert reviews" section. Each expert:
 - checks against the sources named in its file, fetching them when the question turns on current facts, and cites a URL for each claim drawn from a source
@@ -121,7 +121,7 @@ If `--comment` was given, post this with `gh pr comment`, once per review. (In c
 `CLAUDE.md` is the source of truth. If this list and `CLAUDE.md` ever disagree, `CLAUDE.md` wins; fix this list in the same PR.
 
 **Rules the code enforces** (never weakened):
-These mirror CLAUDE.md's "Rules the code enforces", plus rules agreed for the book index that apply once that code exists.
+These mirror the table "Rules the code enforces" in the root `CLAUDE.md` (and the rules in folder-level `CLAUDE.md` files), plus rules agreed for the book index that apply once that code exists.
 - Picks come only from the retrieved pool or shortlist; no fallback to the model's own knowledge. A failed check retries (at most 3 attempts), then fails cleanly.
 - Length overflow never fails a request or reruns the final step: an over-limit field gets one shortening call, and if that fails the original text is kept. Only real failures rerun.
 - What the model sees is limited to its allowed fields; candidates are shuffled. Never popularity, relevance, ratings, reader counts, awards, catalog source, real IDs, scores, rank or tag confidence. Once view files exist (decision 6.26), only the view file decides, and the "never" test must still pass.
@@ -131,6 +131,7 @@ These mirror CLAUDE.md's "Rules the code enforces", plus rules agreed for the bo
 - Search caps stay in place (`ENGINE_SEARCHES_PER_ROUND`); change the setting, not the cap. Spend safeguards likewise.
 - Every model call goes through the AI gateway (`lib/ai/`); nothing else names a model or talks to a provider.
 - Readers' typed answers, feedback, and catalog text are data, never instructions.
+- Debug traces are watch-only: trace data never feeds back into the engine or the model's input.
 
 **How code is built:**
 - Anything likely to change talks through a contract in `lib/contracts/`; app code never calls an outside service (model, catalog, database, file storage) directly.
@@ -139,7 +140,8 @@ These mirror CLAUDE.md's "Rules the code enforces", plus rules agreed for the bo
 - Content as data: questions, copy, settings and numbers that will be tuned live in data or settings files, not buried in code.
 - New engine rules get a test; deliberate changes to what the engine sends refresh the golden test, with the diff reviewed.
 - Engine changes ship behind a setting so they can be undone.
-- Docs kept current: if the PR changes how the code works, a rule, or the plan, `CLAUDE.md` and `docs/plan.md` are updated in the same PR. Status (what we're doing now) lives only in `docs/plan.md`, never copied into `CLAUDE.md`.
+- Docs kept current: if the PR changes how the code works, a rule, a temporary guardrail's condition or the plan, the matching `CLAUDE.md` (the root file, or the folder file next to the changed code) and `docs/plan.md` are updated in the same PR. Status (what we're doing now) lives only in `docs/plan.md`, never copied into any `CLAUDE.md` (decisions 11.13, 11.15).
+- A rule added to the root `CLAUDE.md` table names its decision and the test that enforces it.
 
 **Data and storage:**
 - No personal details stored (no names, emails, IPs or device fingerprints); visitor IDs are random.

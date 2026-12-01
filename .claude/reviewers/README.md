@@ -15,6 +15,7 @@ The reviewer (`.claude/commands/review-pr.md`) checks a change against **our own
 | Cost and performance | `cost-performance.md` | Model choice (`lib/ai/slots.ts`), the number or size of model calls, caching, search caps, anything on the request's critical path |
 | Eval methods | `eval-methods.md` | `evals/`, the judge, test readers, scorecards, the readiness bar |
 | Data and privacy | `data-privacy.md` | Stored data, logs, traces, the database (when it arrives), anything that could hold readers' answers |
+| Docs and knowledge | `docs-knowledge.md` | Any `CLAUDE.md`, living docs in `docs/`, READMEs, and `.claude/` instruction files (decision 11.14) |
 
 **Not yet:** design and accessibility (added when screens are built), and the database specialist (folded into data and privacy until Neon arrives). An expert is added when the app grows into its area, not before (the YAGNI rule).
 
@@ -34,9 +35,10 @@ The reviewer picks experts mostly from **what the PR touches**, using the table 
 | `evals/**`, `docs/quality/readiness-bar.md` | Eval methods |
 | `package.json`, `package-lock.json`, `.github/**` | Supply chain |
 | `lib/trace/**`, logs, stored data, `.local/` paths | Data and privacy |
-| Docs only | None, except a doc named above (such as `docs/quality/readiness-bar.md`), which still gets its expert |
+| Any `CLAUDE.md`, `docs/**`, `README.md` files, `.claude/**` | Docs and knowledge, **on top of the 3** (decision 11.14): when the doc change only follows the code, a light check that the docs match the change |
+| Docs only | Docs and knowledge, plus the expert for any doc named above (such as `docs/quality/readiness-bar.md`) |
 
-- **At most 3 experts per PR.** If more match, choose those closest to what reaches readers, safety or money, and name the ones skipped in the review.
+- **At most 3 experts per PR,** not counting Docs and knowledge. If more match, choose those closest to what reaches readers, safety or money, and name the ones skipped in the review.
 - **The owner can always ask for an extra expert.**
 
 ## How an expert reviews
@@ -74,10 +76,10 @@ In a PR review, any concrete failure the PR itself introduces is **must fix**, w
 
 | When | What |
 |---|---|
-| Every code PR | The routed experts (above) |
+| Every PR | The routed experts (above); docs-only PRs get Docs and knowledge |
 | Each build gate (decision 9.14) | A sweep of what that stage built |
 | Before the friend test | The readiness review: every expert, plus a threat model (how could this be abused or break?) |
-| Quarterly, at the checkpoint | A light drift sweep (new advisories, changed docs, new models), plus the panel reviewing itself |
+| Quarterly, at the checkpoint | A light drift sweep (new advisories, changed docs, new models, docs that drifted from decisions or code), plus the panel reviewing itself |
 
 ## How the panel improves
 

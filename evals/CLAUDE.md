@@ -1,0 +1,37 @@
+# evals/: measuring quality
+
+Loaded when you work in this folder. **Update this file in the same PR as any change to how evals run or score.** Usage and every setting are in `evals/README.md`.
+
+## Principles
+
+- **Evals are how we know, not what we feel (3.1).** A prompt, model or engine-logic change ships only after its eval holds or improves.
+- **The bar is set before looking (3.8, 3.16).** Write the pass mark in the plan or PR before running.
+  - The readiness bar is in `docs/quality/readiness-bar.md`.
+  - Unproven hard rules count as misses (3.9).
+- **A fair comparison (3.15):**
+  - The current engine runs on the same readers, the same day, next to the new version.
+  - The readers are a mix of weak and strong.
+  - Read the per-reader split (better / worse / same) next to the totals.
+- **Held-out readers stay held out (3.17).** Tuning readers are studied; held-out readers only grade. Never use held-out readers to shape the vocabulary, the starter set or a prompt.
+- **The judge is independent:**
+  - It is a stronger model than the picker, calibrated against planted picks.
+  - It never sees our own tags or summaries (6.26).
+  - Rerun `calibrate.mts` when the judge's model or instructions change.
+
+## Spending
+
+Paid runs come out of a $25 a month ceiling, not a target (3.16).
+
+- **Smoke test first.** Run the heaviest 1–2 readers and check their time and cost before the rest (3.14).
+- **Cap every paid run** with `MAX_USD`, and give an estimate before asking Grim.
+- **Use the cheapest tier that answers the question:**
+  - free code measures always
+  - narrow subsets to test a hypothesis
+  - full runs only for decisions and milestones (3.6, 3.16)
+- **Nothing paid is bought twice.** Judge and baseline answers are cached (3.12). Don't bypass the cache without a reason.
+- **Grim runs paid evals** in his Codespace unless he says otherwise.
+
+## Case sets
+
+- Each set is one file in `cases/`. **Never edit a frozen set.** New readers go in a new set file, so past results stay comparable (14.5).
+- Record every finding in `docs/quality/eval-log.md`, with what changed and why.
