@@ -16,7 +16,7 @@ test("a card field over its limit, with a failed shortening, still returns three
     assert.equal(picks.length, 3);
     for (const p of picks) assert.equal(p.hook, LONG_HOOK, "the original hook is kept when shortening fails");
 
-    const modelBodies = requests.filter((r) => r.url.includes("anthropic.com")).map((r) => r.body ?? "");
+    const modelBodies = requests.filter((r) => new URL(r.url).hostname === "api.anthropic.com").map((r) => r.body ?? "");
     const shortenings = modelBodies.filter((b) => b.includes("Shorten each piece of text below"));
     assert.equal(shortenings.length, 1, "one shortening call per request, never one per field or a retry");
     const selections = modelBodies.filter((b) => b.includes('"tools"') && JSON.parse(b).messages.length === 1);
