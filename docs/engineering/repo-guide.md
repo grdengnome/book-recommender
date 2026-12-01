@@ -73,6 +73,7 @@ Moved here from `CLAUDE.md` on Nov 30, 2026 (decision 11.15).
 **Decision log** (`docs/decisions.md`): every product and architecture decision, and every rejected approach.
 - When a session makes a product or architecture decision, or deliberately rejects an approach, add an entry under the matching section (or a new section if none fits).
 - Format: `### N.N Title`, then a **Decision:** line and a **Why:** line, ending with a link to the progress-log or eval-log entry with the full detail.
+- When a new decision replaces an old one, write "Supersedes N.N" in the new entry and mark the old one: add "(superseded)" to its title, or a line starting `**Superseded** on <date> by N.N`. `tests/claude-md.test.mts` reads that marker, and fails if a "Supersedes" has no matching mark.
 - Routine bug fixes don't get entries.
 - Update the date in the italic scope line under the title whenever entries are added.
 - Resolved items in section 12 ("Open questions") become entries in the matching section and are removed from the list.
