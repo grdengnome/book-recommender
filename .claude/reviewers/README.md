@@ -35,10 +35,10 @@ The reviewer picks experts mostly from **what the PR touches**, using the table 
 | `evals/**`, `docs/quality/readiness-bar.md` | Eval methods |
 | `package.json`, `package-lock.json`, `.github/**` | Supply chain |
 | `lib/trace/**`, logs, stored data, `.local/` paths | Data and privacy |
-| Any `CLAUDE.md`, `docs/**`, `README.md` files, `.claude/**` | Docs and knowledge (it counts toward the 3) |
+| Any `CLAUDE.md`, `docs/**`, `README.md` files, `.claude/**` | Docs and knowledge, **on top of the 3** (decision 11.14): when the doc change only follows the code, a light check that the docs match the change |
 | Docs only | Docs and knowledge, plus the expert for any doc named above (such as `docs/quality/readiness-bar.md`) |
 
-- **At most 3 experts per PR.** If more match, choose those closest to what reaches readers, safety or money, and name the ones skipped in the review.
+- **At most 3 experts per PR,** not counting Docs and knowledge. If more match, choose those closest to what reaches readers, safety or money, and name the ones skipped in the review.
 - **The owner can always ask for an extra expert.**
 
 ## How an expert reviews

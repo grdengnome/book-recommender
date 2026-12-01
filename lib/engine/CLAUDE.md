@@ -13,11 +13,12 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 | Folder | Stage | Key detail |
 |---|---|---|
 | `profile/` | Reads the reader | Slot settings as data (`slots.ts`); `validateProfile.ts` checks untrusted input; `renderBrief.ts` writes the reader brief in plain code, with reader text quoted, never as instructions. Spec: `docs/product/question-flow/taste-profile.md` |
-| `sources/openlibrary/` | Retrieval: breadth | The `search_books` tool. The model calls it for up to 3 turns; the last turn has no tools, so it must answer (5.5). Subject lists are cached 24h; every call times out at 5s (6.11) |
+| `sources/openlibrary/` | Retrieval: breadth | The `search_books` tool. The model gets up to 3 search turns, then a 4th call with no tools forces the answer (5.5). Subject lists are cached 24h; every call times out at 5s (6.11) |
 | `sources/hardcover/` | Retrieval: taste | One model call maps taste to reader tags (names only, shuffled), then one fixed pool fetch, in parallel with Open Library. Dropped if it's not back within 5s (6.4, 7.4) |
 | `pool/` | Merge and guard | Merge, dedupe and shuffle; the length filter (`lengthFilter.ts`, 2.25); the grounding check (`pickGrounding.ts`, 5.6) |
 | `picks/` | Choosing | The selection call is streamed; each pick's later work starts as it arrives (8.11). Choosing and writing are separate calls (8.10) |
 | `cards/` | Writing | One card per pick from its catalog records; claims must agree with them, and a real gap gets a heads-up (2.26). One shortening call for an over-limit field (8.8) |
+| `sources/bookMatch.ts`, `sources/pageCounts.ts` | Shared helpers | Title and author matching is **shared with the eval judge**: a change here changes grading too, so it needs the eval-methods expert and `evals/check-lookups.mts`. Page counts feed the length filter |
 | `verify/` | Checking | Looks up each final pick in its catalog and checks flagged descriptions (8.2, 8.3) |
 
 ## Engine-specific rules

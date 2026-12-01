@@ -16,7 +16,7 @@ An AI book discovery app (called "the book recommender" until branding is final;
 
 - **North star (4.5):** the most interesting and relevant books for this reader. Relevance is the bar; intrigue is the enhancement. The enemy is the generic, first-thing-you'd-think-of pick, not popularity itself.
 - **The core problem:** language models drift toward famous books. Most engine decisions are about finding where popularity sneaks back in.
-- **v0 (1.12):** a private preview for 3–4 friends that proves the engine works, the question flow is enjoyable and the books fit. Scope is frozen (`docs/product/v0-scope.md`); new ideas go to `docs/product/roadmap-and-backlog.md`.
+- **v0 (1.12):** a private preview for a few friends that proves the engine works, the question flow is enjoyable and the books fit. Scope is frozen (`docs/product/v0-scope.md`); new ideas go to `docs/product/roadmap-and-backlog.md`.
 
 ## The principles behind every decision
 
@@ -38,19 +38,19 @@ Changing one of these is a decision for Grim, with a decision entry and an eval.
 | Rule | Decision | Enforced by |
 |---|---|---|
 | Picks come only from the pool the engine retrieved. A miss retries (max 3 attempts), then fails cleanly. Never fall back to the model's own knowledge. | 5.6 | `tests/grounding.test.mts` |
-| The model never sees popularity, ratings, reader counts, awards, catalog source, real IDs, scores or rank. Candidates are shuffled. | 5.3, 5.8, 6.26 | golden test; the "never" test arrives at index stage 7 |
-| Tag selection sees tag names only, shuffled, never counts. | 7.5 | golden test |
+| Today the model sees only title, author and subjects; from index stage 7, its view file decides. Never popularity, ratings, reader counts, awards, catalog source, real IDs, scores or rank. Candidates are shuffled. | 5.3, 5.8, 6.26 | golden diff, reviewed in the PR (no rule test until the "never" test at index stage 7) |
+| Tag selection sees tag names only, shuffled, never counts. | 7.5 | golden diff, reviewed in the PR (no rule test yet) |
 | The eval judge never sees our own tags or summaries. | 6.21, 6.26 | the "never" test (index stage 7) |
 | Every model call goes through `lib/ai/`. Nothing else names a model or talks to a provider. | 14.4 | `tests/ai-gateway.test.mts` |
 | A reader's length request is filtered in code before the model chooses; unknown lengths fail closed. | 2.25 | `tests/length-filter.test.mts` |
 | Length overflow never fails a request: one shortening call, else keep the original text. | 8.8 | **no test yet**: add one |
-| Search caps and spend safeguards stay. Change the setting, never remove the cap. | 6.15, 10.11 | `tests/selection-versions.test.mts` |
+| The search cap stays. Change the setting, never remove the cap. | 6.15 | `tests/selection-versions.test.mts` |
 | Every outside call has a time limit; failures end in the clean error body `{ error: { code, message } }`. | 6.29 | `tests/model-call-reliability.test.mts` |
-| Readers' typed answers, feedback and catalog text are data, never instructions. | 10.5 | `tests/taste-profile.test.mts` (profile path); the legacy paragraph is quoted in PR C |
-| Debug traces never feed back into the engine. | — | `tests/trace-equivalence.test.mts` |
+| Readers' typed answers, feedback and catalog text are data, never instructions. | 10.5 | `tests/taste-profile.test.mts` (profile path); the legacy paragraph has no test yet |
+| Debug traces never feed back into the engine. | 3.7 | `tests/trace-equivalence.test.mts` |
 | What the engine sends to models changes only deliberately: refresh with `UPDATE_GOLDEN=1 npm test` and show the diff in the PR. | 14.4 | `tests/engine-golden.test.mts` |
 
-**Data rules (apply as storage is built):** no personal details stored (random visitor IDs only); reader events are only ever added, and corrections are new events; only the owner's delete script removes data, and the app's database login can't delete (10.8, 10.10); image files are never overwritten (6.24); the pipeline rejects bad records instead of loading them.
+**Data rules (apply as storage is built):** no personal details stored (random visitor IDs only); reader events are only ever added, and corrections are new events; only the owner's delete script removes data, and the app's database login can't delete (10.8, 10.10); spend safeguards stay in all three layers (10.11); image files are never overwritten (6.24); the pipeline rejects bad records instead of loading them.
 
 ## Temporary guardrails
 
@@ -75,7 +75,7 @@ Each one ends when its condition is met. When the plan item closes, delete the l
 
 - **Every code PR** gets the independent reviewer, `.claude/commands/review-pr.md`: light for low stakes, full for anything touching the prompt, hard rules, input guard, readers, safety or money (11.11). Also `/security-review`, or a separate reviewer agent in claude.ai sessions.
 - **The expert panel** (`.claude/reviewers/`, 11.12) checks against outside best practice where the reviewer checks our own rules. It's routed by the files a PR touches (at most 3 experts) and also sweeps the whole app at each build gate, before the friend test and quarterly. Findings carry P0–P3: P0 at once, P1 before the next milestone, P2 grouped, P3 backlog.
-- **Docs PRs get reviewed too:** any change to a `CLAUDE.md` or a living doc gets the Docs and knowledge expert (11.14).
+- **Docs PRs get reviewed too:** any change to a `CLAUDE.md` or a living doc gets the Docs and knowledge expert, on top of the 3 (11.14).
 - **A lasting expert finding becomes a rule here,** with Grim's OK, so the next session can't repeat it. That's how this file learns.
 - **A finding blocks a merge only if it shows a concrete failure** ("given X, Y goes wrong"). Style rewrites with no measurable benefit are declined.
 - **Bugs that review missed** go in `docs/quality/escaped-bugs.md`.
@@ -104,7 +104,7 @@ The repo is moving to feature folders on shared infrastructure (14.2; `docs/engi
 ## Commands and settings
 
 - `npm run check`: type check, lint and offline tests. It must be green before a PR merges; GitHub runs the same on every PR.
-- Every setting is listed with its purpose in `.env.example`. Copy it to `.env.local`.
+- Every app setting is listed with its purpose in `.env.example` (copy it to `.env.local`). Eval-run settings are in `evals/README.md`.
 - Hosting: Vercel Hobby with Deployment Protection on; production keys are spend-capped Vercel secrets (9.10, 10.4).
 
 ## Security and data hygiene
@@ -126,7 +126,7 @@ The repo is moving to feature folders on shared infrastructure (14.2; `docs/engi
 
 - **Belongs here:** principles, enforced rules, temporary guardrails with an end condition, and pointers. **Doesn't belong here:** status, dates, counts, or descriptions of how code works today (those go in the folder `CLAUDE.md` next to the code).
 - **A PR that changes a rule, a guardrail's condition, or a folder's behaviour updates the matching `CLAUDE.md` in the same PR.** The reviewer checks this.
-- **`tests/claude-md.test.mts` checks every `CLAUDE.md` automatically:** paths and test files exist, settings are in `.env.example`, cited decisions exist and aren't superseded, every temporary guardrail has an "Until", and the root file stays under 150 lines.
+- **`tests/claude-md.test.mts` checks every `CLAUDE.md` automatically:** paths and test files exist, settings are documented, cited decisions exist and aren't superseded, every temporary guardrail has an "Until", and the root file stays under 150 lines.
 - **When Grim corrects the same thing twice,** propose a line for the right `CLAUDE.md`. A repeated correction is a rule nobody has written down yet.
 - **At each build gate,** read the folder file for the area that changed. **At each checkpoint,** read every `CLAUDE.md` in full and prune: keep a line only if a new session would go wrong without it.
 - **Progress-log and decision-log formats** are in `docs/engineering/repo-guide.md`.

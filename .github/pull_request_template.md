@@ -12,7 +12,10 @@
 <!-- The 1–3 files or sections worth the owner's eyes, and what to look for. -->
 
 ## Code review
-<!-- Code PRs only (decision 11.11). Mode (light or full) and the result: "N must fix · M suggestions", or "No issues found". Docs-only PRs: "Docs only; not needed." -->
+<!-- Code PRs only (decision 11.11). Mode (light or full) and the result: "N must fix · M suggestions", or "No issues found". Docs-only PRs: "Docs only; no code review." -->
+
+## Expert panel
+<!-- The experts routed by the files this PR touches, each with its verdict. Any doc or CLAUDE.md change gets Docs and knowledge (decision 11.14), docs-only PRs included. -->
 
 ## Security review
 <!-- Code PRs only (decision 11.11): /security-review was run (in claude.ai sessions, the same method run by a separate reviewer agent), and what it found. Docs-only PRs: "Docs only; not needed." -->
