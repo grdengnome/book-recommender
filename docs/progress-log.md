@@ -1193,3 +1193,35 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. PR C: input limits.
 3. PR D: eval correctness.
 4. Whole-request deadline PR.
+
+## November 30, 2026 — `CLAUDE.md` rebuilt to stay true; a docs expert joins the panel
+
+**Conclusion:** `CLAUDE.md` now holds only what's durable, folder files hold the detail next to the code, and a test keeps both true (decision 11.15). An eighth expert, Docs and knowledge, reviews docs PRs and joins every sweep (decision 11.14).
+- **Missed on Nov 29:** #58 (`CLAUDE.md` points to the plan for status; decision 11.13) is merged.
+- **Method:** a full read of the repo (history, plan, decisions, design docs, review system, code and tests), then a rewrite.
+- **Stale lines in the old file:**
+  - "five engine jobs" (there are six)
+  - "all 11 cases" (the set has 21 readers)
+  - a bake-off guardrail with no end
+  - a cover fallback chain that isn't in the code
+  - the Next.js warning in `AGENTS.md` never loaded
+- **The new structure:**
+  - **The root file (about 130 lines):** the north star, 8 principles drawn from the decisions, a table of enforced rules with each rule's decision and test, guardrails that each end on a plan item, and pointers.
+  - **Folder files:** `lib/engine/`, `lib/ai/` and `evals/`.
+  - **The log formats** moved to `docs/engineering/repo-guide.md`.
+- **Gap found:** the rule that length overflow never fails a request (8.8) had no test. It's added in the test PR alongside `tests/claude-md.test.mts`.
+- **Drift found in other docs, for the sweep's register:**
+  - speed targets disagree across `v0-scope.md`, decision 6.27 and the readiness bar
+  - `architecture.md` and `contracts-and-adapters.md` haven't been updated since Nov 1
+  - one rule is written out in four places
+- **Grim's calls:**
+  - folder files yes
+  - the test blocks merges
+  - selection versions B and C stay until index stage 12 (the control is `current`)
+  - add the docs expert
+
+**Next:**
+1. Grim reviews and merges the docs PR, then the test PR.
+2. The retroactive expert sweep with all eight experts; triage its register.
+3. PR C: input limits.
+4. PR D: eval correctness.

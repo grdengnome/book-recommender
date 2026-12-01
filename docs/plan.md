@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Nov 29, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of `CLAUDE.md`, and the first quarterly expert sweep)
+> **Updated:** Nov 30, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`, and the first quarterly expert sweep)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
@@ -22,7 +22,7 @@ Every code PR gets our rules reviewer plus the experts its files call for (`.cla
 
 | Now | Next | Later |
 |---|---|---|
-| Retroactive expert sweep of today's app, triaged into PRs C and D or new PRs | Sweep at each build gate | Readiness review with a threat model before the friend test · quarterly drift sweep at each checkpoint, starting in December |
+| Retroactive expert sweep of today's app with all eight experts (including docs, decision 11.14), triaged into PRs C and D or new PRs | Sweep at each build gate | Readiness review with a threat model before the friend test · quarterly drift sweep at each checkpoint, starting in December |
 
 ## Milestones
 
@@ -45,6 +45,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; targets set from a trace and the index pilot, decision 6.27) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Nov 30:** `CLAUDE.md` split into a durable root file and folder files, with a test that keeps them true · a docs expert joins the panel
 - **Nov 29:** model calls recover from drops and stalls (PR B) · vulnerable linter packages cleared (alert #48) · expert review panel (#57)
 - **Nov 10:** search cap and spend safeguards
 - **Nov 8:** honest cards

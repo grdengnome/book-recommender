@@ -57,3 +57,22 @@ Plus the swappability rule: app code never calls an outside service directly; it
 - **Licence:** none for now, so all rights are reserved by default.
 - **Prototypes:** kept in the repo for design history.
 - **Never commit:** API keys, cover images, debug traces or real readers' answers.
+
+## Writing the logs
+
+Moved here from `CLAUDE.md` on Nov 30, 2026 (decision 11.15).
+
+**Progress log** (`docs/progress-log.md`): one entry per session, written at session close. Check that `docs/plan.md` is current at the same time.
+- Lead with the conclusion or decision, not the investigation narrative.
+- Compress methodology to one line ("tested X via Y, found Z"). One example, not several.
+- Skip context that's already in the previous entry.
+- End with a numbered "Next" list.
+- Target: skimmable in under a minute. Detail lives in experiments, eval results or the eval log.
+- The container clock runs UTC, and evening US Eastern sessions can roll past midnight. Confirm the local date before dating an entry.
+
+**Decision log** (`docs/decisions.md`): every product and architecture decision, and every rejected approach.
+- When a session makes a product or architecture decision, or deliberately rejects an approach, add an entry under the matching section (or a new section if none fits).
+- Format: `### N.N Title`, then a **Decision:** line and a **Why:** line, ending with a link to the progress-log or eval-log entry with the full detail.
+- Routine bug fixes don't get entries.
+- Update the date in the italic scope line under the title whenever entries are added.
+- Resolved items in section 12 ("Open questions") become entries in the matching section and are removed from the list.
