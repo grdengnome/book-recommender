@@ -155,7 +155,10 @@ function sse(message: CannedMessage): Response {
 }
 
 // Knobs for version C's failure-path tests (tests/selection-versions.test.mts).
-export const fakeOptions: { finalOutside?: boolean; shortlistSize?: number; searchesPerTurn?: number } = {};
+// longHook: the card writer returns a hook over its length ceiling (tests/length-overflow.test.mts).
+export const fakeOptions: { finalOutside?: boolean; shortlistSize?: number; searchesPerTurn?: number; longHook?: boolean } = {};
+export const LONG_HOOK =
+  "A quiet, restrained novel about a life of service, duty and devotion, and the unspoken feelings its narrator never once let himself say aloud";
 let lastOffShortlist: { title: string; author: string } | null = null;
 
 function cannedAnthropic(body: any): Response {
@@ -178,7 +181,7 @@ function cannedAnthropic(body: any): Response {
     const title = String(first).match(/catalog title: (.*)/)?.[1] ?? "";
     const author = String(first).match(/catalog author: (.*)/)?.[1] ?? "";
     return reply([{ type: "text", text: JSON.stringify({
-      title, author, hook: "A quiet book that stays with you.", why: "Quiet and restrained.",
+      title, author, hook: fakeOptions.longHook ? LONG_HOOK : "A quiet book that stays with you.", why: "Quiet and restrained.",
       angleHeading: "Restraint as a key", angleText: "Fits the brief.", headsUp: "It touches on grief, but gently.",
     }) }], "end_turn");
   }
