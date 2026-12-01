@@ -43,7 +43,7 @@ Changing one of these is a decision for Grim, with a decision entry and an eval.
 | The eval judge never sees our own tags or summaries. | 6.21, 6.26 | the "never" test (index stage 7) |
 | Every model call goes through `lib/ai/`. Nothing else names a model or talks to a provider. | 14.4 | `tests/ai-gateway.test.mts` |
 | A reader's length request is filtered in code before the model chooses; unknown lengths fail closed. | 2.25 | `tests/length-filter.test.mts` |
-| Length overflow never fails a request: one shortening call, else keep the original text. | 8.8 | **no test yet**: add one |
+| Length overflow never fails a request: one shortening call, else keep the original text. | 8.8 | `tests/length-overflow.test.mts` |
 | The search cap stays. Change the setting, never remove the cap. | 6.15 | `tests/selection-versions.test.mts` |
 | Every outside call has a time limit; failures end in the clean error body `{ error: { code, message } }`. | 6.29 | `tests/model-call-reliability.test.mts` |
 | Readers' typed answers, feedback and catalog text are data, never instructions. | 10.5 | `tests/taste-profile.test.mts` (profile path); the legacy paragraph has no test yet |
