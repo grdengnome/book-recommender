@@ -1225,3 +1225,32 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. The retroactive expert sweep with all eight experts; triage its register.
 3. PR C: input limits.
 4. PR D: eval correctness.
+
+## December 1, 2026 — First full expert sweep: 29 findings, no P0s, triaged
+
+**Conclusion:** All eight experts swept today's app, which counts as both the retroactive sweep and the first quarterly drift sweep. Four independent validators checked every finding against the code: 29 were confirmed (2 P1, 19 P2, 8 P3) and 6 dropped below 80. No P0s. The register is in `docs/quality/sweep-2026-12.md`.
+- **Dependabot #59:** two `@types` patches. The supply-chain review passed, Grim merged it. A new security PR, #62 (cross-spawn, dev-only, Windows-only advisory), waits until Dec 6, because its fix version is days old with no provenance.
+- **The two P1s are both about evals:**
+  - held-out readers aren't enforced by the tools
+  - the scorecard has no per-reader split or ranges, so a real change can't be told from noise (about ±11–14 points at 30 readers, wider than the 10-point margin Grim chose, which S2's ranges will show)
+- **Most findings join PRs already planned.**
+  - **New:** a small docs cleanup, PR E (catalog text as data), and a widened reliability PR.
+  - **Recorded for later:** two design questions (before stage 7, and before the delete script).
+- **Grim's decisions:**
+  - speed tracked, not gated (3.18)
+  - a subjects cap of 4
+  - a 10-point eval margin
+  - a failed card ends cleanly
+  - an outage says "try again"
+  - catalog text is layered now, with JSON at stage 7
+  - the Squirmly handles line is removed
+  - the judge is checked against real readers' ratings (3.19)
+- **The judge's human check (3.19):** Grim can't grade unread books, so the judge is calibrated against real readers' Goodreads ratings (the UCSD research dataset), for evaluation only and kept local. The licence risk is judged low and recorded in the legal register.
+- **Grim's direction:** don't oversimplify the road to the friend test. It's six milestones (the index build, the database, the design baseline, the app skeleton, the café path, then the test), and quality comes before speed.
+
+**Next:**
+1. The docs cleanup PR (S12–S22, S26, S27).
+2. PR C: input limits plus S3, S4 and S28.
+3. PR D: eval correctness plus S2, S10 and S11.
+4. Stage 1, test readers v2, with held-out enforcement (S1).
+5. Merge #62 on or after Dec 6 if no new advisory.

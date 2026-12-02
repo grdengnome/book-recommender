@@ -55,6 +55,7 @@ Each doc starts with a status line:
 | [Escaped-bug log](./quality/escaped-bugs.md) | Bugs found after merge that review missed; how the reviewer is measured | Living |
 | [Expert panel log](./quality/expert-panel-log.md) | Each expert's track record, one row per review | Living |
 | [Baseline review, Nov 2026](./quality/baseline-review-2026-11.md) | The first review of existing code: findings and their status | Living until closed |
+| [Expert sweep, Dec 2026](./quality/sweep-2026-12.md) | The first full-app expert sweep: 29 findings, their urgency, destination, and Grim's decisions | Living until closed |
 | [Eval log](./quality/eval-log.md) | Findings from each eval run | Living |
 | [Results history](./quality/results-history.md) | Raw outputs from early eval runs | Reference |
 
