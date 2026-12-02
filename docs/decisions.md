@@ -2,7 +2,7 @@
 
 > **Status:** Living · Every product and architecture decision, and the paths rejected.
 
-*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, and the speed rows moving from gates to tracked (December 1, 2026). Further decisions are added as they're made.*
+*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, and the judge's check against real readers (December 1, 2026). Further decisions are added as they're made.*
 
 The product and architecture decisions behind this recommender, and the paths I rejected. The [progress log](./progress-log.md) is the session-by-session diary; this file is the story told by decision. Each entry gives the decision and why, with a link to the full detail.
 
@@ -90,6 +90,7 @@ Dates are 2026. "OL" is Open Library and "HC" is Hardcover, the two book catalog
 
 ### 1.12 v0 refit: what the friend preview must prove, and what it includes
 **Decision:** v0 tests three things: the engine works, the question flow is enjoyable, and the books fit. It includes an engine at a v0 bar (strict on made-up books, hard rules and dishonest cards; at least 2 of 3 picks good for most readers on the bigger reader set; preferences clearly better once the starter index is in; a median of about 30s); the complete question flow with nudge, retry, rejection and error paths; loading, reveal and detail; "coming soon" doorways (add to shelf, Collection and You tabs) with taps tracked; stored feedback; trust basics; a starter book index (6.14); and a design baseline built to be improved, not thrown away: the bake-off (style, then tool), updated art direction, a refresh of the key screens, the reveal-book study with the cover enhancer test, and shared design tokens. Themes: one as the floor (café), up to five if they prove cheap. After v0: a trained style model, advanced motion, logo, mascot and per-theme typography, the design-system lock. This updates 1.11 and the [v0 scope](./product/v0-scope.md).
+*Update, Dec 1:* speed is tracked, not gated, until its targets are set (3.18).
 **Why:** The Nov 12 step-back review found no real screens built and three large tracks (engine and data, app build, look and feel) competing. Grim wants testers to see a design close to final, since feedback on an outdated look is partly wasted and screens would otherwise be built twice, but wants the open-ended parts of the design track held back. ([progress log, Nov 12](./progress-log.md))
 
 ### 1.13 A generic name until branding is final
@@ -308,7 +309,11 @@ The full operating principles are in [question-flow-principles.md](./product/que
 
 ### 3.18 Speed is tracked, not gated, until its targets are set from a trace and the pilot
 **Decision:** The readiness bar's speed rows (a median of 20s, 9 in 10 within 30s, the first pick within 10s) move from "Gate" to "Tracked". The scorecard still shows them, but a speed miss alone no longer makes the verdict NOT READY. They become gates again when targets are written from one engine trace and the index pilot, as 6.27 says. This replaces the speed rows of 3.8 only. The rest of 3.8 stands, and quality bars are still set in advance.
-**Why:** 6.27 retired fixed speed goals on Nov 22, but the bar (written Nov 5) and the scorecard still applied them. Today's median is about 35s, so every run printed NOT READY on speed alone, and three docs gave three different targets. The Dec 1 expert sweep found the conflict (S12). (Grim, Dec 1.) ([sweep register](./quality/sweep-2026-12.md))
+**Why:** 6.27 retired fixed speed goals on Nov 22, but the bar (written Nov 5) and the scorecard still applied them. Today's median is about 35s, so every run printed NOT READY on speed alone, and three docs gave three different targets. The Dec 1 expert sweep found the conflict (S12). (Grim, Dec 1.) ([sweep register](./quality/sweep-2026-12.md); [progress log, Dec 1](./progress-log.md))
+
+### 3.19 The eval judge is checked against real readers' ratings
+**Decision:** The AI judge is calibrated against real readers' ratings from the UCSD Book Graph (Goodreads data collected in 2017). For each sampled reader, their earlier ratings become a reader profile, and the books they rated later are hidden: the ones they loved (5 stars) and the ones they didn't (1–2 stars). The judge grades those hidden books from catalog facts alone, and we measure how often it agrees with what the reader actually loved. It's evaluation only: the data never feeds the app, the book index or picks, no model is trained on it, and it stays a local file outside the repo. The friend test stays the final human check. It's built in PR D, alongside the borderline calibration set (S11). The licence risk is recorded in `docs/legal/register.md`.
+**Why:** The judge's scores drive every engine decision (3.15), Gate 3 and the readiness bar, but it had only been checked against 10 extreme planted picks. Grim can't grade books he hasn't read, and one friend's ratings are one data point. Real readers' after-reading ratings, across hundreds of people, are the strongest available check, and an automatic one. The dataset says "academic use only"; this use is non-commercial and evaluation-only, so Grim judged the risk low and accepted it on record. (Grim, Dec 1.) ([sweep register](./quality/sweep-2026-12.md); [progress log, Dec 1](./progress-log.md))
 
 ---
 

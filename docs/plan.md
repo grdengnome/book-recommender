@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Dec 1, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`, and the first quarterly expert sweep)
+> **Updated:** Dec 1, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`; the first quarterly drift sweep ran with the Dec 1 sweep)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0

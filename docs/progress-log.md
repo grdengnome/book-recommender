@@ -1232,7 +1232,7 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Dependabot #59:** two `@types` patches. The supply-chain review passed, Grim merged it. A new security PR, #62 (cross-spawn, dev-only, Windows-only advisory), waits until Dec 6, because its fix version is days old with no provenance.
 - **The two P1s are both about evals:**
   - held-out readers aren't enforced by the tools
-  - the scorecard has no per-reader split or ranges, so a real change can't be told from noise (about ±10 points at 30 readers)
+  - the scorecard has no per-reader split or ranges, so a real change can't be told from noise (about ±11–14 points at 30 readers, wider than the 10-point margin Grim chose, which S2's ranges will show)
 - **Most findings join PRs already planned.**
   - **New:** a small docs cleanup, PR E (catalog text as data), and a widened reliability PR.
   - **Recorded for later:** two design questions (before stage 7, and before the delete script).
@@ -1244,7 +1244,8 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
   - an outage says "try again"
   - catalog text is layered now, with JSON at stage 7
   - the Squirmly handles line is removed
-- **Still open:** how to check the judge against people. Grim can't grade unread books. The proposed method uses real readers' Goodreads ratings (the UCSD research dataset) for evaluation only. Its licence question is decided with PR D.
+  - the judge is checked against real readers' ratings (3.19)
+- **The judge's human check (3.19):** Grim can't grade unread books, so the judge is calibrated against real readers' Goodreads ratings (the UCSD research dataset), for evaluation only and kept local. The licence risk is judged low and recorded in the legal register.
 - **Grim's direction:** don't oversimplify the road to the friend test. It's six milestones (the index build, the database, the design baseline, the app skeleton, the café path, then the test), and quality comes before speed.
 
 **Next:**
