@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Dec 1, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`; the first quarterly drift sweep ran with the Dec 1 sweep)
+> **Updated:** Dec 2, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`; the first quarterly drift sweep ran with the Dec 1 sweep)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
@@ -12,17 +12,9 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (design done Nov 23; review tooling done; PR B merged Nov 29; next: a docs cleanup, PRs C and D, then test readers v2 with held-out enforcement; PR E and the reliability PR before the friend test) | Starter index in the engine | Friend test, then fixes |
+| Book index build (next: PRs C and D, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style | More themes (up to 5) |
-| Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) and a smoke test on previews (proposed; build together, before the friend test) | |
-
-## Quality system (decision 11.12)
-
-Every code PR gets our rules reviewer plus the experts its files call for (`.claude/reviewers/`). Findings are fixed by urgency: P0 at once, P1 before the next milestone, P2 grouped, P3 backlog.
-
-| Now | Next | Later |
-|---|---|---|
-| Fix the Dec 1 sweep's findings by urgency ([register](./quality/sweep-2026-12.md)): a docs cleanup next; others folded into PRs C and D, stage 1, PR E (catalog text as data) and the reliability PR | Sweep at each build gate | Readiness review with a threat model before the friend test · quarterly drift sweep at each checkpoint (the first ran with the Dec 1 sweep) |
+| Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 
 ## Milestones
 
@@ -45,6 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Dec 2:** docs cleanup from the sweep (stale docs, one-page plan, "Changes to key documents" in every PR)
 - **Dec 1:** expert sweep of the whole app (8 experts, 29 findings confirmed, no P0s) · Dependabot #59
 - **Nov 30:** `CLAUDE.md` split into a durable root file and folder files, with a test that keeps them true · a docs expert joins the panel
 - **Nov 29:** model calls recover from drops and stalls (PR B) · vulnerable linter packages cleared (alert #48) · expert review panel (#57)
@@ -57,4 +50,4 @@ Collection and You tabs, sign-in, public launch. See the [roadmap](./product/roa
 
 ---
 
-**How this page works:** updated only when something changes (a status, a column move, the plan itself), and reviewed in full at each checkpoint. Done milestones stay in the table until the next checkpoint, then move to Shipped. When v0 ships, this page is archived as a dated snapshot and rewritten for the next target.
+**How this page works:** updated only when something changes (a status, a column move, the plan itself), and reviewed in full at each checkpoint. One Now / Next / Later only: no parallel tables (Grim, Dec 1). **The [plan page](https://claude.ai/artifact/M6hUcfsdSdoviz5aHUYS24) mirrors this file:** any PR that changes this file republishes the page in the same session. Done milestones stay in the table until the next checkpoint, then move to Shipped. When v0 ships, this page is archived as a dated snapshot and rewritten for the next target.

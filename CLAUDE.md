@@ -38,7 +38,7 @@ Changing one of these is a decision for Grim, with a decision entry and an eval.
 | Rule | Decision | Enforced by |
 |---|---|---|
 | Picks come only from the pool the engine retrieved. A miss retries (max 3 attempts), then fails cleanly. Never fall back to the model's own knowledge. | 5.6 | `tests/grounding.test.mts` |
-| Today the model sees only title, author and subjects; from index stage 7, its view file decides. Never popularity, ratings, reader counts, awards, catalog source, real IDs, scores or rank. Candidates are shuffled. | 5.3, 5.8, 6.26 | golden diff, reviewed in the PR (no rule test until the "never" test at index stage 7) |
+| Today the model sees only title, author and subjects; from index stage 7, its view file decides. Never popularity, ratings, reader counts, awards, catalog source, real IDs, scores, rank or tag confidence. Candidates are shuffled. | 5.3, 5.8, 6.26 | golden diff, reviewed in the PR (no rule test until the "never" test at index stage 7) |
 | Tag selection sees tag names only, shuffled, never counts. | 7.5 | golden diff, reviewed in the PR (no rule test yet) |
 | The eval judge never sees our own tags or summaries. | 6.21, 6.26 | the "never" test (index stage 7) |
 | Every model call goes through `lib/ai/`. Nothing else names a model or talks to a provider. | 14.4 | `tests/ai-gateway.test.mts` |

@@ -1254,3 +1254,25 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 3. PR D: eval correctness plus S2, S10 and S11.
 4. Stage 1, test readers v2, with held-out enforcement (S1).
 5. Merge #62 on or after Dec 6 if no new advisory.
+
+## December 2, 2026 — Docs cleanup from the sweep; one-page plan
+
+**Conclusion:** #64 fixes the sweep's docs findings (S12's docs part, S13–S22, S26, S27) and puts Grim's Dec 1 direction into the repo.
+- **The plan:** one Now / Next / Later, mirrored on the plan page.
+- **Every PR:** a required "Changes to key documents" section.
+- **Fixed:**
+  - the public README, `architecture.md`, the contracts doc and status leaks were brought current
+  - "Squirmly" removed from living docs
+  - the readiness bar now owns speed targets, tracked not gated (3.18)
+  - `tests/README.md` lists all 18 tests, and the docs map covers the files next to the code
+  - a "Who receives reader data" table, checked against the code and both providers' retention pages
+- **New automatic checks:** the freshness test now fails if a test isn't listed or a README or `CLAUDE.md` isn't in the docs map. Both were mutation-checked.
+- **Reviews:** four independent ones (docs, eval methods, data and privacy, supply chain) plus a light code review, all "merge with tweaks", with 17 findings fixed in the same PR.
+  - **The useful catches:** the reviewer's checklist had lost its spend-safeguards check; the new docs-map test passed too easily; the data table understated what we send and log.
+  - **New register item:** card text in production logs is S30, for the reliability PR.
+
+**Next:**
+1. PR C: input limits, plus S3, S4 and S28.
+2. PR D: eval correctness, plus S2, S10, S11 and the scorecard's speed rows.
+3. Stage 1: test readers v2, with held-out enforcement (S1).
+4. Merge #62 on or after Dec 6.

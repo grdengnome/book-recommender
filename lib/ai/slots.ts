@@ -24,7 +24,7 @@ export const AI_SLOTS: Record<AiJob, AiSlot> = {
   selection: {
     model: "claude-sonnet-5",
     envOverride: "AI_SLOT_SELECTION",
-    purpose: "Searches the catalogs and chooses the three picks, streamed (app/api/recommend/route.ts)",
+    purpose: "Searches the catalogs and chooses the three picks, streamed (lib/engine/recommend.ts; the stream is read by lib/engine/picks/streamSelection.ts)",
   },
   finalChoice: {
     model: "claude-sonnet-5",

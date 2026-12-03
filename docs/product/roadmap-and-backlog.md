@@ -3,7 +3,7 @@
 > **Status:** Living · Built from the Oct 28, 2026 idea brainstorm (51 ideas). New ideas are added here; anything that lands after the v0 scope freeze goes to "Later" by default. Last updated Nov 9, 2026.
 
 ## The vision
-Squirmly helps readers find the next book they'll love, and makes finding, collecting and ranking books feel like play.
+The book recommender helps readers find the next book they'll love, and makes finding, collecting and ranking books feel like play.
 - **Discover:** an interactive, themed question flow and a theatrical reveal of three intriguing, relevant picks.
 - **Collection:** finish a book → earn its collectible card → optionally rank it. A shelf for tracking, and Beli-style pairwise rankings instead of star ratings.
 - **You:** your taste profile, reading insights and a yearly recap.
@@ -96,7 +96,7 @@ Bucket: **v0** (in [scope](./v0-scope.md)) · **Later** (real app, after v0) · 
 | Earned rarity: a card levels up through the reader's actions (finishing, app-recommended, top-ranked) | Later | Preferred direction (Nov 16); scarcity later; popularity-based rarity skipped |
 | Other rarity slices: achievements for reading and ranking lesser-known books | Later | Parked Nov 16; to be designed |
 | Rarity tier shown at the reveal | Later | Parked Nov 16 |
-| Seasonal sets; rarer cards for Squirmly picks | Vision | |
+| Seasonal sets; rarer cards for staff picks | Vision | |
 | Reading challenges that unlock cards | Vision | |
 | Selling cards | Vision | Not upfront (copyright and legal risk) |
 | Official card art with authors and publishers | Vision | |
@@ -107,7 +107,7 @@ Bucket: **v0** (in [scope](./v0-scope.md)) · **Later** (real app, after v0) · 
 | Taste profile on the You tab | Later | Needs accounts |
 | Reading insights (StoryGraph-style, better visuals) | Later | |
 | Shareable picks and cards | Later | Instagram first; soft marketing |
-| Squirmly "Wrapped" yearly recap | Vision | |
+| A "Wrapped" yearly recap | Vision | |
 | Social features (friends, what others read) | Later | Beli-style social layer |
 | Book clubs | Vision | In a social tab |
 

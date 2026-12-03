@@ -10,6 +10,8 @@
 // - every decision number cited exists in docs/decisions.md and isn't superseded
 // - every bullet under "Temporary guardrails" says when it ends ("Until:")
 // - the root file stays within its line budget
+// Plus: tests/README.md lists every test file, and the docs map links every README and
+// CLAUDE.md that lives next to the code (sweep findings S16 and S19).
 // And for every doc whose status is "Living": no decision it cites is superseded. Append-only
 // logs (*-log.md, escaped-bugs.md), "Reference" docs and the archive record history, so
 // they're exempt.
@@ -133,4 +135,24 @@ test("living docs cite no superseded decision", () => {
     }
   }
   assert.deepEqual(found, [], "these docs cite a decision that was later superseded; point them at the newer one");
+});
+
+test("tests/README.md lists every test file", () => {
+  const readme = read("tests/README.md");
+  const missing = tracked
+    .filter((rel) => /^tests\/[^/]+\.test\.mts$/.test(rel))
+    .map((rel) => path.basename(rel))
+    .filter((name) => !readme.includes(`\`${name}\``));
+  assert.deepEqual(missing, [], "add a row to tests/README.md saying what each of these protects");
+});
+
+test("the docs map links every README and CLAUDE.md next to the code", () => {
+  const map = read("docs/README.md");
+  const missing = tracked
+    .filter((rel) => /(^|\/)(README|CLAUDE)\.md$/.test(rel))
+    .filter((rel) => rel !== "README.md" && rel !== "docs/README.md")
+    // Linked means a link straight to the file, or to its folder itself (as `prototypes/` is).
+    // Any other link that merely passes through the folder doesn't count.
+    .filter((rel) => !map.includes(`](../${rel})`) && !map.includes(`](../${path.dirname(rel)}/)`));
+  assert.deepEqual(missing, [], "add these to docs/README.md (\"Next to the code\")");
 });

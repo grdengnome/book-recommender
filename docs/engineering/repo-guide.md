@@ -1,6 +1,6 @@
 # Repo guide
 
-> **Status:** Living · Structure approved Oct 29, 2026 ([decision 14.2](../decisions.md)). The repo is moving to this layout in a series of small pull requests; this page shows the target and what's done. Last updated Nov 1, 2026.
+> **Status:** Living · Structure approved Oct 29, 2026 ([decision 14.2](../decisions.md)). The layout, its rules, how to write the logs, and the restructure history. What's next is in the [plan](../plan.md). Last updated Dec 2, 2026.
 
 ## How the repo is organized
 **Feature folders for the app, shared folders for the infrastructure.** Each part of the product (Discover, Feedback, Collection, You…) keeps its screens, logic and tests together. The engine, AI gateway, contracts, storage, security and themes are shared: they exist once, and every feature uses the same copy.
@@ -41,7 +41,9 @@ docs/                     See docs/README.md
 
 Plus the swappability rule: app code never calls an outside service directly; it goes through a contract ([contracts and adapters](./contracts-and-adapters.md)), within the YAGNI guardrail.
 
-## Restructure progress
+## Restructure history
+The restructure that set up this layout. What comes next is in the [plan](../plan.md), not here (decision 11.13).
+
 | PR | What | Status |
 |---|---|---|
 | 1 | Docs restructure: docs by audience, docs map, status lines, archive, Project docs brought in | Done (#11) |
@@ -49,11 +51,9 @@ Plus the swappability rule: app code never calls an outside service directly; it
 | 3 | Hygiene and automatic checks: `.env.example`, live logs out of the repo, `scratchpad/` split into `experiments/`, `evals/`, `scripts/`; `docs/mockups/` → `prototypes/`; first tests; GitHub Actions | Done (#13) |
 | 4a | AI gateway: one front door for every model call, `lib/ai/slots.ts` settings sheet, per-job override settings; golden-request test proves behaviour unchanged | Done (#14) |
 | 4b | Engine moves into `lib/engine/`, one folder per stage (`sources/`, `pool/`, `picks/`, `cards/`, `verify/`) plus `recommend.ts`; `route.ts` becomes a 26-line front door; one eval runner with case sets as data | Done |
-| 5 | App skeleton: `features/`, `ui/`, `themes/`, `lib/config/`, "coming soon" tabs, privacy page | Next |
-| 6 | Store and trust basics: data store, feedback, rate limit, input guard | Planned |
 
 ## Other repo decisions (Oct 29)
-- **Name:** stays `book-recommender` until the Squirmly name and handles are claimed; then renamed (GitHub redirects old links).
+- **Name:** stays `book-recommender` until branding is final (decision 1.13); then it may be renamed (GitHub redirects old links).
 - **Licence:** none for now, so all rights are reserved by default.
 - **Prototypes:** kept in the repo for design history.
 - **Never commit:** API keys, cover images, debug traces or real readers' answers.

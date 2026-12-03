@@ -1,8 +1,8 @@
 # evals/
 
-> **Status:** Living · How recommendation quality is measured. Last updated Nov 5, 2026.
+> **Status:** Living · How recommendation quality is measured. Last updated Dec 2, 2026.
 
-Every change to prompts, models or recommendation logic is checked against the eval set before it ships (CLAUDE.md, "Eval discipline"; decision 14.3 for model changes).
+Every change to prompts, models or recommendation logic is checked against the eval set before it ships ([`evals/CLAUDE.md`](./CLAUDE.md); decision 14.3 for model changes).
 
 - **Rubric and cases:** [`docs/quality/eval-set.md`](../docs/quality/eval-set.md) (6 dimensions, fail/weak/good/excellent). The cases themselves are data in `cases/`.
 - **Findings:** [`docs/quality/eval-log.md`](../docs/quality/eval-log.md).
@@ -28,6 +28,14 @@ The summary shows, per case: picks returned, server and driver time, and (with t
 Common subsets of `legacy-v0`: the clustering cases `CASE_IDS=case-3,case-4,case-6,case-8`; the Oct 22 timing baseline `CASE_IDS=case-1,case-5,case-6,case-8,case-9,case-10`.
 
 To try a different model for one job, set its override (for example `AI_SLOT_CARD_WRITING=...` in `.env.local`, see `lib/ai/slots.ts`), restart the dev server and run the cases; the models column confirms which models ran.
+
+The eval jobs have their own overrides, read by the scoring scripts (they never serve readers):
+
+| Setting | Overrides the model for |
+|---|---|
+| `AI_SLOT_EVAL_JUDGE` | The judge that grades each pick |
+| `AI_SLOT_EVAL_SECOND_JUDGE` | The second judge that re-grades a sample, to measure agreement |
+| `AI_SLOT_EVAL_BASELINE` | The plain-Claude baseline the engine is compared against |
 
 ## Scoring against the readiness bar
 After a run, the judge scores it against the [readiness bar](../docs/quality/readiness-bar.md). Both commands cost money and need the API key; neither needs the dev server. `--env-file=.env.local` loads the key: the dev server reads `.env.local` by itself, standalone scripts don't.

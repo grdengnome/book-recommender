@@ -37,7 +37,7 @@ What the engine fills in while the reader answers. Each slot is **empty / partia
 - **Avoid:** picked up via "Nope" signals and an optional "Nope shelf". Enforced as hard rules by the choosing step. Low priority for v0.
 - **Occasion / who it's for:** no question; extracted from typed text if mentioned ("gift for my dad", "long flight").
 
-**Lasting vs today.** Appeal factors are lasting taste; mood is today's intent. Once accounts exist, Squirmly remembers appeal factors, so returning readers get a 2–3 tap flow ("Same reader, new mood?") and the You tab can show them ("You love slow, character-driven books with lush writing").
+**Lasting vs today.** Appeal factors are lasting taste; mood is today's intent. Once accounts exist, the app remembers appeal factors, so returning readers get a 2–3 tap flow ("Same reader, new mood?") and the You tab can show them ("You love slow, character-driven books with lush writing").
 
 **Search vs choose (engine note).** Some slots shape *what gets searched* (starting point, topic or setting, mood or genre); others shape *what gets chosen* from the table (pace, character/plot, style, ideas, ending, familiar/surprising, avoid). The catalogs can't search "lush prose", but the choosing step can judge it, so only search-shaping answers need catalog mappings.
 
