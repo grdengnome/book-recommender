@@ -48,4 +48,3 @@ A trained style model · advanced motion · logo, mascot and per-theme typograph
 
 All of these are in the [roadmap and backlog](./roadmap-and-backlog.md).
 
-## Alongside v0 (not app features)

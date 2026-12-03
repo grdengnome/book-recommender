@@ -1,6 +1,6 @@
 # Repo guide
 
-> **Status:** Living · Structure approved Oct 29, 2026 ([decision 14.2](../decisions.md)). The repo is moving to this layout in a series of small pull requests; this page shows the target and what's done. Last updated Nov 1, 2026.
+> **Status:** Living · Structure approved Oct 29, 2026 ([decision 14.2](../decisions.md)). The layout, its rules, how to write the logs, and the restructure history. What's next is in the [plan](../plan.md). Last updated Dec 2, 2026.
 
 ## How the repo is organized
 **Feature folders for the app, shared folders for the infrastructure.** Each part of the product (Discover, Feedback, Collection, You…) keeps its screens, logic and tests together. The engine, AI gateway, contracts, storage, security and themes are shared: they exist once, and every feature uses the same copy.

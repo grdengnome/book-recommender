@@ -120,7 +120,7 @@ If `--comment` was given, post this with `gh pr comment`, once per review. (In c
 
 `CLAUDE.md` is the source of truth. If this list and `CLAUDE.md` ever disagree, `CLAUDE.md` wins; fix this list in the same PR.
 
-**Rules the code enforces** (never weakened): apply every row of the "Rules the code enforces" table in the root `CLAUDE.md`, and the rules in any folder `CLAUDE.md` the change touches, exactly as written there. Don't keep a copy here; copies drift. Only the book-index rules below, agreed but not yet in code, live in this file until their code exists:
+**Rules the code enforces** (never weakened): apply every row of the "Rules the code enforces" table in the root `CLAUDE.md`, the "Data rules" line under it (including spend safeguards in all three layers, 10.11), and the rules in any folder `CLAUDE.md` the change touches, exactly as written there. Don't keep a copy here; copies drift. Only the book-index rules below, agreed but not yet in code, live in this file until their code exists:
 - The index shortlist (decision 6.25): picks come only from the shortlist code builds, and avoid, audience and category are filtered in code; unknown facts fail closed.
 - Once view files exist (decision 6.26), only the model's view file decides what it sees, and the "never" test must still pass.
 

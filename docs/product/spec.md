@@ -175,7 +175,7 @@ Each rerun is a full engine run (a full wait).
 
 ### 4h. Loading and error states
 
-- **Loading (30–120 seconds today):** the user's answers reflected back in their own words, then rotating author facts, then the cards. Reflect-back quotes real answers, specific enough that it couldn't describe just anyone.
+- **Loading** (speed targets live in the [readiness bar](../quality/readiness-bar.md)): the user's answers reflected back in their own words, then rotating author facts, then the cards. Reflect-back quotes real answers, specific enough that it couldn't describe just anyone.
 - **Author facts:** a curated library of about 50–100 facts about well-known and historic authors, each verified once against a cited source, shuffled, never repeated within a session. Not tied to the request. (Famous-only vs. a mix with lesser-known authors: undecided.)
 - **Errors:** "Something went wrong, try again," with all answers kept. Covers the engine's grounding failure (502), catalog outages, a model-call failure that remains after one retry (`upstream_error`), an unexpected failure in our own code (`internal_error`, 500; decision 6.29), and requests that run too long.
 

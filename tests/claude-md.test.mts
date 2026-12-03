@@ -151,6 +151,8 @@ test("the docs map links every README and CLAUDE.md next to the code", () => {
   const missing = tracked
     .filter((rel) => /(^|\/)(README|CLAUDE)\.md$/.test(rel))
     .filter((rel) => rel !== "README.md" && rel !== "docs/README.md")
-    .filter((rel) => !map.includes(`../${rel}`) && !map.includes(`../${path.dirname(rel)}/`));
+    // Linked means a link straight to the file, or to its folder itself (as `prototypes/` is).
+    // Any other link that merely passes through the folder doesn't count.
+    .filter((rel) => !map.includes(`](../${rel})`) && !map.includes(`](../${path.dirname(rel)}/)`));
   assert.deepEqual(missing, [], "add these to docs/README.md (\"Next to the code\")");
 });

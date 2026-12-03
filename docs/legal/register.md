@@ -66,9 +66,11 @@ What each outside service gets when a reader asks for picks, and how long it kee
 
 | Service | What it receives | Why | How long it keeps it |
 |---|---|---|---|
-| **Anthropic** (the AI models) | The reader brief, written from the reader's answers, and catalog text about candidate books | To choose picks and write cards | Not kept by default, except for "Covered Models", which need 30 days (we don't use them); flagged content may be kept up to 2 years. [Anthropic's retention page](https://platform.claude.com/docs/en/build-with-claude/api-and-data-retention) |
-| **Open Library** | Search words and subject names the model writes from the reader's answers, sent in the web address | To find candidate books | Unknown; assume it's kept in their server logs |
-| **Hardcover** | Tag names from our fixed vocabulary, and book titles and authors. Never the reader's own words | To find tag-matched books, and each pick's description and moods | Unknown; assume it's kept |
-| **Vercel** (hosting) | Request details (address, browser, time) and any lines the server prints | To run the app | Runtime logs: 1 hour on the Hobby plan. [Vercel's runtime logs page](https://vercel.com/docs/logs/runtime) |
+| **Anthropic** (the AI models) | The reader brief, which quotes the reader's own answers word for word, and catalog text about candidate books | To choose picks and write cards | Not kept by default, except for "Covered Models", which need 30 days (we don't use them); flagged content may be kept up to 2 years. [Anthropic's retention page](https://platform.claude.com/docs/en/build-with-claude/api-and-data-retention) |
+| **Open Library** | Search words and subject names the model writes from the reader's answers, sent in the web address, and the catalog IDs of candidate and picked books | To find candidate books | Unknown; assume it's kept in their server logs |
+| **Hardcover** | Tag IDs from our fixed vocabulary, and book titles and authors. Never the reader's own words | To find tag-matched books, and each pick's description and moods | Unknown; assume it's kept |
+| **Vercel** (hosting) | Request details (address, browser, time) and the lines the server prints, which today include each request's picks and, when a card is rewritten, its card text | To run the app | Runtime logs: 1 hour on the Hobby plan. [Vercel's runtime logs page](https://vercel.com/docs/logs/runtime) |
 
-**Open question for later:** whether the model's search words should be scrubbed of personal details before they go to Open Library. It's a decision for Grim if the privacy note raises it.
+**Open questions for later:**
+- Whether the model's search words should be scrubbed of personal details before they go to Open Library. A decision for Grim if the privacy note raises it.
+- Card text in production logs: it should print only when debug traces are on. A code fix in the reliability PR (sweep finding S30).

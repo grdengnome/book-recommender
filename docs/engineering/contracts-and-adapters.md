@@ -15,7 +15,7 @@ New AI models and tools appear constantly, and the book recommender will keep ch
 - **Every output records which engine made it,** so a card or recommendation can always be traced to the model and source behind it.
 
 ## Model choice is never permanent (decision 14.3)
-- **Every AI job has its own slot,** and each slot can use any model or provider. Today's choices (Sonnet 5 and Haiku 4.5) are where we are, not where we stop.
+- **Every AI job has its own slot,** and each slot can use any model or provider. Today's choices are in `lib/ai/slots.ts`; they're where we are, not where we stop.
 - **The rule is the best balance of speed and quality** for that job. A heavy judgment call (choosing the three picks) may justify a larger model; a quick check may not.
 - **Changes are proven, not assumed:** each slot's eval and timing must hold or improve before a new model goes live.
 - **How models run is part of the choice.** Running jobs in parallel, streaming partial results, caching repeated work, routing small jobs to fast models, and starting work early (preparing the table while the reader is still answering) are all levers. The engine already streams the selection and writes the three cards in parallel; finding more of these is an ongoing track (see the [roadmap](../product/roadmap-and-backlog.md)).

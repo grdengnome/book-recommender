@@ -13,7 +13,7 @@ Dependabot (`.github/dependabot.yml`, decision 11.11) opens PRs to update the ou
 | **GitHub Actions updates** | Monthly | One grouped PR, including major versions (low risk for actions) |
 | **Major versions of app libraries (npm)** | Never automatic | Upgraded deliberately, in our own PR, with a reason recorded below |
 
-**"Never blocked" means the ignore and grouping rules never hold a security fix back. It doesn't mean merge on sight.** A Dependabot security PR gets the same age and provenance check as a manual fix (step 4 below): if the fixed version is under about 7 days old, or has no provenance, wait out the window unless the risk is real for us. A red `audit` check from a dev-only advisory that can't affect us (for example, Windows-only while CI runs on Linux) can wait. Example: #62, cross-spawn, held until Dec 6, 2026 (sweep finding S29).
+**"Never blocked" means the ignore and grouping rules never hold a security fix back. It doesn't mean merge on sight.** A Dependabot security PR gets the same check as a manual fix (step 4 below): if the fixed version is under about 7 days old, wait until it is, unless the risk is real for us. Missing provenance alone doesn't hold a fix (it never arrives later); without it, also check the version is a known publisher's normal release, not one of a burst. A red `audit` check from a dev-only advisory that can't affect us (for example, Windows-only while CI runs on Linux) can wait. Example: #62, cross-spawn, held until Dec 6, 2026 (sweep finding S29).
 
 Grouping of security fixes is set in `.github/dependabot.yml`, and the repo's **Grouped security updates** setting is also on (turned on Nov 24, 2026, so the first regrouping happened right away); the config file's rules decide how updates are grouped.
 
@@ -37,7 +37,7 @@ This happens when the vulnerable package is buried inside another one that only 
    - only developer packages changed (`npm ls --omit=dev` is unchanged)
    - `npm run check` passes
    - small neighbouring packages that `npm update` also bumped within their ranges (here `ignore` and `semver`) are noted in the PR
-   - any brand-new version (published in the last few days) is a known package, ideally with npm provenance (`npm view <package>@<version> time`)
+   - any brand-new version (published in about the last 7 days) is a known package, ideally with npm provenance. Age: `npm view <package> time`. Provenance: `npm view <package>@<version> dist.attestations`, the check mark on the package's npmjs.com page, or `npm audit signatures` after install ([npm docs](https://docs.npmjs.com/viewing-package-provenance/)).
 
 The first case was Nov 29, 2026: alert #48 (`minimatch`, through `typescript-eslint`). It was fixed by updating `typescript-eslint` from 8.62 to 8.74. The same PR updated `zod` (a high-severity audit warning, also linter-only). No app package changed.
 
