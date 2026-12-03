@@ -1,9 +1,9 @@
 # Contracts and adapters: keeping every part swappable
 
-> **Status:** Living · Agreed Oct 28, 2026 ([decision 14.1](../decisions.md)). Describes the target design; the AI gateway is built (PR 4a), and the other contracts arrive as their parts are built ([repo restructure](./repo-guide.md)). Last updated Nov 1, 2026.
+> **Status:** Living · Agreed Oct 28, 2026 ([decision 14.1](../decisions.md)). Describes the design: each contract is built when its part is built. What's built today is in the code (`lib/contracts/`); what's next is in the [plan](../plan.md). Last updated Dec 2, 2026.
 
 ## The principle
-New AI models and tools appear constantly, and Squirmly will keep changing. Changing the UI, data storage, question flow, a model, a book source or a theme must not break the rest of the app. Each part plugs into the wider infrastructure, and as many parts as reasonable follow this rule.
+New AI models and tools appear constantly, and the book recommender will keep changing. Changing the UI, data storage, question flow, a model, a book source or a theme must not break the rest of the app. Each part plugs into the wider infrastructure, and as many parts as reasonable follow this rule.
 
 ## How it works ("ports and adapters")
 - **Every swappable part talks to the rest through a contract:** a short, written description (a TypeScript type) of what goes in and what comes out. The rest of the app only knows the contract, never the specific tool behind it.
@@ -33,20 +33,17 @@ Otherwise keep plain code: a screen's layout, a button style, small helpers. If 
 ## Contracts
 | Area | Contract | v0 adapter(s) | Could be swapped for |
 |---|---|---|---|
-| AI jobs | `AiSlot` per job, through `lib/ai/gateway.ts` + `slots.ts` | Anthropic: Sonnet 5 (taste → tags, picks, card writing), Haiku 4.5 (field shortening, description check) | Any model or provider, per job |
+| AI jobs | `AiSlot` per job, through `lib/ai/gateway.ts` + `slots.ts` (built) | Anthropic; the job list and today's model for each live in [`lib/ai/slots.ts`](../../lib/ai/slots.ts) and [`lib/ai/CLAUDE.md`](../../lib/ai/CLAUDE.md) | Any model or provider, per job |
 | Book sources | `BookSource` (deferred, see below) | Open Library, Hardcover | Google Books, ISBNdb, curated lists |
 | Covers | `CoverSource`, `CoverEnhancer` | Open Library / Hardcover covers; EDSR-class faithful upscaler | Stronger upscalers, paid cover sources |
-| Images | `ImageGenerator` (asset pipeline, not run per request) | Image bake-off winner | Any generator, or a trained Squirmly style model |
-| Storage | `Store` (feedback, rate-limit counters, card bank, logs) | One chosen data store | Any database |
+| Images | `ImageGenerator` (asset pipeline, not run per request) | Image bake-off winner | Any generator, or a trained style model |
+| Storage | Four storage contracts ([decision 14.7](../decisions.md)) | Postgres on Neon ([decision 6.22](../decisions.md)); file storage for covers | Any database or file store |
 | Question flow | `QuestionBank` (data), `QuestionChooser`, `TasteProfile` (built: `lib/contracts/tasteProfile.ts`, decision 2.24) | v2 bank, simple chooser; profile v1 with slot settings as data in `lib/engine/profile/slots.ts` | New formats, a smarter chooser, new slots |
 | Themes | `Theme` (tokens, scenes, wrapping, copy, motion) | Café, Mystery, Fantasy, Superhero, Sci-fi | New and seasonal themes |
 | Reveal | `RevealBook` renderer, `RevealAnimation` | CSS 3D book; v0 animation set | Three.js book; new animations |
 | Security | `InputGuard`, `RateLimiter` | Basic guard; per-visitor limit | Stronger guard, another limiter |
 | Later | `Auth`, `Analytics`, `Shelf`, `Ranking`, `Collection`, `Notifications` | Placeholder types only | Chosen when built |
 
-## Where the code stands (audit, Oct 27)
-- **Already close:** each AI job lives in its own file; Open Library and Hardcover are separate modules joined in one merge step; `lib/engine/picks/pickSchema.ts` defines the pick and card shapes; `lib/trace/` records which model ran each call, with tokens and cost (local only).
-- **Done (PR 4a):** every model call goes through `lib/ai/gateway.ts`; `slots.ts` picks each job's model, and an `AI_SLOT_<JOB>` setting can override one for an experiment. Requests still use Anthropic's message format; a provider-neutral format arrives with the first non-Anthropic adapter.
-- **Deferred (PR 4b):** a shared `BookSource` contract. Open Library is searched by the model, round by round; Hardcover is fetched once, up front. A common shape now would be a guess, so it waits until a third source is actually tried; until then the merge step (`lib/engine/pool/`) is where the sources meet.
-- **To do:** there are no per-slot test sets; production doesn't record which engine made each output (arrives with the data store).
-- **Not built yet, so built on contracts from day one:** the app screens, covers and the cover enhancer, illustration, the reveal renderer, storage and security.
+## Design notes
+- **The AI gateway is the model for the others:** every model call goes through `lib/ai/gateway.ts`, and an `AI_SLOT_<JOB>` setting can override one job's model for an experiment. Requests still use Anthropic's message format; a provider-neutral format arrives with the first non-Anthropic adapter (YAGNI).
+- **A shared `BookSource` contract is deferred.** Open Library is searched by the model, round by round; Hardcover is fetched once, up front. A common shape now would be a guess, so it waits until a third source is actually tried (or the book index replaces live search). Until then the merge step (`lib/engine/pool/`) is where the sources meet.

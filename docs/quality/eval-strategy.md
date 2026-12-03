@@ -1,6 +1,6 @@
-# Eval strategy: how every part of Squirmly gets measured and improved
+# Eval strategy: how every part of the book recommender gets measured and improved
 
-> **Status:** Living · Agreed Nov 4, 2026. How evals spread beyond the pick-quality eval, so every part of the product can be hill-climbed. Rubric and cases: [eval set](./eval-set.md) and [`evals/`](../../evals/README.md). When it's ready: [readiness bar](./readiness-bar.md). Findings: [eval log](./eval-log.md). Last updated Nov 4, 2026.
+> **Status:** Living · Agreed Nov 4, 2026. How evals spread beyond the pick-quality eval, so every part of the product can be hill-climbed. Rubric and cases: [eval set](./eval-set.md) and [`evals/`](../../evals/README.md). When it's ready: [readiness bar](./readiness-bar.md). Findings: [eval log](./eval-log.md). When each piece happens is in the [plan](../plan.md). Last updated Dec 2, 2026.
 
 ## The loop
 Hill-climbing is the same everywhere: a fixed case set, a baseline score, change **one** thing, rerun the same set, keep the change only if it wins, and log it. A change is never judged on a fresh, different set of examples.
@@ -47,10 +47,11 @@ Cheap checks run constantly; expensive ones run when they matter.
 **Visuals:** cover matching (right book, right edition, faithful upscale) and illustration consistency, judged blind (the image bake-off).
 
 ## Keeping judges honest
-Wherever a model scores outputs, Grim blind-scores a sample too and we check the judge agrees. A judge that hasn't been checked against a person is just Claude grading Claude.
+Wherever a model scores outputs, we check it against people. The pick judge is calibrated against real readers' after-reading ratings (the UCSD Book Graph, evaluation only; [decision 3.19](../decisions.md)), and the friend test is the final check. A judge that hasn't been checked against people is just Claude grading Claude.
 
-## Order
-1. **Now, with the readiness work:** the reader-brief tests (done), a typed-answer eval, the new pick set in the profile format with adherence scoring, and variety and robustness cases folded in.
+## Sequence
+Each piece is built alongside the work it measures:
+1. **With the readiness work:** the reader-brief tests (done), a typed-answer eval, the new pick set in the profile format with adherence scoring, and variety and robustness cases folded in.
 2. **When a model is swapped:** that job's eval.
 3. **With the question flow build:** simulated readers, question value, doorways.
 4. **With the image bake-off:** visuals.

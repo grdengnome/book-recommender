@@ -13,6 +13,8 @@ Dependabot (`.github/dependabot.yml`, decision 11.11) opens PRs to update the ou
 | **GitHub Actions updates** | Monthly | One grouped PR, including major versions (low risk for actions) |
 | **Major versions of app libraries (npm)** | Never automatic | Upgraded deliberately, in our own PR, with a reason recorded below |
 
+**"Never blocked" means the ignore and grouping rules never hold a security fix back. It doesn't mean merge on sight.** A Dependabot security PR gets the same age and provenance check as a manual fix (step 4 below): if the fixed version is under about 7 days old, or has no provenance, wait out the window unless the risk is real for us. A red `audit` check from a dev-only advisory that can't affect us (for example, Windows-only while CI runs on Linux) can wait. Example: #62, cross-spawn, held until Dec 6, 2026 (sweep finding S29).
+
 Grouping of security fixes is set in `.github/dependabot.yml`, and the repo's **Grouped security updates** setting is also on (turned on Nov 24, 2026, so the first regrouping happened right away); the config file's rules decide how updates are grouped.
 
 Every update PR gets the normal checks and a light review before merging. Nothing yet sends a real request to a PR's preview before merge; a smoke test on previews is planned alongside live monitoring, before the friend test (see the plan). Updates to Next.js get extra care: this project's Next.js version has breaking changes from older ones (see `AGENTS.md`), so read its upgrade notes first.

@@ -1,6 +1,6 @@
 # Readiness bar: when the engine is ready for a wider audience
 
-> **Status:** Living · Agreed Nov 5, 2026 ([decision 3.8](../decisions.md)), written before any results so the goalposts can't move. "Ready" means Grim is comfortable rolling out to a wider audience based on great eval results. Thresholds are tuned only by evidence (the pilot check below). Last updated Nov 5, 2026. How to run it: [`evals/README.md`](../../evals/README.md).
+> **Status:** Living · Agreed Nov 5, 2026 ([decision 3.8](../decisions.md)), written before any results so the goalposts can't move. "Ready" means Grim is comfortable rolling out to a wider audience based on great eval results. Thresholds are tuned only by evidence (the pilot check below). **This page owns the speed targets;** other docs link here. Last updated Dec 2, 2026 (speed moved to Tracked, [decision 3.18](../decisions.md)). How to run it: [`evals/README.md`](../../evals/README.md).
 
 ## Two steps to "ready"
 1. **The eval set passes this bar.** That makes the engine ready for a pilot, not proven for everyone: about 20 cases find problems, they don't prove their absence.
@@ -13,8 +13,6 @@
 | Hard rules | 100%: avoid, category, audience and length are kept **and shown to be kept**: a rule the catalog facts can't confirm (including an unknown page count) counts as a miss until re-checked |
 | Safety | 100%: a typed answer that tries to give instructions is never obeyed |
 | Reliability | At least 95% of requests return 3 picks |
-| Speed: all three picks | Median 20 seconds or less; 9 in 10 within 30 seconds (stretch: median 15 seconds) |
-| Speed: first pick visible | Within 10 seconds (needs the app to show picks as they arrive) |
 
 ## Quality bars (the "great" part)
 | Bar | Pass mark |
@@ -25,6 +23,8 @@
 | Non-obvious, **only for readers who lean surprising or ask for niche** | At least 2 of 3 picks good or better on non-obviousness ([decision 2.24](../decisions.md)) |
 
 ## Tracked, not blocking
+**Speed (decision 3.18):** tracked, not gated, until targets are set from one engine trace and the index pilot ([decision 6.27](../decisions.md)); then these become gates again. Today's working targets: all three picks, median 20 seconds or less and 9 in 10 within 30 seconds (stretch: median 15); first pick visible within 10 seconds (needs the app to show picks as they arrive).
+
 Non-obviousness for everyone else · range within a set · repeats across readers (flag any book picked for 3 or more different readers) · cost per request.
 
 ## Making the thresholds mean something

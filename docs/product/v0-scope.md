@@ -18,7 +18,7 @@
 - Three varied picks: variety, without predefined pick types that could bias the model.
 - Loading screen with a "Looking for" line from the answers, and something engaging to read while waiting (author facts or similar).
 - "Not quite? Try again" after the reveal.
-- Faster recommendations (a median of about 30s for v0), helped by the swappable model setup.
+- Faster recommendations, measured as readers feel them ([decision 6.27](../decisions.md)); targets live in the [readiness bar](../quality/readiness-bar.md). Helped by the swappable model setup.
 - A starter book index: stored descriptions, moods and appeal tags for the books the engine meets ([decision 6.14](../decisions.md)).
 
 **Reveal and cards**
@@ -49,4 +49,3 @@ A trained style model · advanced motion · logo, mascot and per-theme typograph
 All of these are in the [roadmap and backlog](./roadmap-and-backlog.md).
 
 ## Alongside v0 (not app features)
-- Claim the @squirmly handles and getsquirmly.com (cheap protection; branding work later).

@@ -319,7 +319,7 @@ One quick query to our own database replaces the model's search rounds; the mode
 - **Our summary, not the blurb:** blurbs carry fame signals and can contain manipulative text. Our summary is written once at build time by the same call that writes the tags.
 - **Picking by number:** code maps numbers back to real books, so picks can't be mistyped and grounding retries go away.
 - **Lean on purpose:** every extra field costs time and money on every request. Page count, series position and audience stay out because code enforces them.
-- **Equal records:** both versions in any comparison get identical records for their picks. The judge is recalibrated against Grim's blind ratings after its inputs change.
+- **Equal records:** both versions in any comparison get identical records for their picks. The judge is recalibrated against real readers' ratings (decision 3.19) after its inputs change.
 - **Enforced in code:** one view file each, in `lib/engine/` and `evals/judge/`; a "never" test fails if a forbidden field appears in either. Changing a view needs a decision entry and an eval.
 - **Rollout:** index fields first, then tags, then the summary, each measured on its own. A field that doesn't help isn't added. Later test: whether subjects become redundant once tags are in.
 
@@ -341,13 +341,13 @@ A before-and-after eval proves the index picks at least as well as today's engin
   - Step B (shortlist from the index): a shortlist check first, then one full same-day comparison.
   - Steps C1 (tags) and C2 (summary): replay saved shortlists through the choosing step only.
 - **Cheaper after the switch:** the index is a frozen snapshot and evals use a fixed seed, so later versions compare against a saved run instead of a same-day control.
-- **A cheaper judge** if it matches Grim's blind ratings as well as today's.
+- **A cheaper judge** if it matches real readers' ratings (decision 3.19) as well as today's.
 - **$25 a month is a ceiling, not a target.** Each paid run gets a cost estimate first, and a one-reader smoke test runs before it.
 - **Test readers grow to about 50, built for coverage:** every doorway, every hard rule, and edge cases. About 20 are tuning readers (we study their failures) and about 30 are held out (they only grade, and are never used to build the tag vocabulary or the starter set). Tiers: smoke (1 reader), quick (about 10), full (all held-out readers). Each reader runs under both engines.
 - **The pass mark is set before looking:** hard rules 100%; pick quality no worse than today's, within a small margin; a clear win on quality, speed or cost; fame and variety no worse.
 - **Honest scoring:** every score carries the reader-set and judge versions, and scores from different versions are never compared directly. Results are reported as ranges, not single numbers.
 - **Learning from failures:** past failures become a permanent "never break" set. Friend-test thumbs-downs become new made-up test readers with similar requests (never their real answers).
-- **Outside checks:** Grim's blind ratings; hard rules checked in code; precise timings; friends' thumbs and "already read it" taps as a reality check.
+- **Outside checks:** real readers' ratings for the judge (decision 3.19); hard rules checked in code; precise timings; friends' thumbs and "already read it" taps as a reality check.
 
 ### 5. Build order
 

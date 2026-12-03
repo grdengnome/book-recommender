@@ -1,6 +1,9 @@
 ## What changed
 <!-- Plain language. -->
 
+## Changes to key documents
+<!-- Required (Grim, Dec 1). In plain words, before → after, for any change to: docs/plan.md, the plan page, any CLAUDE.md, docs/decisions.md, docs/quality/readiness-bar.md or the public README.md. Write "None" if this PR changes none of them. -->
+
 ## Why
 
 ## How it was checked

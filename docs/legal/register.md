@@ -59,3 +59,16 @@ The closest precedent, *Perfect 10 v. Amazon* (9th Cir. 2007), found thumbnail i
 | Data-source terms (Open Library, Hardcover, Google Books) | Read in Part 2 of the book index design; recheck before public launch and whenever usage grows |
 | UCSD Book Graph (Goodreads ratings, 2017) for checking the eval judge | Approved by Grim, Dec 1, 2026, with the risk recorded (decision 3.19). **Terms:** collected "for academic use only"; no redistribution and no commercial use ([dataset page](https://github.com/MengtingWan/goodreads)). **Our use:** offline evaluation only. It checks whether the AI judge agrees with what real readers loved. It never feeds the app, the book index or picks, trains no model, and stays a local file outside the repo, never shared. **Risk:** low, in Grim's view. The project is non-commercial, but it isn't strictly academic. **Fallback:** if challenged, delete the local copy and use the friend test as the judge's human check. **For the lawyer:** does evaluation-only use in a non-commercial portfolio project fit "academic use"? |
 | Ownership of AI-generated art (illustrations, enhanced covers, card art) | Open: depends on each tool's terms and current law; check per tool in the image bake-off and with the lawyer |
+
+## 3. Who receives reader data
+
+What each outside service gets when a reader asks for picks, and how long it keeps it. The v0 privacy note is written from this table. Checked Dec 2, 2026 (sweep finding S18); recheck when a service is added or changes plan.
+
+| Service | What it receives | Why | How long it keeps it |
+|---|---|---|---|
+| **Anthropic** (the AI models) | The reader brief, written from the reader's answers, and catalog text about candidate books | To choose picks and write cards | Not kept by default, except for "Covered Models", which need 30 days (we don't use them); flagged content may be kept up to 2 years. [Anthropic's retention page](https://platform.claude.com/docs/en/build-with-claude/api-and-data-retention) |
+| **Open Library** | Search words and subject names the model writes from the reader's answers, sent in the web address | To find candidate books | Unknown; assume it's kept in their server logs |
+| **Hardcover** | Tag names from our fixed vocabulary, and book titles and authors. Never the reader's own words | To find tag-matched books, and each pick's description and moods | Unknown; assume it's kept |
+| **Vercel** (hosting) | Request details (address, browser, time) and any lines the server prints | To run the app | Runtime logs: 1 hour on the Hobby plan. [Vercel's runtime logs page](https://vercel.com/docs/logs/runtime) |
+
+**Open question for later:** whether the model's search words should be scrubbed of personal details before they go to Open Library. It's a decision for Grim if the privacy note raises it.

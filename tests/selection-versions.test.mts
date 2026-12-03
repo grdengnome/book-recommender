@@ -88,7 +88,7 @@ test("version C lists finalists, reads their records, and picks 3 from them only
   assert.ok(shortlisted.length >= 3);
   assert.equal(JSON.parse(result.responseText).picks.length, 3);
   // Finalist lookups: Hardcover in one batched request, no Hardcover title search per finalist.
-  const hcSearches = result.requests.filter((r) => r.url.includes("hardcover") && r.body?.includes("query Find"));
+  const hcSearches = result.requests.filter((r) => new URL(r.url).hostname === "api.hardcover.app" && r.body?.includes("query Find"));
   assert.ok(hcSearches.length <= 3, `only the final picks search Hardcover by title (${hcSearches.length})`);
 });
 
@@ -189,7 +189,7 @@ test("the search cap: past the limit in one turn, searches are skipped, not run"
     const skipped = results.filter((r) => r.content.includes("Search limit reached"));
     assert.equal(skipped.length, 3, "only the first 3 run");
     assert.deepEqual(skipped.map((r) => r.tool_use_id), ["toolu_offline_x2", "toolu_offline_x3", "toolu_offline_x4"]);
-    const olQueries = result.requests.filter((r) => r.url.includes("openlibrary.org")).map((r) => decodeURIComponent(r.url.replace(/\+/g, " ")));
+    const olQueries = result.requests.filter((r) => new URL(r.url).hostname === "openlibrary.org").map((r) => decodeURIComponent(r.url.replace(/\+/g, " ")));
     for (const n of [2, 3, 4]) assert.ok(!olQueries.some((u) => u.includes(`extra search ${n}`)), `skipped search ${n} never reached Open Library`);
     assert.ok(olQueries.some((u) => u.includes("extra search 1")), "the third search did run");
   } finally {

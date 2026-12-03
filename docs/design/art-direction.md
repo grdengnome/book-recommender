@@ -18,7 +18,7 @@
 ## Rendering style (v1, under review)
 **Flat colour, ink outline.** Solid café-palette fills, an ink outline of about 2–2.5 px, soft glows only. A single highlight line (glass glare) is welcome.
 
-This style was partly shaped by what hand-coded SVG does well. The bake-off tests whether another style, or another tool, serves Squirmly better (Production Plan step 1.1). If a new style wins, only this section changes; the principles above stay.
+This style was partly shaped by what hand-coded SVG does well. The bake-off tests whether another style, or another tool, serves the app better (Production Plan step 1.1). If a new style wins, only this section changes; the principles above stay.
 
 ## Things that failed review (avoid)
 Stray shapes · busy corners · unnatural curves · effects crossing people · lines off their path · clipped or sinking objects · off-season weather · "random shapes" compositions · over-detailed figures · mis-scaled props · overlapping shapes · incomplete objects · floating silhouettes · dropping a liked detail · strings or patterns that look too perfect · oversized props · dominant accents · objects floating on water without a base.

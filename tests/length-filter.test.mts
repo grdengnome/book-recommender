@@ -42,7 +42,7 @@ const profile = (length?: string) => ({
 function shownToModel(requests: Array<{ url: string; body: string | null }>): string[] {
   const titles = new Set<string>();
   for (const r of requests) {
-    if (!r.url.includes("api.anthropic.com") || !r.body) continue;
+    if (new URL(r.url).hostname !== "api.anthropic.com" || !r.body) continue;
     for (const m of JSON.parse(r.body).messages ?? []) {
       if (!Array.isArray(m.content)) continue;
       for (const block of m.content) {
@@ -86,14 +86,14 @@ test("if fewer than 3 books fit the length, the engine gives up at once with a c
   const res = await run({}, profile("quick"));
   assert.equal(res.status, 422);
   assert.equal(JSON.parse(res.responseText).error.code, "not_enough_books");
-  const firstCalls = res.requests.filter((r) => r.url.includes("api.anthropic.com") && r.body && JSON.parse(r.body).tools && JSON.parse(r.body).messages.length === 1);
+  const firstCalls = res.requests.filter((r) => new URL(r.url).hostname === "api.anthropic.com" && r.body && JSON.parse(r.body).tools && JSON.parse(r.body).messages.length === 1);
   assert.equal(firstCalls.length, 1, "one search, not three attempts");
 });
 
 test("the model is told the pool was filtered for length (and nothing about each book's pages)", async () => {
   clearPageCounts();
   const res = await run({}, profile("short"));
-  const toolResults = res.requests.flatMap((r) => (r.url.includes("api.anthropic.com") && r.body ? JSON.parse(r.body).messages : []))
+  const toolResults = res.requests.flatMap((r) => (new URL(r.url).hostname === "api.anthropic.com" && r.body ? JSON.parse(r.body).messages : []))
     .flatMap((m: { content: unknown }) => (Array.isArray(m.content) ? m.content : []))
     .filter((b: { type: string }) => b.type === "tool_result")
     .map((b: { content: string }) => JSON.parse(b.content));

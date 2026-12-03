@@ -1,6 +1,6 @@
 # Docs
 
-> **Status:** Living · The map of every doc in this repo. Last updated Nov 16, 2026.
+> **Status:** Living · The map of every doc in this repo. Last updated Dec 2, 2026.
 
 Each doc starts with a status line:
 - **Living:** current and kept up to date.
@@ -42,7 +42,7 @@ Each doc starts with a status line:
 | [Code review](./engineering/code-review.md) | How code gets reviewed: the layers, the reviewer, triage, proving fixes | Living |
 | [Expert panel](../.claude/reviewers/README.md) | The specialist reviewers, routing, urgency levels (P0–P3), cadence and how experts improve | Living |
 | [Dependencies](./engineering/dependencies.md) | How dependency updates arrive, and the upgrades we're deliberately holding back | Living |
-| [Repo guide](./engineering/repo-guide.md) | How the repo is organized, its rules, and restructure progress | Living |
+| [Repo guide](./engineering/repo-guide.md) | How the repo is organized, its rules, how to write the logs, and the restructure history | Living |
 | [Book index design](./engineering/book-index-design.md) | Our own book database: records, sources, tags, reader data, storage, covers, engine use and the starter set (all 7 parts agreed) | Draft |
 | [Legal and IP register](./legal/register.md) | Every legal and IP item: risks, current rules, fallbacks, lawyer questions (covers first) | Living |
 
@@ -58,6 +58,21 @@ Each doc starts with a status line:
 | [Expert sweep, Dec 2026](./quality/sweep-2026-12.md) | The first full-app expert sweep: 29 findings, their urgency, destination, and Grim's decisions | Living until closed |
 | [Eval log](./quality/eval-log.md) | Findings from each eval run | Living |
 | [Results history](./quality/results-history.md) | Raw outputs from early eval runs | Reference |
+
+## Next to the code
+Docs that live beside what they describe, so the PR that changes the code changes them too.
+
+| Doc | What it's for | Status |
+|---|---|---|
+| [`CLAUDE.md`](../CLAUDE.md) | Read at the start of every session: principles, the rules the code enforces, temporary guardrails, where things live | Living |
+| [`lib/engine/CLAUDE.md`](../lib/engine/CLAUDE.md) | The recommendation pipeline, stage by stage | Living |
+| [`lib/ai/CLAUDE.md`](../lib/ai/CLAUDE.md) | The AI gateway and model slots | Living |
+| [`evals/CLAUDE.md`](../evals/CLAUDE.md) | Eval principles and spending rules | Living |
+| [`evals/README.md`](../evals/README.md) | How to run and score evals, and every eval setting | Living |
+| [`tests/README.md`](../tests/README.md) | What each automatic test protects | Living |
+| [`scripts/README.md`](../scripts/README.md) | Maintenance tools | Living |
+| [`experiments/README.md`](../experiments/README.md) | One-off investigations and the evidence behind decisions | Reference |
+| [Reviewer](../.claude/commands/review-pr.md) | The code reviewer: process, checklist, output format | Living |
 
 ## Research
 | Doc | What it's for | Status |

@@ -1,8 +1,8 @@
-# Squirmly
+# The book recommender
 
 **An AI book discovery app that finds the next book you'll love, and makes finding, collecting and ranking books feel like play.**
 
-Squirmly (working name) asks a few playful, themed questions, then reveals three books that are intriguing and relevant to you, not the famous picks every "if you liked X" list repeats. Every pick is a real book from a real catalog, unwrapped like a collectible card.
+It asks a few playful, themed questions, then reveals three books that are intriguing and relevant to you, not the famous picks every "if you liked X" list repeats. Every pick is a real book from a real catalog, unwrapped like a collectible card.
 
 Built as a product and AI-engineering project: grounding, evaluation, swappable models, and honest handling of an LLM's pull toward mainstream answers.
 
@@ -16,9 +16,9 @@ Built as a product and AI-engineering project: grounding, evaluation, swappable 
 Five visual themes (Café Bookshop, Mystery, Fantasy, Superhero, Sci-fi) give every screen its own world. Full vision and backlog: [roadmap](./docs/product/roadmap-and-backlog.md).
 
 ## Status
-- **Engine:** complete and deployed privately on Vercel. Baseline: 11/11 eval cases delivered, 33/33 picks grounded in retrieved catalogs. About 25 seconds and $0.08 per recommendation.
-- **v0, in progress:** a polished preview of the full Discover experience, shared on a private link. Soft target: end of 2026. [What's in v0](./docs/product/v0-scope.md).
-- **Now:** restructuring the repo for v0 ([repo guide](./docs/engineering/repo-guide.md)), alongside a design pass on illustration and the reveal.
+- **Engine:** works end to end, grounded in real catalogs, and deployed privately on Vercel.
+- **Building now:** v0, a private preview of the full Discover experience for a few friends. [What's in v0](./docs/product/v0-scope.md).
+- **Where things stand today:** the [one-page plan](./docs/plan.md), which is always current.
 
 ## The problems worth solving
 Calling an LLM is easy. These aren't:

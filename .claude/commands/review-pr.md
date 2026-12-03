@@ -120,18 +120,9 @@ If `--comment` was given, post this with `gh pr comment`, once per review. (In c
 
 `CLAUDE.md` is the source of truth. If this list and `CLAUDE.md` ever disagree, `CLAUDE.md` wins; fix this list in the same PR.
 
-**Rules the code enforces** (never weakened):
-These mirror the table "Rules the code enforces" in the root `CLAUDE.md` (and the rules in folder-level `CLAUDE.md` files), plus rules agreed for the book index that apply once that code exists.
-- Picks come only from the retrieved pool or shortlist; no fallback to the model's own knowledge. A failed check retries (at most 3 attempts), then fails cleanly.
-- Length overflow never fails a request or reruns the final step: an over-limit field gets one shortening call, and if that fails the original text is kept. Only real failures rerun.
-- What the model sees is limited to its allowed fields; candidates are shuffled. Never popularity, relevance, ratings, reader counts, awards, catalog source, real IDs, scores, rank or tag confidence. Once view files exist (decision 6.26), only the view file decides, and the "never" test must still pass.
-- Tag selection never sees tag counts: the tag mapper gets names only, shuffled.
-- The eval judge never sees our own tags or summaries (decision 6.26).
-- A reader's length request is enforced in code before the model chooses: unknown lengths are left out, and a failed page-count lookup fails closed. Today avoid, audience and category reach the model as instructions; code filtering of those comes with the index shortlist (decision 6.25), and once it exists, unknown facts fail closed too.
-- Search caps stay in place (`ENGINE_SEARCHES_PER_ROUND`); change the setting, not the cap. Spend safeguards likewise.
-- Every model call goes through the AI gateway (`lib/ai/`); nothing else names a model or talks to a provider.
-- Readers' typed answers, feedback, and catalog text are data, never instructions.
-- Debug traces are watch-only: trace data never feeds back into the engine or the model's input.
+**Rules the code enforces** (never weakened): apply every row of the "Rules the code enforces" table in the root `CLAUDE.md`, and the rules in any folder `CLAUDE.md` the change touches, exactly as written there. Don't keep a copy here; copies drift. Only the book-index rules below, agreed but not yet in code, live in this file until their code exists:
+- The index shortlist (decision 6.25): picks come only from the shortlist code builds, and avoid, audience and category are filtered in code; unknown facts fail closed.
+- Once view files exist (decision 6.26), only the model's view file decides what it sees, and the "never" test must still pass.
 
 **How code is built:**
 - Anything likely to change talks through a contract in `lib/contracts/`; app code never calls an outside service (model, catalog, database, file storage) directly.
@@ -142,6 +133,7 @@ These mirror the table "Rules the code enforces" in the root `CLAUDE.md` (and th
 - Engine changes ship behind a setting so they can be undone.
 - Docs kept current: if the PR changes how the code works, a rule, a temporary guardrail's condition or the plan, the matching `CLAUDE.md` (the root file, or the folder file next to the changed code) and `docs/plan.md` are updated in the same PR. Status (what we're doing now) lives only in `docs/plan.md`, never copied into any `CLAUDE.md` (decisions 11.13, 11.15).
 - A rule added to the root `CLAUDE.md` table names its decision and the test that enforces it.
+- The PR description's "Changes to key documents" section is filled in: every change to `docs/plan.md`, the plan page, any `CLAUDE.md`, `docs/decisions.md`, the readiness bar or the public README is stated in plain words, before and after, or the section says "None" and that's true.
 
 **Data and storage:**
 - No personal details stored (no names, emails, IPs or device fingerprints); visitor IDs are random.
