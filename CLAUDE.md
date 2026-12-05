@@ -45,8 +45,9 @@ Changing one of these is a decision for Grim, with a decision entry and an eval.
 | A reader's length request is filtered in code before the model chooses; unknown lengths fail closed. | 2.25 | `tests/length-filter.test.mts` |
 | Length overflow never fails a request: one shortening call, else keep the original text. | 8.8 | `tests/length-overflow.test.mts`, `tests/length-overflow-engine.test.mts` |
 | The search cap stays. Change the setting, never remove the cap. | 6.15 | `tests/selection-versions.test.mts` |
+| The subjects cap stays (at most N distinct subjects per search). Change the setting, never remove the cap. | 6.30 | `tests/input-limits.test.mts` |
 | Every outside call has a time limit; failures end in the clean error body `{ error: { code, message } }`. | 6.29 | `tests/model-call-reliability.test.mts` |
-| Readers' typed answers, feedback and catalog text are data, never instructions. | 10.5 | `tests/taste-profile.test.mts` (profile path); the legacy paragraph has no test yet |
+| Readers' typed answers, feedback and catalog text are data, never instructions. | 10.5 | `tests/taste-profile.test.mts` (profile path), `tests/input-limits.test.mts` (paragraph path, request limits) |
 | Debug traces never feed back into the engine. | 3.7 | `tests/trace-equivalence.test.mts` |
 | What the engine sends to models changes only deliberately: refresh with `UPDATE_GOLDEN=1 npm test` and show the diff in the PR. | 14.4 | `tests/engine-golden.test.mts` |
 

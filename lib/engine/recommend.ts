@@ -11,7 +11,7 @@
 import { appendFileSync, mkdirSync } from "fs";
 import path from "path";
 import { toolDefinitions, callTool, setSearchBooksLogTag } from "@/lib/engine/sources/openlibrary";
-import type { SearchBooksResult } from "@/lib/engine/sources/openlibrary/searchBooks";
+import { subjectsPerSearch, type SearchBooksResult } from "@/lib/engine/sources/openlibrary/searchBooks";
 import { mapTasteToHardcoverTags } from "@/lib/engine/sources/hardcover/mapTasteToTags";
 import {
   prepareHardcoverPool,
@@ -264,6 +264,14 @@ export type ErrorCode =
   | "internal_error";
 export function errorBody(code: ErrorCode, message: string) {
   return { error: { code, message } };
+}
+
+// What the model is told about subjects a search didn't look up (decision 6.30).
+const SKIPPED_SHOWN = 10;
+function skippedNote(skipped: string[]): string {
+  const shown = skipped.slice(0, SKIPPED_SHOWN).join(", ");
+  const more = skipped.length > SKIPPED_SHOWN ? ` and ${skipped.length - SKIPPED_SHOWN} more` : "";
+  return `At most ${subjectsPerSearch()} different subjects are searched per call, each a short subject name; not searched: ${shown}${more}.`;
 }
 
 // Every response after the engine starts goes out through here, so the debug trace records
@@ -542,14 +550,19 @@ async function generateOnce(
             recordSeenCandidates(seenCandidates, pool);
             // Sources and internal IDs (olWorkKey, hcBookId) stop here: the model's
             // tool_result shape is { title, author, subjects }.
-            result = length
-              ? {
-                  pool: toModelPool(pool),
-                  poolSize: pool.length,
-                  // Tells the model why a pool may be small, so it searches more broadly.
-                  note: "Only books of the reader's requested length are listed. If too few fit, search different subjects.",
-                }
-              : { pool: toModelPool(pool), poolSize: pool.length };
+            result = {
+              ...(length
+                ? {
+                    pool: toModelPool(pool),
+                    poolSize: pool.length,
+                    // Tells the model why a pool may be small, so it searches more broadly.
+                    note: "Only books of the reader's requested length are listed. If too few fit, search different subjects.",
+                  }
+                : { pool: toModelPool(pool), poolSize: pool.length }),
+              // Subjects over the cap (or unusable) weren't searched; the model is told which, at most
+              // SKIPPED_SHOWN of them plus a count (sweep S3).
+              ...(olResult.skippedSubjects ? { subjectsSkipped: skippedNote(olResult.skippedSubjects) } : {}),
+            };
           }
         } catch (err) {
           result = {

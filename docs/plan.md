@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Dec 2, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`; the first quarterly drift sweep ran with the Dec 1 sweep)
+> **Updated:** Dec 5, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`; the first quarterly drift sweep ran with the Dec 1 sweep)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
@@ -12,7 +12,7 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (next: PRs C and D, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
+| Book index build (next: PR D, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style | More themes (up to 5) |
 | Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 
@@ -37,6 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Dec 5:** input limits on every request (PR C, #65)
 - **Dec 2:** docs cleanup from the sweep (stale docs, one-page plan, "Changes to key documents" in every PR)
 - **Dec 1:** expert sweep of the whole app (8 experts, 29 findings confirmed, no P0s) · Dependabot #59
 - **Nov 30:** `CLAUDE.md` split into a durable root file and folder files, with a test that keeps them true · a docs expert joins the panel

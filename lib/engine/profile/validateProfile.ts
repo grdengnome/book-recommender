@@ -1,9 +1,12 @@
 // Checks a taste profile that arrived over the network before the engine uses it. Anything the
 // reader can influence is untrusted: every field is type-checked, unknown slots are refused (a
 // typo shouldn't silently drop a reader's answer), text is length-capped (decision 10.5), and
-// "avoid" can't be inferred. Returns the profile unchanged when valid, or a list of problems.
+// "avoid" can't be inferred. Lists of fixed choices can't be longer than their choices, and a
+// choice given twice counts once (baseline review #4). Returns a cleaned copy when valid: every
+// text has its invisible characters removed (readerText.ts) and repeated choices are dropped.
 import { PROFILE_VERSION, type SlotKey, type TasteProfile } from "@/lib/contracts/tasteProfile";
 import { SLOT_SETTINGS } from "./slots";
+import { cleanReaderText, LEGACY_PARAGRAPH_CHARS } from "./readerText";
 
 export const PROFILE_LIMITS = {
   textChars: 200,
@@ -29,8 +32,10 @@ const LENGTHS = ["quick", "short", "medium", "long"];
 export function validateProfile(input: unknown): ProfileCheck {
   const problems: string[] = [];
   const text = (v: unknown, where: string, max = PROFILE_LIMITS.textChars): boolean => {
-    if (typeof v !== "string" || !v.trim()) return problems.push(`${where}: expected text`), false;
-    if (v.length > max) return problems.push(`${where}: longer than ${max} characters`), false;
+    // Measured after cleaning: Unicode normalization can lengthen some characters up to 3×.
+    const c = typeof v === "string" ? cleanReaderText(v) : "";
+    if (!c.trim()) return problems.push(`${where}: expected text`), false;
+    if (c.length > max) return problems.push(`${where}: longer than ${max} characters`), false;
     return true;
   };
   const textList = (v: unknown, where: string, maxItems = PROFILE_LIMITS.listItems): void => {
@@ -40,6 +45,12 @@ export function validateProfile(input: unknown): ProfileCheck {
   };
   const oneOf = (v: unknown, options: string[], where: string): void => {
     if (typeof v !== "string" || !options.includes(v)) problems.push(`${where}: expected one of ${options.join(", ")}`);
+  };
+  // A list of fixed choices: at most one entry per choice (repeats are dropped later).
+  const choiceList = (v: unknown, options: string[], where: string): void => {
+    if (!Array.isArray(v)) return void problems.push(`${where}: expected a list`);
+    if (v.length > options.length) return void problems.push(`${where}: more than ${options.length} items`);
+    v.forEach((item, i) => oneOf(item, options, `${where}[${i}]`));
   };
 
   if (!isRec(input)) return { ok: false, problems: ["profile: expected an object"] };
@@ -76,10 +87,7 @@ export function validateProfile(input: unknown): ProfileCheck {
               text(item.title, `${w}.title`);
               if (item.creator !== undefined) text(item.creator, `${w}.creator`);
               oneOf(item.medium, MEDIUMS, `${w}.medium`);
-              if (item.hooked !== undefined) {
-                if (!Array.isArray(item.hooked)) problems.push(`${w}.hooked: expected a list`);
-                else item.hooked.forEach((h, j) => oneOf(h, HOOKS, `${w}.hooked[${j}]`));
-              }
+              if (item.hooked !== undefined) choiceList(item.hooked, HOOKS, `${w}.hooked`);
               if (item.twist !== undefined) text(item.twist, `${w}.twist`);
             });
           }
@@ -100,7 +108,7 @@ export function validateProfile(input: unknown): ProfileCheck {
           break;
         case "style":
           if (!Array.isArray(value) || value.length === 0) problems.push(`${where}.value: expected a non-empty list`);
-          else value.forEach((v, i) => oneOf(v, Object.keys(setting.values!), `${where}.value[${i}]`));
+          else choiceList(value, Object.keys(setting.values!), `${where}.value`);
           break;
         case "moment":
           text(value, `${where}.value`);
@@ -130,5 +138,32 @@ export function validateProfile(input: unknown): ProfileCheck {
     input.extras.forEach((e, i) => text(e, `extras[${i}]`));
   }
 
-  return problems.length ? { ok: false, problems } : { ok: true, profile: input as unknown as TasteProfile };
+  return problems.length ? { ok: false, problems } : { ok: true, profile: cleaned(input as unknown as TasteProfile) };
+}
+
+// The valid profile as the engine uses it: a copy, so the caller's object is never changed.
+function cleaned(profile: TasteProfile): TasteProfile {
+  const copy = cleanStrings(profile) as TasteProfile;
+  const unique = <T>(items: T[]) => [...new Set(items)];
+  for (const item of copy.slots.loved?.value ?? []) if (item.hooked) item.hooked = unique(item.hooked);
+  if (copy.slots.style) copy.slots.style.value = unique(copy.slots.style.value);
+  return copy;
+}
+
+function cleanStrings(v: unknown): unknown {
+  if (typeof v === "string") return cleanReaderText(v);
+  if (Array.isArray(v)) return v.map(cleanStrings);
+  if (isRec(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cleanStrings(x)]));
+  return v;
+}
+
+// The legacy paragraph (spec §4b): text, at most LEGACY_PARAGRAPH_CHARS long (baseline review
+// #3). Returns the cleaned text, or the problem.
+export function validateParagraph(input: unknown): { ok: true; text: string } | { ok: false; problem: string } {
+  if (typeof input !== "string") return { ok: false, problem: "tasteDescription: expected text" };
+  // Measured after cleaning: Unicode normalization can lengthen some characters up to 3×.
+  const text = cleanReaderText(input).trim();
+  if (!text) return { ok: false, problem: "tasteDescription: expected text" };
+  if (text.length > LEGACY_PARAGRAPH_CHARS) return { ok: false, problem: `tasteDescription: longer than ${LEGACY_PARAGRAPH_CHARS} characters` };
+  return { ok: true, text };
 }

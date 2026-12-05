@@ -119,6 +119,8 @@ export interface BookCandidate {
 export interface SearchBooksResult {
   pool: BookCandidate[];
   poolSize: number;
+  // Subjects the model asked for that weren't searched (over the cap, repeated or unusable).
+  skippedSubjects?: string[];
 }
 
 export interface SearchBooksInput {
@@ -175,8 +177,11 @@ async function fetchSearchResults(query: string, report?: LookupReporter): Promi
   }
 }
 
+// Open Library's subject form: lowercase, underscores for spaces.
+const subjectSlug = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "_");
+
 async function fetchSubjectResults(subject: string, report?: LookupReporter): Promise<RawCandidate[]> {
-  const slug = subject.trim().toLowerCase().replace(/\s+/g, "_");
+  const slug = subjectSlug(subject);
   if (!slug) return [];
   const url = `${OPEN_LIBRARY_SUBJECTS_URL}/${encodeURIComponent(slug)}.json?limit=${RESULTS_PER_CALL}`;
   const start = performance.now();
@@ -244,15 +249,60 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
+// Subjects searched per call (ENGINE_SUBJECTS_PER_SEARCH, default 4; sweep S3, decided Dec 1).
+// Each subject is its own Open Library request returning up to 100 books, all fed to the next
+// model call, so the search cap alone didn't bound the work: the model (or reader text it
+// echoes) could list dozens. Logs show at most 3 used. A cap, not a target: change the setting,
+// never remove the cap.
+export const SUBJECTS_PER_SEARCH_DEFAULT = 4;
+export function subjectsPerSearch(): number {
+  const raw = process.env.ENGINE_SUBJECTS_PER_SEARCH?.trim();
+  if (!raw) return SUBJECTS_PER_SEARCH_DEFAULT;
+  const n = Number(raw);
+  if (Number.isInteger(n) && n >= 1 && n <= 10) return n;
+  console.warn(`ENGINE_SUBJECTS_PER_SEARCH="${raw}" is not a whole number from 1 to 10; using ${SUBJECTS_PER_SEARCH_DEFAULT}`);
+  return SUBJECTS_PER_SEARCH_DEFAULT;
+}
+
+// Open Library queries and subject names are short (2-5 keywords; one slug); anything longer
+// is cut, not sent.
+export const QUERY_CHARS = 200;
+export const SUBJECT_CHARS = 80;
+
+// The model's tool input is untrusted: keep text only, cut the query to length, and keep the
+// first N distinct usable subjects. Subjects not searched (over the cap or unusable) are reported
+// back to the model; a repeat of one that was searched isn't, since it was searched.
+export function limitSearchInput(input: unknown, cap = subjectsPerSearch()): { query: string; subjects: string[]; skipped: string[] } {
+  const raw = (typeof input === "object" && input !== null ? input : {}) as { query?: unknown; subjects?: unknown };
+  const query = typeof raw.query === "string" ? raw.query.trim().slice(0, QUERY_CHARS) : "";
+  const subjects: string[] = [];
+  const skipped: string[] = [];
+  const seen = new Set<string>();
+  for (const s of Array.isArray(raw.subjects) ? raw.subjects : []) {
+    const text = typeof s === "string" ? s.trim() : "";
+    const slug = subjectSlug(text);
+    if (seen.has(slug)) continue;
+    if (!slug || slug.length > SUBJECT_CHARS || subjects.length >= cap) {
+      if (text) skipped.push(text.slice(0, SUBJECT_CHARS).toWellFormed());
+      continue;
+    }
+    seen.add(slug);
+    subjects.push(text);
+  }
+  return { query, subjects, skipped };
+}
+
 export async function searchBooks(
-  input: SearchBooksInput,
+  rawInput: SearchBooksInput,
   trace: RequestTrace = noopTrace,
 ): Promise<SearchBooksResult> {
+  const { skipped, ...input } = limitSearchInput(rawInput);
+  if (skipped.length) trace.add("D", { kind: "subjects_skipped", skipped: skipped.slice(0, 50), skippedCount: skipped.length, cap: subjectsPerSearch() });
   const start = performance.now();
   const reports: LookupReport[] = [];
   const report: LookupReporter | undefined = trace.enabled ? (r) => reports.push(r) : undefined;
   const [searchResults, ...subjectResultGroups] = await Promise.all([
-    fetchSearchResults(input.query, report),
+    input.query ? fetchSearchResults(input.query, report) : Promise.resolve([]),
     ...input.subjects.map((subject) => fetchSubjectResults(subject, report)),
   ]);
 
@@ -293,5 +343,5 @@ export async function searchBooks(
     });
   }
 
-  return { pool, poolSize: pool.length };
+  return skipped.length ? { pool, poolSize: pool.length, skippedSubjects: skipped } : { pool, poolSize: pool.length };
 }
