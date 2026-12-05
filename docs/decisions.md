@@ -2,7 +2,7 @@
 
 > **Status:** Living · Every product and architecture decision, and the paths rejected.
 
-*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, and the subjects-per-search cap (December 5, 2026). Further decisions are added as they're made.*
+*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, and the input-limit follow-ups (December 5, 2026). Further decisions are added as they're made.*
 
 The product and architecture decisions behind this recommender, and the paths I rejected. The [progress log](./progress-log.md) is the session-by-session diary; this file is the story told by decision. Each entry gives the decision and why, with a link to the full detail.
 
@@ -713,6 +713,10 @@ The full operating principles are in [question-flow-principles.md](./product/que
 **Decision:** Legal and IP items live in one register, [docs/legal/register.md](./legal/register.md), separate from the design docs. Covers are its first entry: the cover image is never altered (our art goes around it), every card works without a cover, every cover's source is recorded, a kill switch hides covers per book, per publisher or everywhere, there's a visible takedown contact, and sources get credit and a link back. A four-level risk ladder steps down from the full experience to no covers on specific triggers. An IP lawyer reviews it before public launch.
 **Why:** Grim's direction (Nov 20): start with the most engaging cards possible inside the rules, with fallbacks prepared before they're needed; legal pressure most likely arrives with adoption, "a semi-good problem." Legal items will keep coming up, so they get their own home. ([progress log, Nov 20](./progress-log.md))
 
+
+### 10.14 Input limits: the paragraph wrapper stays on; two limitations accepted
+**Decision:** Three choices from the PR C review (#65). First, the wrapper that quotes the legacy paragraph as reader data is always on, with no setting to turn it off. This is a deliberate exception to "engine changes ship behind a setting". Legacy-v0 runs before Dec 5 sent the paragraph unwrapped, so they aren't directly comparable with later runs; PR D's smoke check confirms nothing broke. Second, removing invisible characters also changes a few non-Latin scripts (Persian and Indic joiners, Arabic number signs, joined emoji). It's accepted for v0 and documented in `readerText.ts`; revisit when non-English readers are in scope (register S33). Third, the Hardcover tag step doesn't cut the AI's tags to its limit of 4. It's accepted until stage 12 removes that step with the old search path (register S31).
+**Why:** The wrapper is a safety guard (10.5), and a switch could turn the protection off by mistake. A same-day wrapped-vs-unwrapped comparison isn't worth that risk on the frozen legacy set. The other two are low-risk limitations where a fix would cost more than it saves: v0's friend test is in English, and the tag step is retiring (principle 8). (Grim, Dec 5.) ([PR #65 review](https://github.com/grdengnome/book-recommender/pull/65#issuecomment-7441672393); [progress log, Dec 5](./progress-log.md))
 ---
 
 ## 11. How I work with AI tools

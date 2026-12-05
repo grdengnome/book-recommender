@@ -1294,3 +1294,14 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. Stage 1: test readers v2, with held-out enforcement (S1).
 3. Merge #62 on or after Dec 6.
 
+## December 5, 2026 (later) — Input-limit decisions
+
+**Conclusion:** Grim settled the three open items from the PR C review (decision 10.14).
+- **The paragraph wrapper:** always on, no off switch (a safety guard). Legacy-v0 runs before Dec 5 aren't directly comparable with later ones; noted in `evals/README.md`.
+- **Non-Latin scripts (S33):** the side effect of invisible-character removal is accepted for v0.
+- **Hardcover tag count (S31):** accepted until stage 12 removes the step.
+
+**Next:**
+1. PR D: eval correctness, plus S2, S10, S11, the scorecard's speed rows and a smoke check of the paragraph wrapper.
+2. Stage 1: test readers v2, with held-out enforcement (S1).
+3. Merge #62 on or after Dec 6.
