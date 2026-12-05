@@ -46,7 +46,7 @@ const briefOf = (id: string) => {
 };
 
 const facts = async (title: string, author: string): Promise<CatalogFacts> =>
-  (await remember("facts", { v: CATALOG_VERSION, title, author }, () => lookupFacts(title, author), { keep: (x) => x.status !== "error" && !x.hardcoverError })).value;
+  (await remember("facts", { v: CATALOG_VERSION, title, author }, () => lookupFacts(title, author), { keep: (x) => x.status !== "error" && !x.hardcoverError && !x.descriptionError })).value;
 
 interface CardCall { ms?: number; usage?: { output_tokens?: number } | null; hadHardcover?: boolean; attempt?: number; pick?: number; request: { system: string; messages: Array<{ content: string }>; output_config: unknown; [k: string]: unknown }; response?: { content?: Array<{ type: string; text?: string }> } }
 

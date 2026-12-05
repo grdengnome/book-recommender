@@ -23,7 +23,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 Paid runs come out of a $25 a month ceiling, not a target (3.16).
 
 - **Smoke test first.** Run the heaviest 1–2 readers and check their time and cost before the rest (3.14).
-- **Cap every paid run** with `MAX_USD`, and give an estimate before asking Grim. Scoring is capped too (`score.mts`, default $5); a big scoring, such as stage 8's, gets its own cap after an estimate.
+- **Cap every paid run** with `MAX_USD`, and give an estimate before asking Grim. Scoring is capped too (`score.mts` and the calibration scripts; the default is in `evals/README.md`); a big scoring, such as stage 8's, gets its own cap after an estimate.
 - **Use the cheapest tier that answers the question:**
   - free code measures always
   - narrow subsets to test a hypothesis

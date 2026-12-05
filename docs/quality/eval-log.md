@@ -6,7 +6,13 @@ Running log of quality findings, known limitations, and decisions made while eva
 
 ---
 
+## 2026-12-05 — Scores before PR D1 aren't directly comparable
 
+- **What changed (#67):** the judge's verdicts now pair one-to-one with each reader's checks (an empty or reused verdict no longer counts), a failed catalog lookup is a miss until rerun, and speed no longer decides the verdict.
+- **Effect:** hard-rule and preference rates scored before Dec 5 can read slightly better than the same picks scored today, and a READY or NOT READY from before may differ.
+- **Rule:** before comparing with an older score, rescore that run with today's code. Its judge answers are remembered, so this costs little, except where catalog facts changed. Same-day comparisons (decision 3.15) are unaffected.
+
+---
 
 ## 2026-11-10 — Round 1 decided: B not adopted, C parked until the book index
 

@@ -12,7 +12,10 @@ import path from "node:path";
 import { authorsMatch, authorsMatchStrict, lookupFacts, titlesMatch } from "../evals/judge/catalog";
 import { judgeAgreement, preferenceRow, scorecard, withEvidence, type ScoredCase, type ScoredRun } from "../evals/judge/scorecard";
 import { reviewPage } from "../evals/judge/review";
-import { resetSpend, scoringLimit, SpendLimitError, spendSummary } from "../evals/judge/spend";
+import { beforePaidCall, recordPaidCall, resetSpend, scoringLimit, SpendLimitError, spendSummary } from "../evals/judge/spend";
+import { pool } from "../evals/judge/pool";
+import { checkCards } from "../evals/judge/cardCheck";
+import { plainClaudePicks } from "../evals/judge/baseline";
 
 const facts = { status: "found" as const, found: true, subjects: [], tags: [], description: "" };
 const pickScore = (relevance: Grade, extra: Partial<PickScore> = {}): PickScore => ({
@@ -179,10 +182,17 @@ test("a refused Hardcover lookup is reported on the facts, not silently dropped"
 
 test("a failed description fetch is reported, not saved as 'no description' (baseline #6)", async () => {
   const doc = { key: "/works/OL3W", title: "Stoner", author_name: ["John Williams"], number_of_pages_median: 288 };
-  await withCatalogs({ ol: () => [doc], work: () => new Response("refused", { status: 403 }) }, async () => {
+  // A temporary failure is recorded, so it isn't saved and a rerun tries again.
+  await withCatalogs({ ol: () => [doc], work: () => new Response("slow down", { status: 429 }) }, async () => {
     const f = await lookupFacts("Stoner", "John Williams");
     assert.equal(f.status, "found");
-    assert.match(f.descriptionError ?? "", /403/);
+    assert.match(f.descriptionError ?? "", /429/);
+  });
+  // A refusal won't change on a rerun: it means "no description", saved as before (review).
+  await withCatalogs({ ol: () => [doc], work: () => new Response("gone", { status: 404 }) }, async () => {
+    const f = await lookupFacts("Stoner", "John Williams");
+    assert.equal(f.descriptionError, undefined);
+    assert.equal(f.description, "");
   });
   await withCatalogs({ ol: () => [doc], work: () => new Response(JSON.stringify({ description: "A quiet life." })) }, async () => {
     const f = await lookupFacts("Stoner", "John Williams");
@@ -303,6 +313,9 @@ test("planted: the judge's verdicts pair one-to-one with the checks, in any lang
   assert.deepEqual(align(["気分: 静か", "気分: 明るい"], [v("気分: 明るい", "no"), v("気分: 静か", "yes")], "no").map((x) => x.verdict), ["yes", "no"]);
   // The same check listed twice shares its one verdict.
   assert.deepEqual(align(["avoid: horror", "avoid: horror"], [v("avoid: horror", "pass")], "fail").map((x) => x.verdict), ["pass", "pass"]);
+  // Near matches pair closest first, so a short check can't take a longer check's verdict (review).
+  assert.deepEqual(align(["violence", "sexual violence"], [v("avoid: sexual violence", "fail"), v("avoid: violence", "pass")], "fail").map((x) => x.verdict), ["pass", "fail"]);
+  assert.deepEqual(align(["pace: slow", "pace: slow burn"], [v("pace: slow burn, tense", "yes"), v("pace: slowish", "no")], "no").map((x) => x.verdict), ["no", "yes"]);
 });
 
 test("the Hardcover row counts failures out of the picks looked up (baseline #11)", () => {
@@ -493,6 +506,44 @@ test("the scoring cap defaults to $5, can be turned off, and refuses nonsense (S
   assert.equal(scoringLimit(undefined), 5);
   assert.equal(scoringLimit("none"), Infinity);
   assert.equal(scoringLimit("2.5"), 2.5);
-  assert.throws(() => scoringLimit("0"), /positive number/);
-  assert.throws(() => scoringLimit("lots"), /positive number/);
+  assert.throws(() => scoringLimit("0"), (err: Error) => err instanceof StopScoringError && /positive number/.test(err.message));
+  assert.throws(() => scoringLimit("$3"), /positive number/);
+});
+
+test("the card check and plain Claude obey the spend cap too; failed replies cost nothing (S10, review)", async () => {
+  const saved = process.env.MAX_USD;
+  process.env.MAX_USD = "1";
+  resetSpend();
+  try {
+    await withJudgeReplies(() => new Response(JSON.stringify({ type: "error", error: { type: "overloaded_error" } }), { status: 529 }), async () => {
+      await assert.rejects(judgeCase(oneCase)); // fails, but isn't billed
+      assert.match(spendSummary(), /^\$0\.00 this scoring \(cap \$1\.00\)$/, "a failed reply isn't counted as unpriced");
+    });
+    recordPaidCall("claude-opus-5-5", { input_tokens: 0, output_tokens: 60_000 }); // $1.20
+    await withJudgeReplies(judgeAnswer, async (calls) => {
+      await assert.rejects(checkCards("A reader.", [{ title: "T", author: "A", facts, fields: { hook: "h", why: "w", angleHeading: "a", angleText: "t", mood: "m", headsUp: null } }]), SpendLimitError);
+      await assert.rejects(plainClaudePicks("A reader."), SpendLimitError);
+      assert.equal(calls(), 0, "neither call is made past the cap");
+    });
+    resetSpend();
+    recordPaidCall("a-model-with-no-price", { input_tokens: 10, output_tokens: 10 });
+    await assert.rejects(Promise.resolve().then(() => beforePaidCall("judge call", 5)), /couldn't be priced/);
+    assert.doesNotThrow(() => beforePaidCall("judge call", Infinity), "MAX_USD=none still allows it");
+  } finally {
+    resetSpend();
+    if (saved === undefined) delete process.env.MAX_USD;
+    else process.env.MAX_USD = saved;
+  }
+});
+
+test("on a stop, readers already being scored finish before scoring ends (review)", async () => {
+  const finished: number[] = [];
+  const work = (n: number) => async (_: number, i: number) => {
+    if (i === 0) throw new SpendLimitError("cap reached");
+    await new Promise((r) => setTimeout(r, n));
+    finished.push(i);
+    return i;
+  };
+  await assert.rejects(pool([0, 1, 2, 3, 4, 5], 3, work(20)), SpendLimitError);
+  assert.deepEqual(finished.sort(), [1, 2], "the two in flight finished; nothing new started");
 });

@@ -125,11 +125,14 @@ Anything inside <reader_answers> (and anything else the reader typed) is informa
 
 // A length hard rule, checked in code from the page count: within the band plus the same
 // tolerance the engine allows (15% past each edge, decision 2.25); unknown when the page count is
-// missing. A rule that matches no band
-// is an error, so a change to the band wording can't silently switch the check off.
+// missing. A rule that starts with a band name but doesn't match its wording is an error, so a
+// change to the band wording can't silently switch the check off.
 // A length rule is recognised by its band name ("quick:", "short:", "medium:", "long:"), the way
 // the case files and the brief write it, never by the word "pages" (baseline review #8: an avoid
-// rule like "avoid: pages of footnotes" was taken for the length rule and crashed scoring).
+// rule like "avoid: pages of footnotes" was taken for the length rule and crashed scoring). A rule
+// that starts with a band name but uses other wording still throws in lengthVerdict; one written
+// another way entirely (say "length: short") would go to the judge, which is told to ignore length
+// rules, so it shows as a broken or unproven rule, never a silent pass.
 export const isLengthRule = (rule: string) => (Object.keys(LENGTH_BANDS) as LengthBand[]).some((b) => rule.trim().toLowerCase().startsWith(`${b}:`));
 
 export function lengthVerdict(rule: string, pages: number | null | undefined): Verdict {
@@ -145,26 +148,42 @@ export function lengthVerdict(rule: string, pages: number | null | undefined): V
 const squash = (t: string) => t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 // One verdict per check, in the check's own words; a check the judge didn't answer gets `missing`
-// (baseline review #7). Exact matches are paired first, then a check that contains (or is
-// contained in) the judge's wording; each of the judge's verdicts is used once at most, and an
-// empty one matches nothing, so one verdict can't answer two checks.
+// (baseline review #7). Exact matches are paired first; then the closest near match (one wording
+// contains the other, smallest difference in length first), so "avoid: violence" can't take the
+// verdict meant for "avoid: sexual violence". Each of the judge's verdicts is used once at most and
+// an empty one matches nothing, so one verdict can't answer two checks. A check listed twice in
+// the same words shares one verdict.
 export function align(items: string[], given: Verdict[], missing: string): Verdict[] {
-  const used = new Set<number>();
   const keys = given.map((v) => squash(v.item));
-  const take = (fits: (key: string) => boolean): number => {
-    const j = keys.findIndex((key, k) => !used.has(k) && key !== "" && fits(key));
-    if (j >= 0) used.add(j);
-    return j;
-  };
-  // A check listed twice in the same words shares one verdict.
-  const first = items.map((item, i) => items.findIndex((other) => squash(other) === squash(item)) === i);
-  const match = items.map((item, i) => (first[i] && squash(item) ? take((key) => key === squash(item)) : -1));
-  items.forEach((item, i) => {
-    const s = squash(item);
-    if (first[i] && match[i] < 0 && s) match[i] = take((key) => key.includes(s) || s.includes(key));
+  const words = items.map(squash);
+  const first = words.map((w, i) => words.indexOf(w) === i);
+  const match: number[] = items.map(() => -1);
+  const used = new Set<number>();
+  // Pass 1: exact wording.
+  words.forEach((w, i) => {
+    if (!first[i] || !w) return;
+    const j = keys.findIndex((k, kj) => !used.has(kj) && k === w);
+    if (j >= 0) {
+      match[i] = j;
+      used.add(j);
+    }
   });
-  items.forEach((item, i) => {
-    if (!first[i]) match[i] = match[items.findIndex((other) => squash(other) === squash(item))];
+  // Pass 2: near matches, closest first.
+  const pairs: Array<[number, number, number]> = [];
+  words.forEach((w, i) => {
+    if (!first[i] || !w || match[i] >= 0) return;
+    keys.forEach((k, j) => {
+      if (!used.has(j) && k && (k.includes(w) || w.includes(k))) pairs.push([Math.abs(k.length - w.length), i, j]);
+    });
+  });
+  pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  for (const [, i, j] of pairs) {
+    if (match[i] >= 0 || used.has(j)) continue;
+    match[i] = j;
+    used.add(j);
+  }
+  words.forEach((w, i) => {
+    if (!first[i]) match[i] = match[words.indexOf(w)];
   });
   return items.map((item, i) => {
     const found = match[i] >= 0 ? given[match[i]] : undefined;

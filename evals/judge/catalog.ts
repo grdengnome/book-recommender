@@ -150,7 +150,13 @@ export async function lookupFacts(title: string, author: string): Promise<Catalo
         const work = (await getJson(`${OL}${doc.key}.json`)) as { description?: string | { value?: string } };
         description = typeof work.description === "string" ? work.description : work.description?.value ?? "";
       } catch (err) {
-        descriptionError = (err instanceof Error ? err.message : String(err)).slice(0, 200);
+        // A temporary failure (a timeout, "slow down", a server error) is recorded, so it isn't
+        // saved and a rerun tries again. A refusal (4xx) or an unreadable record won't change on a
+        // rerun, so it means "no description", as before; and when Hardcover's description fills
+        // the gap, the judge has one anyway (PR #67 review).
+        const message = err instanceof Error ? err.message : String(err);
+        const permanent = err instanceof SyntaxError || /HTTP 4(?!29)\d\d/.test(message);
+        if (!permanent && !hc?.description) descriptionError = message.slice(0, 200);
       }
       return {
         status: "found", found: true, source: "openlibrary",

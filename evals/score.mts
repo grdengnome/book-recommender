@@ -35,6 +35,7 @@ import { judgeAgreement, scorecard, type ScoredCase, type ScoredRun } from "./ju
 import { reviewPage } from "./judge/review";
 import { StopScoringError } from "./judge/errors";
 import { scoringLimit, spendSummary } from "./judge/spend";
+import { pool } from "./judge/pool";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS = path.join(HERE, "results");
@@ -78,18 +79,6 @@ function facts(title: string, author: string): Promise<CatalogFacts> {
 }
 
 // A few readers at a time: fast, without hammering the catalogs or the API.
-async function pool<T, R>(items: T[], n: number, fn: (t: T, i: number) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(Array.from({ length: n }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await fn(items[i], i);
-    }
-  }));
-  return out;
-}
-
 const runFiles = (process.env.RUNS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 if (!runFiles.length) throw new Error("Set RUNS to one or more results files in evals/results/, e.g. RUNS=profile-v1-run1.json");
 // The second judge only means something as a different model: the same model would agree with

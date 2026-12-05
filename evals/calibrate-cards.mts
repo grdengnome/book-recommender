@@ -14,6 +14,10 @@ import type { TasteProfile } from "@/lib/contracts/tasteProfile";
 import { lookupFacts } from "./judge/catalog";
 import { CARD_CHECK_VERSION, checkCards, type CardFields } from "./judge/cardCheck";
 import { StopScoringError } from "./judge/errors";
+import { scoringLimit } from "./judge/spend";
+
+// A bad MAX_USD stops here, before anything is paid for or any result file is written.
+scoringLimit();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 process.env.NO_CACHE = "1";
