@@ -11,7 +11,7 @@
 import { appendFileSync, mkdirSync } from "fs";
 import path from "path";
 import { toolDefinitions, callTool, setSearchBooksLogTag } from "@/lib/engine/sources/openlibrary";
-import type { SearchBooksResult } from "@/lib/engine/sources/openlibrary/searchBooks";
+import { subjectsPerSearch, type SearchBooksResult } from "@/lib/engine/sources/openlibrary/searchBooks";
 import { mapTasteToHardcoverTags } from "@/lib/engine/sources/hardcover/mapTasteToTags";
 import {
   prepareHardcoverPool,
@@ -542,14 +542,20 @@ async function generateOnce(
             recordSeenCandidates(seenCandidates, pool);
             // Sources and internal IDs (olWorkKey, hcBookId) stop here: the model's
             // tool_result shape is { title, author, subjects }.
-            result = length
-              ? {
-                  pool: toModelPool(pool),
-                  poolSize: pool.length,
-                  // Tells the model why a pool may be small, so it searches more broadly.
-                  note: "Only books of the reader's requested length are listed. If too few fit, search different subjects.",
-                }
-              : { pool: toModelPool(pool), poolSize: pool.length };
+            result = {
+              ...(length
+                ? {
+                    pool: toModelPool(pool),
+                    poolSize: pool.length,
+                    // Tells the model why a pool may be small, so it searches more broadly.
+                    note: "Only books of the reader's requested length are listed. If too few fit, search different subjects.",
+                  }
+                : { pool: toModelPool(pool), poolSize: pool.length }),
+              // Subjects over the cap (or repeated) weren't searched; the model is told which (sweep S3).
+              ...(olResult.skippedSubjects
+                ? { subjectsSkipped: `Only ${subjectsPerSearch()} different subjects are searched per call; not searched: ${olResult.skippedSubjects.join(", ")}.` }
+                : {}),
+            };
           }
         } catch (err) {
           result = {

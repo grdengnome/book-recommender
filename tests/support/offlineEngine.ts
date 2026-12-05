@@ -156,7 +156,12 @@ function sse(message: CannedMessage): Response {
 
 // Knobs for version C's failure-path tests (tests/selection-versions.test.mts).
 // longHook: the card writer returns a hook over its length ceiling (tests/length-overflow.test.mts).
-export const fakeOptions: { finalOutside?: boolean; shortlistSize?: number; searchesPerTurn?: number; longHook?: boolean } = {};
+// picksInAnswer: the final answer lists this many picks instead of 3; subjectsInSearch: the
+// first search lists these subjects (tests/input-limits.test.mts).
+export const fakeOptions: {
+  finalOutside?: boolean; shortlistSize?: number; searchesPerTurn?: number; longHook?: boolean;
+  picksInAnswer?: number; subjectsInSearch?: string[];
+} = {};
 export const LONG_HOOK =
   "A quiet, restrained novel about a life of service, duty and devotion, and the unspoken feelings its narrator never once let himself say aloud";
 let lastOffShortlist: { title: string; author: string } | null = null;
@@ -191,7 +196,7 @@ function cannedAnthropic(body: any): Response {
       { type: "tool_use", id: `toolu_offline_x${i + 1}`, name: "search_books", input: { query: `extra search ${i + 1}`, subjects: ["fiction"] } }
     ));
     return reply([
-      { type: "tool_use", id: "toolu_offline_1", name: "search_books", input: { query: "quiet restrained novel", subjects: ["psychological_fiction", "literary_fiction"] } },
+      { type: "tool_use", id: "toolu_offline_1", name: "search_books", input: { query: "quiet restrained novel", subjects: fakeOptions.subjectsInSearch ?? ["psychological_fiction", "literary_fiction"] } },
       { type: "tool_use", id: "toolu_offline_2", name: "search_books", input: { query: "melancholic character study", subjects: ["english_fiction"] } },
       ...extra,
     ], "tool_use");
@@ -207,7 +212,7 @@ function cannedAnthropic(body: any): Response {
   }
   // Final answer: the first three candidates of the first pool the model was shown.
   const toolResults = body.messages[body.messages.length - 1].content;
-  const pool = JSON.parse(toolResults[0].content).pool.slice(0, 3);
+  const pool = JSON.parse(toolResults[0].content).pool.slice(0, fakeOptions.picksInAnswer ?? 3);
   // Version C's search call answers with finalists (the shortlist schema), not picks.
   if (body.output_config?.format?.schema?.required?.[0] === "shortlist") {
     const fullPool = JSON.parse(toolResults[0].content).pool;
@@ -217,9 +222,9 @@ function cannedAnthropic(body: any): Response {
     return reply([{ type: "text", text: JSON.stringify({ shortlist }) }], "end_turn");
   }
   // Same shape the selection schema enforces (lib/engine/picks/pickSchema.ts).
-  const moods = ["melancholic", "tender", "wistful"];
+  const moods = ["melancholic", "tender", "wistful", "hushed", "rueful", "aching"];
   const picks = pool.map((c: { title: string; author: string }, i: number) => ({
-    poolTitle: c.title, poolAuthor: c.author, fitNote: "Quiet and restrained.", mood: moods[i],
+    poolTitle: c.title, poolAuthor: c.author, fitNote: "Quiet and restrained.", mood: moods[i % moods.length],
   }));
   return reply([{ type: "text", text: JSON.stringify({ picks }) }], "end_turn");
 }
@@ -390,3 +395,21 @@ export async function run(env: Record<string, string | undefined>, body: Record<
   }
 }
 
+// A request exactly as given (headers and raw body), for the request-limit tests: run() always
+// sends tidy JSON. onError, if given, receives what the route logs as an error.
+export async function postRaw(
+  init: { headers?: Record<string, string>; body?: BodyInit | null; duplex?: "half" },
+  onError: (...args: unknown[]) => void = () => {},
+) {
+  seedRandom(20261017);
+  captured = [];
+  console.log = () => {};
+  console.error = onError;
+  try {
+    const res = await POST(new Request("http://localhost/api/recommend", { method: "POST", ...init } as RequestInit));
+    return { status: res.status, responseText: await res.text(), requests: captured };
+  } finally {
+    console.log = realLog;
+    console.error = realError;
+  }
+}

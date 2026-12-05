@@ -1,6 +1,6 @@
 # tests/
 
-> **Status:** Living · Automatic checks, run on every pull request by GitHub Actions (`.github/workflows/checks.yml`). Last updated Dec 2, 2026. Every test file must be listed here; `claude-md.test.mts` checks.
+> **Status:** Living · Automatic checks, run on every pull request by GitHub Actions (`.github/workflows/checks.yml`). Last updated Dec 5, 2026. Every test file must be listed here; `claude-md.test.mts` checks.
 
 Run them all with `npm test`, or everything GitHub runs with `npm run check` (type check + lint + tests). Every test runs offline: no API keys, no network, no spend.
 
@@ -15,6 +15,7 @@ Run them all with `npm test`, or everything GitHub runs with `npm run check` (ty
 | `eval-cases.test.mts` | Every eval case set in `evals/cases/` is well-formed (unique ids, required fields, rubric dimension names, profiles valid), so a typo is caught before a paid run |
 | `eval-scoring.test.mts` | The readiness scorecard computes what the bar says: length checked from page counts, every gate and bar at its threshold, each run and doorway separately, the plain-Claude comparison, judge agreement, and a review page that hides scores and escapes book text |
 | `grounding.test.mts` | Every pick must come from a pool the model was shown; accents, subtitles and non-Latin names still match; an empty author is never a wildcard |
+| `input-limits.test.mts` | Every input has a limit and a bad request never reaches a model or a catalog: JSON only, at most 96 KB (counted as it arrives), the paragraph capped and quoted as data, invisible characters removed, choice lists no longer than their choices, a plain eval tag, at most 4 distinct subjects per search (decision 6.30), card work for the first 3 picks only, a generic message for a missing key. The largest real profile still fits |
 | `length-filter.test.mts` | A reader's length request is enforced in code before the model chooses (decision 2.25): only books that fit reach the model, 15% leeway at each edge, the judge uses the same range, and fewer than 3 fitting books gives a clear answer at once |
 | `length-overflow.test.mts` | A card field over its length limit never fails a request (decision 8.8): a failed or rule-breaking shortening keeps the original text; a faithful one is used |
 | `length-overflow-engine.test.mts` | The same rule where the engine calls it: an over-limit card with a failed shortening still returns three picks with the original text, one shortening call, no rerun |

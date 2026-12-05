@@ -1276,3 +1276,19 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. PR D: eval correctness, plus S2, S10, S11 and the scorecard's speed rows.
 3. Stage 1: test readers v2, with held-out enforcement (S1).
 4. Merge #62 on or after Dec 6.
+
+## December 5, 2026 — Input limits (PR C)
+
+**Conclusion:** PR C gives every input a limit, and a bad request is refused before any model or catalog call. It covers baseline #3 and #4 and sweep S3, S4 and S28, plus three additions Grim approved.
+- **The request:** JSON only, at most 96 KB, counted as it arrives (sized so the largest real profile, in three-byte characters, still fits).
+- **The paragraph:** at most 600 characters, quoted as reader data like the profile's answers. The golden diff is that wrapper only; no paid run (Grim: skip, fold a smoke check into PR D).
+- **The profile:** choice lists can't be longer than their choices; a repeated choice counts once.
+- **Invisible characters** (zero-width, direction controls, Unicode tags) are removed from reader text before any model reads it (Grim's call, approved).
+- **Subjects:** at most 4 distinct per search, a setting with a rule that the cap stays (decision 6.30). Card work starts for the first 3 picks only. A missing key gives a generic message.
+- **Checks:** a bad-requests test table and an inventory of every input, in the PR. 21 of the 33 new tests fail on `main`; the rest guard behaviour that already held.
+
+**Next:**
+1. PR D: eval correctness, plus S2, S10, S11, the scorecard's speed rows and a smoke check of the paragraph wrapper.
+2. Stage 1: test readers v2, with held-out enforcement (S1).
+3. Merge #62 on or after Dec 6.
+

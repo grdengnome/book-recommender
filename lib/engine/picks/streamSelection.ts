@@ -6,8 +6,14 @@
 // The streaming itself happens in the AI gateway (lib/ai/gateway.ts, streamModel); this file
 // holds the engine's side: spotting each complete pick in the streamed text.
 
+import { PICK_COUNT } from "./validatePicks";
+
 // Reports each complete object inside the top-level "picks" array, in order, as text
 // streams in. Relies on the selection schema's shape: one object holding one array.
+//
+// Only the first PICK_COUNT picks are reported (sweep S4): each report starts paid work (a
+// lookup and a card), and an answer with more picks fails the count check once it ends anyway,
+// so extra picks would be paid for and thrown away.
 export function createPickScanner(onPick: (raw: unknown, index: number) => void) {
   let text = "";
   let scanned = 0;
@@ -41,7 +47,8 @@ export function createPickScanner(onPick: (raw: unknown, index: number) => void)
           } catch {
             // Left to the full-answer checks once the stream ends.
           }
-          onPick(raw, count++);
+          if (count < PICK_COUNT) onPick(raw, count);
+          count++;
         }
       }
     }
