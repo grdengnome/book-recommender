@@ -6,7 +6,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 
 `recommend()` in `recommend.ts` runs the whole pipeline and can be called without a web request (tests, scripts, future routes). The route `app/api/recommend/route.ts` only checks the request and the AI configuration, then calls it (14.5).
 
-- **Input:** a taste profile (`{ profile }`, decision 2.24) or the legacy `{ tasteDescription }` paragraph. The route refuses anything that isn't JSON or is over 96 KB (`app/api/recommend/requestBody.ts`) before reading it.
+- **Input:** a taste profile (`{ profile }`, decision 2.24) or the legacy `{ tasteDescription }` paragraph. The route refuses anything that isn't JSON or is over 96 KB (`app/api/recommend/requestBody.ts`): a declared size over the limit before reading, otherwise by counting bytes as they arrive.
 - **Output:** `{ picks }` (spec §4b), or `{ error: { code, message } }`.
 - **Nothing else leaves the server:** no model message, no thinking, no pool strings or IDs (8.7).
 

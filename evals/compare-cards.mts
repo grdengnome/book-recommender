@@ -19,7 +19,7 @@ import { CARD_SYSTEM_PROMPT, THIN_RECORDS_NOTE, avoidBlock } from "@/lib/engine/
 import { CARD_FORMAT } from "@/lib/engine/picks/pickSchema";
 import { firstWord } from "@/lib/engine/picks/validatePicks";
 import { finalMoods } from "@/lib/engine/recommend";
-import { renderBrief, renderParagraph } from "@/lib/engine/profile/renderBrief";
+import { renderBrief } from "@/lib/engine/profile/renderBrief";
 import type { TasteProfile } from "@/lib/contracts/tasteProfile";
 import { remember } from "./judge/cache";
 import { CATALOG_VERSION, lookupFacts, type CatalogFacts } from "./judge/catalog";
@@ -42,7 +42,7 @@ const { cases } = JSON.parse(readFileSync(path.join(HERE, "cases", `${run.set}.j
 const avoidOf = (id: string) => cases.find((x) => x.id === id)?.profile?.slots.avoid?.value ?? [];
 const briefOf = (id: string) => {
   const c = cases.find((x) => x.id === id);
-  return c?.profile ? renderBrief(c.profile) : c?.tasteDescription ? renderParagraph(c.tasteDescription) : "";
+  return c?.profile ? renderBrief(c.profile) : c?.tasteDescription ?? "";
 };
 
 const facts = async (title: string, author: string): Promise<CatalogFacts> =>

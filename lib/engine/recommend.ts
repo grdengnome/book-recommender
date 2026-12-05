@@ -266,6 +266,14 @@ export function errorBody(code: ErrorCode, message: string) {
   return { error: { code, message } };
 }
 
+// What the model is told about subjects a search didn't look up (decision 6.30).
+const SKIPPED_SHOWN = 10;
+function skippedNote(skipped: string[]): string {
+  const shown = skipped.slice(0, SKIPPED_SHOWN).join(", ");
+  const more = skipped.length > SKIPPED_SHOWN ? ` and ${skipped.length - SKIPPED_SHOWN} more` : "";
+  return `At most ${subjectsPerSearch()} different subjects are searched per call, each a short subject name; not searched: ${shown}${more}.`;
+}
+
 // Every response after the engine starts goes out through here, so the debug trace records
 // it (stage I) and writes its file exactly once. A no-op passthrough when tracing is off.
 function respond(trace: RequestTrace, body: Record<string, unknown>, status = 200): RecommendResult {
@@ -551,10 +559,9 @@ async function generateOnce(
                     note: "Only books of the reader's requested length are listed. If too few fit, search different subjects.",
                   }
                 : { pool: toModelPool(pool), poolSize: pool.length }),
-              // Subjects over the cap (or repeated) weren't searched; the model is told which (sweep S3).
-              ...(olResult.skippedSubjects
-                ? { subjectsSkipped: `Only ${subjectsPerSearch()} different subjects are searched per call; not searched: ${olResult.skippedSubjects.join(", ")}.` }
-                : {}),
+              // Subjects over the cap (or unusable) weren't searched; the model is told which, at most
+              // SKIPPED_SHOWN of them plus a count (sweep S3).
+              ...(olResult.skippedSubjects ? { subjectsSkipped: skippedNote(olResult.skippedSubjects) } : {}),
             };
           }
         } catch (err) {

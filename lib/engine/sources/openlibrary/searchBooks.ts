@@ -270,7 +270,8 @@ export const QUERY_CHARS = 200;
 export const SUBJECT_CHARS = 80;
 
 // The model's tool input is untrusted: keep text only, cut the query to length, and keep the
-// first N distinct usable subjects. Everything dropped is reported back to the model.
+// first N distinct usable subjects. Subjects not searched (over the cap or unusable) are reported
+// back to the model; a repeat of one that was searched isn't, since it was searched.
 export function limitSearchInput(input: unknown, cap = subjectsPerSearch()): { query: string; subjects: string[]; skipped: string[] } {
   const raw = (typeof input === "object" && input !== null ? input : {}) as { query?: unknown; subjects?: unknown };
   const query = typeof raw.query === "string" ? raw.query.trim().slice(0, QUERY_CHARS) : "";
@@ -280,8 +281,9 @@ export function limitSearchInput(input: unknown, cap = subjectsPerSearch()): { q
   for (const s of Array.isArray(raw.subjects) ? raw.subjects : []) {
     const text = typeof s === "string" ? s.trim() : "";
     const slug = subjectSlug(text);
-    if (!slug || slug.length > SUBJECT_CHARS || seen.has(slug) || subjects.length >= cap) {
-      if (text) skipped.push(text.slice(0, SUBJECT_CHARS));
+    if (seen.has(slug)) continue;
+    if (!slug || slug.length > SUBJECT_CHARS || subjects.length >= cap) {
+      if (text) skipped.push(text.slice(0, SUBJECT_CHARS).toWellFormed());
       continue;
     }
     seen.add(slug);
@@ -295,7 +297,7 @@ export async function searchBooks(
   trace: RequestTrace = noopTrace,
 ): Promise<SearchBooksResult> {
   const { skipped, ...input } = limitSearchInput(rawInput);
-  if (skipped.length) trace.add("D", { kind: "subjects_skipped", skipped, cap: subjectsPerSearch() });
+  if (skipped.length) trace.add("D", { kind: "subjects_skipped", skipped: skipped.slice(0, 50), skippedCount: skipped.length, cap: subjectsPerSearch() });
   const start = performance.now();
   const reports: LookupReport[] = [];
   const report: LookupReporter | undefined = trace.enabled ? (r) => reports.push(r) : undefined;

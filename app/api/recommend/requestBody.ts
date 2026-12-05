@@ -26,15 +26,21 @@ export async function readJsonBody(request: Request, maxBytes = MAX_BODY_BYTES):
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > maxBytes) {
-      await reader.cancel().catch(() => {});
-      return tooLarge;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return tooLarge;
+      }
+      chunks.push(value);
     }
-    chunks.push(value);
+  } catch {
+    // The sender dropped the connection mid-upload: their fault, not ours, so a 400, not a 500.
+    await reader.cancel().catch(() => {});
+    return { ok: false, status: 400, message: "The request couldn't be read" };
   }
 
   const bytes = new Uint8Array(size);

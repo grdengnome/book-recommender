@@ -32,8 +32,10 @@ const LENGTHS = ["quick", "short", "medium", "long"];
 export function validateProfile(input: unknown): ProfileCheck {
   const problems: string[] = [];
   const text = (v: unknown, where: string, max = PROFILE_LIMITS.textChars): boolean => {
-    if (typeof v !== "string" || !cleanReaderText(v).trim()) return problems.push(`${where}: expected text`), false;
-    if (v.length > max) return problems.push(`${where}: longer than ${max} characters`), false;
+    // Measured after cleaning: Unicode normalization can lengthen some characters up to 3×.
+    const c = typeof v === "string" ? cleanReaderText(v) : "";
+    if (!c.trim()) return problems.push(`${where}: expected text`), false;
+    if (c.length > max) return problems.push(`${where}: longer than ${max} characters`), false;
     return true;
   };
   const textList = (v: unknown, where: string, maxItems = PROFILE_LIMITS.listItems): void => {
@@ -159,7 +161,9 @@ function cleanStrings(v: unknown): unknown {
 // #3). Returns the cleaned text, or the problem.
 export function validateParagraph(input: unknown): { ok: true; text: string } | { ok: false; problem: string } {
   if (typeof input !== "string") return { ok: false, problem: "tasteDescription: expected text" };
-  if (input.length > LEGACY_PARAGRAPH_CHARS) return { ok: false, problem: `tasteDescription: longer than ${LEGACY_PARAGRAPH_CHARS} characters` };
+  // Measured after cleaning: Unicode normalization can lengthen some characters up to 3×.
   const text = cleanReaderText(input).trim();
-  return text ? { ok: true, text } : { ok: false, problem: "tasteDescription: expected text" };
+  if (!text) return { ok: false, problem: "tasteDescription: expected text" };
+  if (text.length > LEGACY_PARAGRAPH_CHARS) return { ok: false, problem: `tasteDescription: longer than ${LEGACY_PARAGRAPH_CHARS} characters` };
+  return { ok: true, text };
 }

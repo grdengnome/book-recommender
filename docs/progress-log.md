@@ -1285,7 +1285,9 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **The profile:** choice lists can't be longer than their choices; a repeated choice counts once.
 - **Invisible characters** (zero-width, direction controls, Unicode tags) are removed from reader text before any model reads it (Grim's call, approved).
 - **Subjects:** at most 4 distinct per search, a setting with a rule that the cap stays (decision 6.30). Card work starts for the first 3 picks only. A missing key gives a generic message.
-- **Checks:** a bad-requests test table and an inventory of every input, in the PR. 21 of the 33 new tests fail on `main`; the rest guard behaviour that already held.
+- **Checks:** a bad-requests test table and an inventory of every input, in the PR. 21 of the 33 first tests failed on `main`; the rest guard behaviour that already held.
+- **Review:** the full review (4 agents, 4 experts, validated) found length limits checked before cleaning, a dropped upload logged as our bug, a misleading "skipped subjects" note and three CodeQL alerts in the tests. All fixed in #65, each with a test that failed first.
+- **Found and recorded, not fixed:** Hardcover tags not capped (S31, Grim's call), `fitNote`/`mood` unbounded (S32, PR E), and cleaning changing some non-Latin scripts (S33, Grim's call).
 
 **Next:**
 1. PR D: eval correctness, plus S2, S10, S11, the scorecard's speed rows and a smoke check of the paragraph wrapper.

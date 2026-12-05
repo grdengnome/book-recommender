@@ -19,6 +19,7 @@ import { createPickScanner } from "@/lib/engine/picks/streamSelection";
 import { limitSearchInput } from "@/lib/engine/sources/openlibrary/searchBooks";
 import type { TasteProfile } from "@/lib/contracts/tasteProfile";
 
+const isAnthropic = (r: { url: string }) => new URL(r.url).hostname === "api.anthropic.com";
 const json = (body: unknown) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const slot = <T,>(value: T) => ({ value, source: "asked", confidence: "clear" });
 const PROFILE = { version: 1, slots: { mood: slot({ words: ["quiet"] }) }, answers: [], extras: [] };
@@ -33,6 +34,18 @@ function undeclared(bytes: number): ReadableStream<Uint8Array> {
       const chunk = new TextEncoder().encode("x".repeat(Math.min(8192, bytes - sent)));
       sent += chunk.byteLength;
       controller.enqueue(chunk);
+    },
+  });
+}
+
+// A sender that drops the connection partway through the upload.
+function breaksOff(): ReadableStream<Uint8Array> {
+  let sent = false;
+  return new ReadableStream({
+    pull(controller) {
+      if (sent) return controller.error(new TypeError("aborted"));
+      sent = true;
+      controller.enqueue(new TextEncoder().encode('{"tasteDescription":'));
     },
   });
 }
@@ -62,6 +75,9 @@ const BAD_REQUESTS: Array<{ name: string; request: Parameters<typeof postRaw>[0]
   { name: "a profile text over its limit", request: json({ profile: { ...PROFILE, extras: ["a".repeat(PROFILE_LIMITS.textChars + 1)] } }), status: 400 },
   { name: "a declared size over the limit", request: { headers: { "content-type": "application/json", "content-length": String(MAX_BODY_BYTES + 1) }, body: "{}" }, status: 413 },
   { name: "an undeclared body over the limit", request: { headers: { "content-type": "application/json" }, body: undeclared(MAX_BODY_BYTES + 1), duplex: "half" }, status: 413 },
+  { name: "a paragraph that cleaning makes longer than the limit", request: json({ tasteDescription: "\uFB2C".repeat(LEGACY_PARAGRAPH_CHARS) }), status: 400 },
+  { name: "a profile text that cleaning makes longer than its limit", request: json({ profile: { ...PROFILE, extras: ["\uFB2C".repeat(PROFILE_LIMITS.textChars)] } }), status: 400 },
+  { name: "a body whose upload breaks off", request: { headers: { "content-type": "application/json" }, body: breaksOff(), duplex: "half" }, status: 400 },
   { name: "a huge body that says it's small", request: { headers: { "content-type": "application/json", "content-length": "10" }, body: undeclared(MAX_BODY_BYTES * 4), duplex: "half" }, status: 413 },
 ];
 
@@ -132,7 +148,7 @@ test("the paragraph reaches the engine quoted as data, without invisible charact
   const result = await run({ ENGINE_TRACE: undefined }, { tasteDescription: paragraph, evalTag: "paragraph-check" });
   assert.equal(result.status, 200);
   const selection = result.requests
-    .filter((r) => r.url.includes("api.anthropic.com"))
+    .filter(isAnthropic)
     .map((r) => JSON.parse(r.body!))
     .find((b) => b.tools);
   const first = String(selection.messages[0].content);
@@ -153,7 +169,10 @@ test("the model's search input is limited: distinct subjects up to the cap, the 
   const limited = limitSearchInput({ query: "q".repeat(500), subjects }, 4);
   assert.equal(limited.query.length, 200);
   assert.deepEqual(limited.subjects, ["fiction", "a", "b", "c"]);
-  assert.deepEqual(limited.skipped, ["Fiction", "fiction", "d", "e", "x".repeat(80), "f"]);
+  assert.deepEqual(limited.skipped, ["d", "e", "x".repeat(80), "f"], "repeats of a searched subject aren't reported as skipped");
+  assert.deepEqual(limitSearchInput({ subjects: ["fiction", "Fiction", "FICTION"] }, 4), { query: "", subjects: ["fiction"], skipped: [] });
+  const cut = limitSearchInput({ subjects: [`${"a".repeat(79)}🌊tail`] }, 4).skipped[0];
+  assert.ok(cut.isWellFormed(), "a cut never leaves half an emoji");
   assert.deepEqual(limitSearchInput({ query: 5, subjects: "fiction" }), { query: "", subjects: [], skipped: [] });
   assert.deepEqual(limitSearchInput(null), { query: "", subjects: [], skipped: [] });
 });
@@ -166,17 +185,35 @@ test("12 subjects in one search make 4 subject lookups by default, and the model
     const lookups = (prefix: string) => result.requests.filter((r) => r.url.startsWith(`https://openlibrary.org/subjects/${prefix}`)).length;
     assert.equal(lookups("subject_"), 4);
     const toolResult = result.requests
-      .filter((r) => r.url.includes("api.anthropic.com"))
+      .filter(isAnthropic)
       .map((r) => JSON.parse(r.body!))
       .find((b) => b.tools && b.messages.length > 1)
       .messages.at(-1).content.find((c: { tool_use_id: string }) => c.tool_use_id === "toolu_offline_1");
-    assert.match(JSON.parse(toolResult.content).subjectsSkipped, /Only 4 different subjects are searched per call; not searched: subject_5, .*subject_12\./);
+    assert.equal(
+      JSON.parse(toolResult.content).subjectsSkipped,
+      "At most 4 different subjects are searched per call, each a short subject name; not searched: subject_5, subject_6, subject_7, subject_8, subject_9, subject_10, subject_11, subject_12.",
+    );
 
     const two = await run({ ENGINE_TRACE: undefined, ENGINE_SUBJECTS_PER_SEARCH: "2" });
     assert.equal(two.requests.filter((r) => r.url.startsWith("https://openlibrary.org/subjects/subject_")).length, 2, "the setting changes the cap");
   } finally {
     delete fakeOptions.subjectsInSearch;
     delete process.env.ENGINE_SUBJECTS_PER_SEARCH;
+  }
+});
+
+test("a long list of skipped subjects is shortened to 10 and a count", async () => {
+  fakeOptions.subjectsInSearch = Array.from({ length: 30 }, (_, i) => `subject_${i + 1}`);
+  try {
+    const result = await run({ ENGINE_TRACE: undefined });
+    const toolResult = result.requests
+      .filter(isAnthropic)
+      .map((r) => JSON.parse(r.body!))
+      .find((b) => b.tools && b.messages.length > 1)
+      .messages.at(-1).content.find((c: { tool_use_id: string }) => c.tool_use_id === "toolu_offline_1");
+    assert.match(JSON.parse(toolResult.content).subjectsSkipped, /not searched: subject_5, .*subject_14 and 16 more\.$/);
+  } finally {
+    delete fakeOptions.subjectsInSearch;
   }
 });
 
@@ -192,7 +229,7 @@ test("an answer with 5 picks pays for at most 3 cards per attempt, then fails th
   fakeOptions.picksInAnswer = 5;
   try {
     const result = await run({ ENGINE_TRACE: undefined });
-    const anthropic = result.requests.filter((r) => r.url.includes("api.anthropic.com")).map((r) => JSON.parse(r.body!));
+    const anthropic = result.requests.filter(isAnthropic).map((r) => JSON.parse(r.body!));
     const attempts = anthropic.filter((b) => b.tools && b.messages.length === 1).length;
     const cards = anthropic.filter((b) => String(b.messages[0]?.content).startsWith("<reader_taste>")).length;
     assert.ok(attempts >= 1);

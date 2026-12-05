@@ -3,9 +3,13 @@
 // 1. Remove characters a person can't see. Zero-width characters, text-direction controls,
 //    Unicode "tag" characters and the extra variation selectors can carry hidden instructions
 //    that a model reads but a person reviewing the text never sees (a known prompt-injection
-//    trick). Ordinary emoji keep their look: the common variation selectors (U+FE00–U+FE0F)
-//    stay; joined emoji (a family, a flag sequence) may come apart into their single emoji,
-//    which keeps the meaning. Visible words are never changed.
+//    trick). Latin, Chinese, Japanese and Korean text and ordinary emoji look the same after
+//    cleaning; the common variation selectors (U+FE00–U+FE0F) stay.
+//    Known limitation: the whole Unicode "format" class is removed, and a few of its characters
+//    change how some scripts look: joined emoji (a family) come apart into their single emoji,
+//    Persian and Indic words lose their joiners (U+200C, U+200D), and the Arabic number signs
+//    (U+0600–U+0605, U+06DD) disappear. The model still reads the words. Revisit if readers
+//    writing in those scripts are in scope (sweep register S33).
 // 2. Make the text safe to send: a lone half of a surrogate pair (possible in JSON, invalid as
 //    text) becomes the replacement character instead of breaking the request to the model.
 //
