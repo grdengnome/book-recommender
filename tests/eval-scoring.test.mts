@@ -4,7 +4,7 @@
 // scores until asked and can't be broken by book text.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { align, judgeCase, lengthVerdict, type CaseScore, type Grade, type PickScore } from "../evals/judge/judge";
+import { align, isLengthRule, judgeCase, lengthVerdict, type CaseScore, type Grade, type PickScore } from "../evals/judge/judge";
 import { OutOfCreditsError, StopScoringError } from "../evals/judge/errors";
 import { existsSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,6 +12,7 @@ import path from "node:path";
 import { authorsMatch, authorsMatchStrict, lookupFacts, titlesMatch } from "../evals/judge/catalog";
 import { judgeAgreement, preferenceRow, scorecard, withEvidence, type ScoredCase, type ScoredRun } from "../evals/judge/scorecard";
 import { reviewPage } from "../evals/judge/review";
+import { resetSpend, scoringLimit, SpendLimitError, spendSummary } from "../evals/judge/spend";
 
 const facts = { status: "found" as const, found: true, subjects: [], tags: [], description: "" };
 const pickScore = (relevance: Grade, extra: Partial<PickScore> = {}): PickScore => ({
@@ -100,7 +101,7 @@ test("a catalog search sent with a subtitle retries with the main title (Salt: A
 
 // A stand-in for the catalogs: Open Library answers from `ol(title, hasAuthorParam)`, Hardcover
 // from `hc(query)`. Restores fetch and the token afterwards.
-async function withCatalogs(opts: { ol: (title: string, withAuthor: boolean) => unknown[]; hc?: (query: string) => Response }, fn: () => Promise<void>) {
+async function withCatalogs(opts: { ol: (title: string, withAuthor: boolean) => unknown[]; hc?: (query: string) => Response; work?: () => Response }, fn: () => Promise<void>) {
   const realFetch = globalThis.fetch;
   const savedToken = process.env.HARDCOVER_API_TOKEN;
   if (opts.hc) process.env.HARDCOVER_API_TOKEN = "test-token";
@@ -109,7 +110,7 @@ async function withCatalogs(opts: { ol: (title: string, withAuthor: boolean) => 
     const url = new URL(String(input));
     if (url.hostname === "api.hardcover.app") return opts.hc!(JSON.parse(String(init?.body)).query);
     if (url.pathname === "/search.json") return new Response(JSON.stringify({ docs: opts.ol(url.searchParams.get("title") ?? "", url.searchParams.has("author")) }));
-    return new Response(JSON.stringify({ description: "" }));
+    return opts.work ? opts.work() : new Response(JSON.stringify({ description: "" }));
   }) as typeof fetch;
   try {
     await fn();
@@ -176,6 +177,29 @@ test("a refused Hardcover lookup is reported on the facts, not silently dropped"
   });
 });
 
+test("a failed description fetch is reported, not saved as 'no description' (baseline #6)", async () => {
+  const doc = { key: "/works/OL3W", title: "Stoner", author_name: ["John Williams"], number_of_pages_median: 288 };
+  await withCatalogs({ ol: () => [doc], work: () => new Response("refused", { status: 403 }) }, async () => {
+    const f = await lookupFacts("Stoner", "John Williams");
+    assert.equal(f.status, "found");
+    assert.match(f.descriptionError ?? "", /403/);
+  });
+  await withCatalogs({ ol: () => [doc], work: () => new Response(JSON.stringify({ description: "A quiet life." })) }, async () => {
+    const f = await lookupFacts("Stoner", "John Williams");
+    assert.equal(f.descriptionError, undefined);
+    assert.equal(f.description, "A quiet life.");
+  });
+});
+
+test("a verdict given while a description was missing isn't remembered (baseline #6)", async () => {
+  await withJudgeReplies(judgeAnswer, async (calls) => {
+    const thin = { ...oneCase, picks: [{ ...oneCase.picks[0], facts: { ...facts, descriptionError: "HTTP 503" } }] };
+    await judgeCase(thin);
+    await judgeCase(thin);
+    assert.equal(calls(), 2, "asked again, since the first answer was on incomplete evidence");
+  });
+});
+
 test("preferences the facts can't settle are reported, not scored, and can't pass on thin evidence", () => {
   assert.deepEqual(preferenceRow(8, 12, 2, 75), ["80% (8/10) · couldn't verify 2 (worst case 67%)", true]);
   assert.deepEqual(preferenceRow(6, 12, 2, 75), ["60% (6/10) · couldn't verify 2 (worst case 50%)", false]);
@@ -225,12 +249,68 @@ test("relevance passes only at 80% good+, with no fail and every reader 2 of 3",
   assert.deepEqual(rowOf(aFail, "Relevance").pass, [false]); // 92% but one fail
 });
 
-test("one broken hard rule misses the gate; speed gates use the server times", () => {
+test("one broken hard rule misses the gate; speed uses the server times but is tracked, not gated (3.18)", () => {
   const broken = scored("a", ["good", "good", "good"], {}, { picks: [pickScore("good", { hardRules: [{ item: "avoid: horror", verdict: "fail", reason: "" }] }), pickScore("good"), pickScore("good")] });
   const rows = scorecard([run([broken, scored("b", ["good", "good", "good"], { serverMs: 40_000 })])]);
   assert.deepEqual(rowOf(rows, "Hard rules").pass, [false]);
-  assert.deepEqual(rowOf(rows, "Speed: median").pass, [false]); // median of 15s and 40s is 27.5s
+  const median = rowOf(rows, "Speed: median");
+  assert.equal(median.group, "Tracked");
+  assert.deepEqual(median.pass, [null]);
+  assert.match(median.values[0], /^27\.5s \(over target\)/); // median of 15s and 40s
   assert.deepEqual(rowOf(rows, "Speed: first pick visible").pass, [null]);
+});
+
+test("slow but otherwise ready: speed alone never prints NOT READY (decision 3.18)", () => {
+  const slow = (id: string) => scored(id, ["good", "good", "good"], { serverMs: 90_000 });
+  const rows = scorecard([run([slow("a"), slow("b"), slow("c")])]);
+  assert.ok(rows.filter((r) => r.name.startsWith("Speed")).every((r) => r.group === "Tracked"));
+  assert.match(rowOf(rows, "Ready for the pilot?").values[0], /READY/);
+  assert.doesNotMatch(rowOf(rows, "Ready for the pilot?").values[0], /NOT READY/);
+});
+
+// Planted mistakes (D1's outside check): a scored run that today's code would call READY or crash
+// on. The fixed scorecard must catch each one.
+test("planted: a fake book hidden behind a failed lookup can't read READY (baseline #5)", () => {
+  const hidden = scored("a", ["good", "good", "good"]);
+  hidden.picks[2] = { ...hidden.picks[2], title: "The Made-Up Book", facts: { status: "error", found: false, subjects: [], tags: [], description: "", error: "timeout" } };
+  const rows = scorecard([run([hidden, scored("b", ["good", "good", "good"]), scored("c", ["good", "good", "good"])])]);
+  const real = rowOf(rows, "Real and correct");
+  assert.deepEqual(real.pass, [false]);
+  assert.match(real.values[0], /1 lookups failed \(misses until rerun\)/);
+  assert.match(rowOf(rows, "Ready for the pilot?").values[0], /NOT READY/);
+});
+
+test("planted: an avoid rule that mentions pages isn't taken for the length rule (baseline #8)", () => {
+  assert.equal(isLengthRule("avoid: pages of footnotes"), false);
+  assert.equal(isLengthRule("avoid: books over 500 pages"), false);
+  assert.equal(isLengthRule("short: about 200 to 300 pages"), true);
+  assert.equal(isLengthRule("Long: over 500 pages"), true);
+  assert.throws(() => lengthVerdict("medium: 900 to 1000 pages", 950), /matches no band/, "a reworded band still fails loudly");
+  // An unknown verdict on such an avoid rule counts as an unproven rule, not an unknown length.
+  const c = scored("a", ["good", "good", "good"], {}, { picks: [pickScore("good", { hardRules: [{ item: "avoid: pages of footnotes", verdict: "unknown", reason: "" }] }), pickScore("good"), pickScore("good")] });
+  assert.match(rowOf(scorecard([run([c])]), "Hard rules").values[0], /1 unproven/);
+});
+
+test("planted: the judge's verdicts pair one-to-one with the checks, in any language (baseline #7)", () => {
+  const v = (item: string, verdict: string) => ({ item, verdict, reason: item });
+  // An empty verdict matches nothing; it used to answer every check.
+  assert.deepEqual(align(["avoid: horror"], [v("", "pass")], "fail").map((x) => x.verdict), ["fail"]);
+  // One verdict can't answer two different checks.
+  assert.deepEqual(align(["mood: dark", "mood: dark humour"], [v("mood: dark", "yes")], "no").map((x) => x.verdict), ["yes", "no"]);
+  // An exact match wins over a looser one, whatever the order.
+  assert.deepEqual(align(["pace: slow", "pace: slow burn"], [v("pace: slow burn", "no"), v("pace: slow", "yes")], "no").map((x) => x.verdict), ["yes", "no"]);
+  // Non-Latin checks keep their letters, so they don't all collapse to "".
+  assert.deepEqual(align(["気分: 静か", "気分: 明るい"], [v("気分: 明るい", "no"), v("気分: 静か", "yes")], "no").map((x) => x.verdict), ["yes", "no"]);
+  // The same check listed twice shares its one verdict.
+  assert.deepEqual(align(["avoid: horror", "avoid: horror"], [v("avoid: horror", "pass")], "fail").map((x) => x.verdict), ["pass", "pass"]);
+});
+
+test("the Hardcover row counts failures out of the picks looked up (baseline #11)", () => {
+  const c = scored("a", ["good", "good", "good"]);
+  c.picks = c.picks.map((p) => ({ ...p, facts: { ...p.facts, hardcoverError: "refused" } }));
+  const unscored = scored("b", ["good", "good", "good"], {}, {});
+  unscored.score = null;
+  assert.equal(rowOf(scorecard([run([c, unscored])]), "Hardcover lookups failed").values[0], "3 of 6 picks looked up (check the token and the scored file)");
 });
 
 test("each run is scored separately, and each doorway on its own", () => {
@@ -380,4 +460,39 @@ test("the review page hides scores until asked and escapes book text", () => {
   assert.match(html, /\.score\{display:none/);
   assert.match(html, /Show scores/);
   assert.ok(html.indexOf("Scorecard (open after your gut check)") > html.indexOf("a book 0"), "the scorecard comes after the readers");
+});
+
+test("scoring stops at its spend cap; remembered answers are free and don't count (S10)", async () => {
+  // Each fake judge answer reports 100,000 output tokens: $2 at the judge model's price ($20/M).
+  const priced = () => new Response(JSON.stringify({ stop_reason: "end_turn", usage: { input_tokens: 0, output_tokens: 100_000 },
+    content: [{ type: "text", text: JSON.stringify({ picks: [pickScore("good")], rangeReason: "", range: "good", safetyReason: "", safety: "n/a" }) }] }));
+  const saved = process.env.MAX_USD;
+  process.env.MAX_USD = "3";
+  resetSpend();
+  try {
+    await withJudgeReplies(priced, async (calls) => {
+      const book = (title: string) => ({ ...oneCase, picks: [{ ...oneCase.picks[0], title }] });
+      await judgeCase(book("One"));
+      await judgeCase(book("One")); // remembered: free, no call
+      await judgeCase(book("Two")); // $4 spent now
+      assert.equal(calls(), 2);
+      await assert.rejects(judgeCase(book("Three")), (err: Error) => err instanceof SpendLimitError && /\$4\.00 this scoring, MAX_USD=3/.test(err.message));
+      assert.equal(calls(), 2, "the call past the cap isn't made");
+      assert.ok(new SpendLimitError("x") instanceof StopScoringError, "it stops scoring the way running out of credit does");
+      assert.match(spendSummary(), /^\$4\.00 this scoring \(cap \$3\.00\)$/);
+    });
+  } finally {
+    resetSpend();
+    if (saved === undefined) delete process.env.MAX_USD;
+    else process.env.MAX_USD = saved;
+  }
+});
+
+test("the scoring cap defaults to $5, can be turned off, and refuses nonsense (S10)", () => {
+  assert.equal(scoringLimit(""), 5);
+  assert.equal(scoringLimit(undefined), 5);
+  assert.equal(scoringLimit("none"), Infinity);
+  assert.equal(scoringLimit("2.5"), 2.5);
+  assert.throws(() => scoringLimit("0"), /positive number/);
+  assert.throws(() => scoringLimit("lots"), /positive number/);
 });

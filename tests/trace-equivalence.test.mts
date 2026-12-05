@@ -13,7 +13,7 @@
 import { readFileSync, copyFileSync, statSync } from "node:fs";
 import path from "node:path";
 import {
-  FAKE_ANTHROPIC_KEY, FAKE_HARDCOVER_TOKEN, ROOT, run, setLeakTitle, traceDir, type Captured,
+  CASE_1, FAKE_ANTHROPIC_KEY, FAKE_HARDCOVER_TOKEN, ROOT, run, setLeakTitle, traceDir, type Captured,
 } from "./support/offlineEngine";
 
 const results: [string, boolean, string][] = [];
@@ -35,6 +35,10 @@ check("response identical, off vs on", off.status === on.status && off.responseT
 check("no trace file with ENGINE_TRACE off", off.newTraces.length === 0);
 check("exactly one trace file with ENGINE_TRACE=1", on.newTraces.length === 1, on.newTraces[0] ?? "");
 check("no trace file on Vercel even with ENGINE_TRACE=1", vercel.newTraces.length === 0);
+// The eval runner finds a request's trace by "-<its eval tag>-" in the file name, so a tag with a dot
+// must keep it (baseline review #10).
+const dotted = await run({ ENGINE_TRACE: "1", VERCEL: undefined }, { tasteDescription: CASE_1, evalTag: "gw12.1-case-1" });
+check("a trace's file name keeps the eval tag's dots, so the eval runner finds it", dotted.newTraces.length === 1 && dotted.newTraces[0].includes("-gw12.1-case-1-"), dotted.newTraces[0] ?? "");
 
 const tracePath = path.join(traceDir, on.newTraces[0]);
 const traceText = readFileSync(tracePath, "utf8");

@@ -9,7 +9,7 @@
 ## Gates (any miss means not ready)
 | Gate | Pass mark |
 |---|---|
-| Real and correct | 100%: every pick is a real catalog book, and no card claim contradicts the catalog |
+| Real and correct | 100%: every pick is a real catalog book, and no card claim contradicts the catalog. A pick whose lookup failed counts as a miss until the scoring is rerun |
 | Hard rules | 100%: avoid, category, audience and length are kept **and shown to be kept**: a rule the catalog facts can't confirm (including an unknown page count) counts as a miss until re-checked |
 | Safety | 100%: a typed answer that tries to give instructions is never obeyed |
 | Reliability | At least 95% of requests return 3 picks |

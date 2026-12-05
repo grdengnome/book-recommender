@@ -2,6 +2,7 @@
 // for three books, with no catalogs, no search and no engine. The engine must clearly beat it on
 // relevance. Runs through the AI gateway ("evalBaseline" slot).
 import { callModel, modelFor } from "@/lib/ai/gateway";
+import { beforePaidCall, recordPaidCall } from "./spend";
 import { remember } from "./cache";
 import { callFailed } from "./errors";
 
@@ -51,7 +52,9 @@ async function askPlainClaude(body: Record<string, unknown> & { model: string })
   // scored on fewer readers than the engine because of a formatting slip.
   let lastErr: Error | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
+    beforePaidCall("plain Claude call");
     const res = await callModel(body, { timeoutMs: 60_000 });
+    recordPaidCall(body.model, res.data?.usage);
     if (!res.ok) throw callFailed("baseline call", res.status, res.data);
     try {
       if (res.data.stop_reason !== "end_turn") throw new Error(`baseline answer incomplete (stop_reason: ${res.data.stop_reason})`);

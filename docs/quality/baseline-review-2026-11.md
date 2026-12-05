@@ -14,18 +14,18 @@
 | 2 | Streamed model calls had no time limit, so a stall could hang until Vercel's 300s cutoff | 92 | ✅ Fixed in #55 (merged Nov 29; decision 6.29) |
 | 3 | The legacy `tasteDescription` paragraph had no length cap and wasn't quoted as data; `evalTag` was unbounded | 95 | ✅ Fixed in #65 |
 | 4 | Two profile lists (`loved[].hooked`, `style`) had no size cap and allowed duplicates; the route had no body size limit | 90 | ✅ Fixed in #65 |
-| 5 | The readiness verdict could say READY when a catalog lookup error hid fake or wrong picks | 95 | PR D |
-| 6 | A failed description fetch was cached as "found, no description" | 92 | PR D |
+| 5 | The readiness verdict could say READY when a catalog lookup error hid fake or wrong picks | 95 | ✅ Fixed in PR D1 (#NUM) |
+| 6 | A failed description fetch was cached as "found, no description" | 92 | ✅ Fixed in PR D1 (#NUM) |
 
 ## Suggestions
 
 | # | Finding | Confidence | Plan |
 |---|---|---|---|
-| 7 | Judge verdict matching can match an empty item or reuse a verdict (dormant today; likely with the ~50 new test readers) | 85 | PR D, before build stage 1 |
-| 8 | Any hard rule mentioning "pages" is treated as the length rule by the judge (dormant) | 85 | PR D |
+| 7 | Judge verdict matching can match an empty item or reuse a verdict (dormant today; likely with the ~50 new test readers) | 85 | ✅ Fixed in PR D1 (#NUM) |
+| 8 | Any hard rule mentioning "pages" is treated as the length rule by the judge (dormant) | 85 | ✅ Fixed in PR D1 (#NUM) |
 | 9 | A Hardcover outage counts as a fake book in scoring (fails safe: false alarms only) | 85 | Later |
-| 10 | Debug-trace lookup misses tags with dots or spaces (dormant) | 85 | PR D |
-| 11 | The scorecard prints "X of picks" where it should use the looked-up count (display only) | 85 | PR D |
+| 10 | Debug-trace lookup misses tags with dots or spaces (dormant) | 85 | ✅ Fixed in PR D1 (#NUM) |
+| 11 | The scorecard prints "X of picks" where it should use the looked-up count (display only) | 85 | ✅ Fixed in PR D1 (#NUM) |
 
 **Dropped:** misleading advice in `evals/run.mjs` when a case fails with a 400 (confidence 70; the real error is still printed).
 

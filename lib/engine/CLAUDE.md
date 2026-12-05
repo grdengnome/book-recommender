@@ -12,7 +12,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 
 | Folder | Stage | Key detail |
 |---|---|---|
-| `profile/` | Reads the reader | Slot settings as data (`slots.ts`); `validateProfile.ts` checks untrusted input and returns a cleaned copy (invisible characters removed by `profile/readerText.ts`, repeated choices dropped); `renderBrief.ts` writes the reader brief in plain code, with reader text quoted, never as instructions. The legacy paragraph is quoted the same way (`renderParagraph`). Spec: `docs/product/question-flow/taste-profile.md` |
+| `profile/` | Reads the reader | Slot settings as data (`slots.ts`); `validateProfile.ts` checks untrusted input and returns a cleaned copy (invisible characters removed by `profile/readerText.ts`, repeated choices dropped); `renderBrief.ts` writes the reader brief in plain code, with reader text quoted, never as instructions. The legacy paragraph is quoted the same way (`renderParagraph`), always on, with no setting (10.14). Spec: `docs/product/question-flow/taste-profile.md` |
 | `sources/openlibrary/` | Retrieval: breadth | The `search_books` tool; its input is limited in code (`limitSearchInput`). The model gets up to 3 search turns, then a 4th call with no tools forces the answer (5.5). Subject lists are cached 24h; every call times out at 5s (6.11) |
 | `sources/hardcover/` | Retrieval: taste | One model call maps taste to reader tags (names only, shuffled), then one fixed pool fetch, in parallel with Open Library. Dropped if it's not back within 5s (6.4, 7.4) |
 | `pool/` | Merge and guard | Merge, dedupe and shuffle; the length filter (`lengthFilter.ts`, 2.25); the grounding check (`pickGrounding.ts`, 5.6) |

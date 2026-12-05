@@ -7,7 +7,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 - **Evals are how we know, not what we feel (3.1).** A prompt, model or engine-logic change ships only after its eval holds or improves.
 - **The bar is set before looking (3.8, 3.16).** Write the pass mark in the plan or PR before running.
   - The readiness bar is in `docs/quality/readiness-bar.md`.
-  - Unproven hard rules count as misses (3.9).
+  - Unproven hard rules count as misses (3.9), and so does a pick whose catalog lookup failed, until the scoring is rerun.
 - **A fair comparison (3.15):**
   - The current engine runs on the same readers, the same day, next to the new version.
   - The readers are a mix of weak and strong.
@@ -23,7 +23,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 Paid runs come out of a $25 a month ceiling, not a target (3.16).
 
 - **Smoke test first.** Run the heaviest 1–2 readers and check their time and cost before the rest (3.14).
-- **Cap every paid run** with `MAX_USD`, and give an estimate before asking Grim.
+- **Cap every paid run** with `MAX_USD`, and give an estimate before asking Grim. Scoring is capped too (`score.mts`, default $5); a big scoring, such as stage 8's, gets its own cap after an estimate.
 - **Use the cheapest tier that answers the question:**
   - free code measures always
   - narrow subsets to test a hypothesis
