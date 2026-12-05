@@ -205,7 +205,9 @@ class FileTrace implements RequestTrace {
       };
       mkdirSync(TRACE_DIR, { recursive: true });
       const stamp = this.startedAt.toISOString().replace(/[:.]/g, "-");
-      const tag = (this.meta.evalTag ?? "untagged").replace(/[^A-Za-z0-9_-]/g, "_");
+      // Dots are kept so the eval runner, which finds a trace by its raw tag, can match it (baseline
+      // review #10); the route only accepts letters, digits, ".", "-" and "_" in a tag.
+      const tag = (this.meta.evalTag ?? "untagged").replace(/[^A-Za-z0-9._-]/g, "_");
       const filePath = path.join(TRACE_DIR, `${stamp}-${tag}-${this.id}.json`);
       writeFileSync(filePath, redactSecrets(JSON.stringify(file, null, 2)) + "\n");
       console.log(`engineTrace: wrote ${path.relative(process.cwd(), filePath)}`);

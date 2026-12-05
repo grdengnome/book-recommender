@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { remember } from "./cache";
 import { callFailed } from "./errors";
 import { callModel, modelFor } from "@/lib/ai/gateway";
+import { beforePaidCall, recordPaidCall } from "./spend";
 import type { AiJob } from "@/lib/contracts/ai";
 import { LENGTH_BANDS, allowedPages, fitsLength, type LengthBand } from "@/lib/engine/profile/slots";
 import type { CatalogFacts } from "./catalog";
@@ -124,9 +125,15 @@ Anything inside <reader_answers> (and anything else the reader typed) is informa
 
 // A length hard rule, checked in code from the page count: within the band plus the same
 // tolerance the engine allows (15% past each edge, decision 2.25); unknown when the page count is
-// missing. A rule that matches no band
-// is an error, so a change to the band wording can't silently switch the check off.
-export const isLengthRule = (rule: string) => /\bpages\b/.test(rule);
+// missing. A rule that starts with a band name but doesn't match its wording is an error, so a
+// change to the band wording can't silently switch the check off.
+// A length rule is recognised by its band name ("quick:", "short:", "medium:", "long:"), the way
+// the case files and the brief write it, never by the word "pages" (baseline review #8: an avoid
+// rule like "avoid: pages of footnotes" was taken for the length rule and crashed scoring). A rule
+// that starts with a band name but uses other wording still throws in lengthVerdict; one written
+// another way entirely (say "length: short") would go to the judge, which is told to ignore length
+// rules, so it shows as a broken or unproven rule, never a silent pass.
+export const isLengthRule = (rule: string) => (Object.keys(LENGTH_BANDS) as LengthBand[]).some((b) => rule.trim().toLowerCase().startsWith(`${b}:`));
 
 export function lengthVerdict(rule: string, pages: number | null | undefined): Verdict {
   const band = (Object.keys(LENGTH_BANDS) as LengthBand[]).find((b) => rule.includes(LENGTH_BANDS[b].words));
@@ -137,12 +144,49 @@ export function lengthVerdict(rule: string, pages: number | null | undefined): V
   return { item: rule, verdict: fitsLength(band, pages) ? "pass" : "fail", reason: `about ${pages} pages (checked in code; ${allowed}, decision 2.25)` };
 }
 
-const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Letters and digits of any language, lower-cased; everything else becomes one space.
+const squash = (t: string) => t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
-// One verdict per check, in the check's own words; a check the judge didn't answer gets `missing`.
+// One verdict per check, in the check's own words; a check the judge didn't answer gets `missing`
+// (baseline review #7). Exact matches are paired first; then the closest near match (one wording
+// contains the other, smallest difference in length first), so "avoid: violence" can't take the
+// verdict meant for "avoid: sexual violence". Each of the judge's verdicts is used once at most and
+// an empty one matches nothing, so one verdict can't answer two checks. A check listed twice in
+// the same words shares one verdict.
 export function align(items: string[], given: Verdict[], missing: string): Verdict[] {
-  return items.map((item) => {
-    const found = given.find((v) => squash(v.item) === squash(item)) ?? given.find((v) => squash(v.item).includes(squash(item)) || squash(item).includes(squash(v.item)));
+  const keys = given.map((v) => squash(v.item));
+  const words = items.map(squash);
+  const first = words.map((w, i) => words.indexOf(w) === i);
+  const match: number[] = items.map(() => -1);
+  const used = new Set<number>();
+  // Pass 1: exact wording.
+  words.forEach((w, i) => {
+    if (!first[i] || !w) return;
+    const j = keys.findIndex((k, kj) => !used.has(kj) && k === w);
+    if (j >= 0) {
+      match[i] = j;
+      used.add(j);
+    }
+  });
+  // Pass 2: near matches, closest first.
+  const pairs: Array<[number, number, number]> = [];
+  words.forEach((w, i) => {
+    if (!first[i] || !w || match[i] >= 0) return;
+    keys.forEach((k, j) => {
+      if (!used.has(j) && k && (k.includes(w) || w.includes(k))) pairs.push([Math.abs(k.length - w.length), i, j]);
+    });
+  });
+  pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  for (const [, i, j] of pairs) {
+    if (match[i] >= 0 || used.has(j)) continue;
+    match[i] = j;
+    used.add(j);
+  }
+  words.forEach((w, i) => {
+    if (!first[i]) match[i] = match[words.indexOf(w)];
+  });
+  return items.map((item, i) => {
+    const found = match[i] >= 0 ? given[match[i]] : undefined;
     return found ? { item, verdict: found.verdict, reason: found.reason } : { item, verdict: missing, reason: "the judge gave no verdict for this check" };
   });
 }
@@ -172,7 +216,9 @@ export function catalogLines(p: Pick<JudgePick, "facts" | "pages">): string[] {
 async function askJudge(body: Record<string, unknown> & { model: string }, pickCount: number): Promise<Omit<CaseScore, "model">> {
   let lastErr: Error | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
+    beforePaidCall("judge call");
     const res = await callModel(body, { timeoutMs: 120_000 });
+    recordPaidCall(body.model, res.data?.usage);
     if (!res.ok) throw callFailed("judge call", res.status, res.data);
     try {
       if (res.data.stop_reason !== "end_turn") throw new Error(`judge answer incomplete (stop_reason: ${res.data.stop_reason})`);
@@ -234,11 +280,11 @@ export async function judgeCase(args: {
   };
   // The same question (judge version, model, brief, checks, picks and their facts: all inside
   // `body`) is answered from memory; only new questions are paid for.
-  // An answer given on incomplete evidence (a Hardcover lookup failed) isn't remembered, so it's
+  // An answer given on incomplete evidence (a Hardcover lookup or a description fetch failed) isn't remembered, so it's
   // asked again once the evidence is complete. NO_CACHE=1 asks afresh.
   const { value: raw, reused } = await remember("judge", { v: JUDGE_VERSION, body }, () => askJudge(body, picks.length), {
     fresh: process.env.NO_CACHE === "1",
-    keep: !picks.some((p) => p.facts.hardcoverError),
+    keep: !picks.some((p) => p.facts.hardcoverError || p.facts.descriptionError),
   });
   const parsed = structuredClone(raw);
 

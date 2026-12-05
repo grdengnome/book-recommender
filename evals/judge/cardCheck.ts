@@ -10,6 +10,7 @@
 // the judge's (evals/judge/cache.ts).
 import { createHash } from "node:crypto";
 import { callModel, modelFor } from "@/lib/ai/gateway";
+import { beforePaidCall, recordPaidCall } from "./spend";
 import { remember } from "./cache";
 import { callFailed } from "./errors";
 import { catalogLines, type JudgePick } from "./judge";
@@ -94,7 +95,9 @@ function message(brief: string, picks: Array<Pick<JudgePick, "title" | "author" 
 async function ask(body: Record<string, unknown> & { model: string }, count: number): Promise<{ cards: CardVerdict[] }> {
   let lastErr: Error | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
+    beforePaidCall("card check");
     const res = await callModel(body, { timeoutMs: 120_000 });
+    recordPaidCall(body.model, res.data?.usage);
     if (!res.ok) throw callFailed("card check", res.status, res.data);
     try {
       if (res.data.stop_reason !== "end_turn") throw new Error(`card check incomplete (stop_reason: ${res.data.stop_reason})`);
@@ -118,7 +121,7 @@ export async function checkCards(brief: string, picks: Array<Pick<JudgePick, "ti
   };
   const { value, reused } = await remember("cardCheck", { v: CARD_CHECK_VERSION, body }, () => ask(body, picks.length), {
     fresh: process.env.NO_CACHE === "1",
-    keep: !picks.some((p) => p.facts.hardcoverError),
+    keep: !picks.some((p) => p.facts.hardcoverError || p.facts.descriptionError),
   });
   return { model: body.model, reused, cards: value.cards };
 }

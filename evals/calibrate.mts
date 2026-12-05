@@ -12,6 +12,10 @@ import { modelFor } from "@/lib/ai/gateway";
 import type { TasteProfile } from "@/lib/contracts/tasteProfile";
 import { lookupFacts } from "./judge/catalog";
 import { StopScoringError } from "./judge/errors";
+import { scoringLimit } from "./judge/spend";
+
+// A bad MAX_USD stops here, before anything is paid for or any result file is written.
+scoringLimit();
 import { GOOD_OR_BETTER, JUDGE_VERSION, judgeCase, type CaseChecks } from "./judge/judge";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

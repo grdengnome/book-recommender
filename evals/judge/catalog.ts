@@ -38,6 +38,9 @@ export interface CatalogFacts {
   // Set when the Hardcover lookup itself failed (not when the book just isn't there), so a broken
   // Hardcover connection shows on the scorecard instead of silently thinning the evidence.
   hardcoverError?: string;
+  // Set when the book was found but fetching its description failed (baseline review #6), so a
+  // network blip isn't saved as "this book has no description".
+  descriptionError?: string;
   error?: string;
 }
 
@@ -142,18 +145,25 @@ export async function lookupFacts(title: string, author: string): Promise<Catalo
 
     if (doc) {
       let description = "";
+      let descriptionError: string | undefined;
       try {
         const work = (await getJson(`${OL}${doc.key}.json`)) as { description?: string | { value?: string } };
         description = typeof work.description === "string" ? work.description : work.description?.value ?? "";
-      } catch {
-        description = "";
+      } catch (err) {
+        // A temporary failure (a timeout, "slow down", a server error) is recorded, so it isn't
+        // saved and a rerun tries again. A refusal (4xx) or an unreadable record won't change on a
+        // rerun, so it means "no description", as before; and when Hardcover's description fills
+        // the gap, the judge has one anyway (PR #67 review).
+        const message = err instanceof Error ? err.message : String(err);
+        const permanent = err instanceof SyntaxError || /HTTP 4(?!29)\d\d/.test(message);
+        if (!permanent && !hc?.description) descriptionError = message.slice(0, 200);
       }
       return {
         status: "found", found: true, source: "openlibrary",
         title: doc.title, author: doc.author_name?.[0], firstYear: doc.first_publish_year, pages: doc.number_of_pages_median,
         subjects: (doc.subject ?? []).slice(0, 30), tags: hcTags(hc), description: (description || hc?.description || "").slice(0, 1200),
         coverUrl: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : undefined,
-        hardcoverReaders: hc?.users_count ?? undefined, hardcoverError,
+        hardcoverReaders: hc?.users_count ?? undefined, hardcoverError, descriptionError,
       };
     }
     if (hc) {

@@ -1305,3 +1305,20 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. PR D: eval correctness, plus S2, S10, S11, the scorecard's speed rows and a smoke check of the paragraph wrapper.
 2. Stage 1: test readers v2, with held-out enforcement (S1).
 3. Merge #62 on or after Dec 6.
+
+## December 5, 2026 (afternoon) — PR D1: the scorecard tells the truth
+
+**Conclusion:** PR D was split into three (Grim): D1 fixes the scorecard, D2 adds per-reader splits and ranges, D3 checks the judge against people. D1 fixes baseline #5–#8, #10 and #11 plus S10 and S12's code, all offline.
+- **A failed catalog lookup** now counts as a miss until rerun (Grim; the readiness bar says so). Before, it showed "not measured", so a fake book behind it could read READY.
+- **A failed description fetch** is no longer saved as "no description", and verdicts given without it aren't remembered.
+- **The judge's verdicts** pair one-to-one with the checks, in any language; an avoid rule mentioning "pages" is no longer taken for the length rule.
+- **Scoring has a spend cap:** `MAX_USD`, default $5 (Grim); big scorings get their own cap after an estimate.
+- **Speed** is tracked, not gated (3.18).
+- **Checks:** 10 new tests, each failing on the old code, including planted mistakes. Grim's replay of one saved run is the outside check.
+
+**Next:**
+1. Grim replays one saved scoring with D1 (nearly free) and confirms every changed verdict traces to a fix.
+2. PR D2: per-reader split and 90% ranges; the 10-point margin in the stage 8 pass mark.
+3. PR D3: borderline calibration picks, a seeded second-judge sample, the UCSD real-reader check, and the wrapper smoke check.
+4. Merge #62 on or after Dec 6.
+

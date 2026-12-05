@@ -14,6 +14,8 @@
 //   NO_CACHE=1        ask the judge afresh instead of reusing remembered answers (to measure its
 //                     randomness); by default an identical question is answered from evals/results/cache/
 //   OUT=baseline-nov  name for the scored file and review page (default: first run's name)
+//   MAX_USD=5         spend cap for this scoring's new paid calls (default 5; none = off). Past it,
+//                     scoring stops and saves; remembered answers are free and don't count
 //
 // One failed judge call never loses a paid run: that reader is recorded as unscored with the
 // error, and the scored file is saved as each run finishes. Out of API credit, it stops at once;
@@ -32,6 +34,8 @@ import { checkCards } from "./judge/cardCheck";
 import { judgeAgreement, scorecard, type ScoredCase, type ScoredRun } from "./judge/scorecard";
 import { reviewPage } from "./judge/review";
 import { StopScoringError } from "./judge/errors";
+import { scoringLimit, spendSummary } from "./judge/spend";
+import { pool } from "./judge/pool";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS = path.join(HERE, "results");
@@ -45,6 +49,9 @@ interface CaseDef {
 }
 interface EnginePick { title: string; author: string; hook?: string; why?: string; angleHeading?: string; angleText?: string; mood?: string; headsUp?: string | null; coverUrl?: string | null; pages?: number | null }
 interface RunResult { id: string; picks?: EnginePick[]; error?: unknown; driverMs?: number; trace?: { totalMs?: number; totalUsd?: number | null } | null }
+
+// A bad MAX_USD stops here, before anything is paid for.
+scoringLimit();
 
 const NO_CHECKS: CaseChecks = { hardRules: [], strong: [], weighed: [], nonObviousRequired: false };
 const errText = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 300);
@@ -60,10 +67,10 @@ function facts(title: string, author: string): Promise<CatalogFacts> {
   if (!f) {
     f = remember("facts", { v: CATALOG_VERSION, title, author }, () => lookupFacts(title, author), {
       fresh: process.env.REFRESH_FACTS === "1",
-      keep: (x) => x.status !== "error" && !x.hardcoverError,
+      keep: (x) => x.status !== "error" && !x.hardcoverError && !x.descriptionError,
     }).then((r) => {
       // A failed lookup is retried for the next pick that needs it, not reused within the run.
-      if (r.value.status === "error" || r.value.hardcoverError) factsMemo.delete(key);
+      if (r.value.status === "error" || r.value.hardcoverError || r.value.descriptionError) factsMemo.delete(key);
       return r.value;
     });
     factsMemo.set(key, f);
@@ -72,18 +79,6 @@ function facts(title: string, author: string): Promise<CatalogFacts> {
 }
 
 // A few readers at a time: fast, without hammering the catalogs or the API.
-async function pool<T, R>(items: T[], n: number, fn: (t: T, i: number) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(Array.from({ length: n }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await fn(items[i], i);
-    }
-  }));
-  return out;
-}
-
 const runFiles = (process.env.RUNS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 if (!runFiles.length) throw new Error("Set RUNS to one or more results files in evals/results/, e.g. RUNS=profile-v1-run1.json");
 // The second judge only means something as a different model: the same model would agree with
@@ -223,6 +218,7 @@ try {
   if (!(err instanceof StopScoringError)) throw err;
   // Every answer already paid for is remembered, so the rerun after a top-up only pays for the rest.
   console.error(`\nStopped: ${err.message}`);
+  console.error(`Spend: ${spendSummary()}`);
   process.exit(1);
 }
 const { rows, agreement } = save();
@@ -235,4 +231,5 @@ for (const r of rows) {
   const marks = r.pass.map((p) => (p === null ? "–" : p ? "PASS" : "MISS")).join(" / ");
   console.log(`${r.group.padEnd(8)} ${r.name.padEnd(34)} ${marks.padEnd(12)} ${r.values.join(" | ")}`);
 }
+console.log(`Spend: ${spendSummary()}`);
 console.log(`\nWrote evals/results/${out}-scored.json and ${out}-review.html`);
