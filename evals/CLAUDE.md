@@ -11,7 +11,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 - **A fair comparison (3.15):**
   - The current engine runs on the same readers, the same day, next to the new version.
   - The readers are a mix of weak and strong.
-  - Read the per-reader split (better / worse / same) next to the totals.
+  - Read the per-reader split (better / worse / same) and the 95% range next to the totals: a difference whose range crosses zero is "can't tell yet", not a win or a loss (3.20).
 - **Held-out readers stay held out (3.17).** Tuning readers are studied; held-out readers only grade. Never use held-out readers to shape the vocabulary, the starter set or a prompt.
 - **The judge is independent:**
   - It is a stronger model than the picker, calibrated against planted picks.

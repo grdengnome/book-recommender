@@ -1322,3 +1322,16 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 3. PR D3: borderline calibration picks, a seeded second-judge sample, the UCSD real-reader check, and the wrapper smoke check.
 4. Merge #62 on or after Dec 6.
 
+## December 6, 2026 — PR D2: the report card shows its margin of error
+
+**Conclusion:** comparing two runs now shows how many readers did better, worse or the same, the difference in good picks with a 95% range, and a plain-words summary. It is reported, not judged. Grim decided the stage 8 margin is his call before stage 8 (the smallest drop a reader would notice), not fixed at 10 points in advance, and that a noise check sets how many readers that needs (decision 3.20).
+- **Why:** Grim's Dec 5 replay of D1 passed (cost $0.09). Every difference was expected, but one regraded pick moved relevance from 79% to 81% and flipped the 80% bar. That's the noise the range now shows.
+- **How:** whole readers are resampled 10,000 times from a fixed seed; it's free and takes under a second.
+- **Checks:** same-vs-same, the range held zero in 95.2% of 1,500 simulated pairs (a 95% range should). A planted 15-point gain reads as real, a 3-point gain as "can't tell yet", and the replay as "can't tell yet". With 21 readers the range is about ±17 points; stage 1's ~30 held-out readers narrow it to about ±14.
+- **Review (#68):** under 10 shared readers gives no verdict; better or worse goes by each reader's share; the wording says "probably real" with how often chance does it. Grim chose 95% over 90% (Anthropic's usual level; fewer false alarms) and split the margin (his call) from the noise check (how many readers).
+- **Also:** #62 (the cross-spawn security fix) merged after a local check on today's `main`.
+
+**Next:**
+1. PR D3: the judge checked against people, the wrapper smoke check, and a noise check (the same engine twice) to size stage 8's test.
+2. Stage 1: test readers v2, with held-out enforcement (S1).
+

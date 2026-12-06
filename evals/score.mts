@@ -36,6 +36,7 @@ import { reviewPage } from "./judge/review";
 import { StopScoringError } from "./judge/errors";
 import { scoringLimit, spendSummary } from "./judge/spend";
 import { pool } from "./judge/pool";
+import { comparisonSummaries } from "./judge/compare";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS = path.join(HERE, "results");
@@ -201,7 +202,7 @@ function save() {
   const agree = judgeAgreement(engineRuns);
   const agreement = agree.compared ? `Second judge (${modelFor("evalSecondJudge")}) agreed on ${agree.agreed}/${agree.compared} picks (good+ or not)` : "Second judge: not run";
   writeFileSync(path.join(RESULTS, `${out}-scored.json`), JSON.stringify({ engineRuns, baseline, rows, calibration, agreement }, null, 2));
-  writeFileSync(path.join(RESULTS, `${out}-review.html`), reviewPage({ title: `Readiness: ${setName}`, rows, engineRuns, baseline, briefs, calibration, agreement }));
+  writeFileSync(path.join(RESULTS, `${out}-review.html`), reviewPage({ title: `Readiness: ${setName}`, rows, engineRuns, baseline, briefs, calibration, agreement, summaries: comparisonSummaries(engineRuns, baseline) }));
   return { rows, agreement };
 }
 
@@ -224,6 +225,8 @@ try {
 const { rows, agreement } = save();
 
 // Scorecard summary: no reader data, safe to paste into a PR or chat.
+// The plain-words comparisons come first, so the result reads without the table (D2).
+for (const summary of comparisonSummaries(engineRuns, baseline)) console.log(`\n${summary.join("\n")}`);
 console.log(`\nScorecard (${setName}; ${engineRuns.map((r) => r.name).join(", ")})`);
 console.log(calibration);
 console.log(agreement);
