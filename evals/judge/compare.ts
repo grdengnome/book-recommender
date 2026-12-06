@@ -4,26 +4,27 @@
 // that, both computed here from grades we already have (no model call, no cost):
 // - the per-reader split: for each reader both runs scored, did the second run get more good+
 //   picks, fewer, or the same?
-// - a 90% range for the difference in good+ picks (shown when at least MIN_READERS readers were
+// - a 95% range for the difference in good+ picks (shown when at least MIN_READERS readers were
 //   scored in both), from resampling readers: draw as many readers
 //   as there are, at random and with replacement (a reader can come up twice, another not at
-//   all), recompute the difference, and repeat 10,000 times. The middle 90% of those differences
-//   is the range. Whole readers are drawn, not single picks, because a reader's three picks share
+//   all), recompute the difference, and repeat 10,000 times. The middle 95% of those differences
+//   is the range (95%, Anthropic's usual level for eval error bars; Grim, Dec 6). Whole readers are drawn, not single picks, because a reader's three picks share
 //   one brief and rise or fall together. A fixed seed means the same grades always give the same
 //   range.
 //
 // The range is reported, not judged: whether a difference is "good enough" (stage 8's margin, the
-// plain-Claude rule) is set from a noise check before stage 8 (decision 3.20).
+// plain-Claude rule) is Grim's call before stage 8; a noise check sets how many readers that needs
+// (decision 3.20).
 import { GOOD_OR_BETTER, type Grade } from "./judge";
 import type { ScoredCase, ScoredRun } from "./scorecard";
 
 export const DRAWS = 10_000;
 export const SEED = 20261206;
-// The range's cut points: the middle 90% of the 10,000 differences.
-export const LOW_Q = 0.05;
-export const HIGH_Q = 0.95;
+// The range's cut points: the middle 95% of the 10,000 differences.
+export const LOW_Q = 0.025;
+export const HIGH_Q = 0.975;
 // With very few readers the redraws have almost nothing to vary, so the range comes out far too
-// narrow (3 readers held zero only about 72% of the time in simulation, not 90%). Below this many
+// narrow (3 readers held zero far less often than the stated level in simulation). Below this many
 // shared readers, no range or verdict is given (PR #68 review).
 export const MIN_READERS = 10;
 
@@ -46,7 +47,7 @@ export interface Comparison {
   pctA: number; // good+ share of picks, 0–100
   pctB: number;
   diff: number; // pctB − pctA, in points
-  low: number; // the 90% range for diff
+  low: number; // the 95% range for diff
   high: number;
   verdict: Verdict;
 }
@@ -76,7 +77,7 @@ const share = (rs: ReaderResult[], side: "A" | "B") => {
   return picks ? (100 * good) / picks : 0;
 };
 
-// The difference's 90% range, from resampling readers. Exported for the tests.
+// The difference's 95% range, from resampling readers. Exported for the tests.
 export function rangeOf(readers: ReaderResult[], draws = DRAWS, seed = SEED): { low: number; high: number } {
   if (!readers.length) return { low: 0, high: 0 };
   const random = seeded(seed);
@@ -90,7 +91,7 @@ export function rangeOf(readers: ReaderResult[], draws = DRAWS, seed = SEED): { 
   return { low: cut(diffs, LOW_Q), high: cut(diffs, HIGH_Q) };
 }
 
-// The value at share q of a sorted list (q = 0.05: 5% of the values are below it).
+// The value at share q of a sorted list (q = 0.025: 2.5% of the values are below it).
 export function cut(sorted: ArrayLike<number>, q: number): number {
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
 }
@@ -134,7 +135,7 @@ const sign = (n: number) => {
 };
 
 const rangeText = (c: Comparison) =>
-  c.verdict === "too few readers to tell" ? `${c.readers.length} readers, under ${MIN_READERS}: no range` : `90% range ${sign(c.low)} to ${sign(c.high)}`;
+  c.verdict === "too few readers to tell" ? `${c.readers.length} readers, under ${MIN_READERS}: no range` : `95% range ${sign(c.low)} to ${sign(c.high)}`;
 
 // One line for the "Compared with" row.
 export function compareLine(c: Comparison): string {
@@ -154,15 +155,15 @@ export function plainSummary(c: Comparison, nameA: string, nameB: string): strin
   const list = (rs: ReaderResult[], max: number) => rs.slice(0, max).map(who).join("; ") + (rs.length > max ? `; and ${rs.length - max} more` : "");
   const gains = c.readers.filter((r) => r.goodB > r.goodA).sort((x, y) => y.goodB - y.goodA - (x.goodB - x.goodA));
   const drops = c.readers.filter((r) => r.goodB < r.goodA).sort((x, y) => x.goodB - x.goodA - (y.goodB - y.goodA));
-  // Careful wording: about 1 comparison in 20 shows a "probably real" gap by chance alone, so the
-  // label says how often, rather than claiming certainty (PR #68 review).
+  // Careful wording: when nothing changed, about 1 comparison in 20 still shows a "probably real"
+  // gap by chance, so the label says how often, rather than claiming certainty (PR #68 review).
   const meaning =
     c.verdict === "too few readers to tell"
       ? `Too few readers to tell: only ${n} were scored in both, and at least ${MIN_READERS} are needed for a fair read.`
       : c.verdict === "real gain"
-        ? `Probably real: a gap this size in ${nameB}'s favour would show up by chance only about 1 time in 20 when nothing changed.`
+        ? `Probably real: a gap this size in ${nameB}'s favour would show up by chance less than 1 time in 20 when nothing changed.`
         : c.verdict === "real drop"
-          ? `Probably real: a drop this size for ${nameB} would show up by chance only about 1 time in 20 when nothing changed.`
+          ? `Probably real: a drop this size for ${nameB} would show up by chance less than 1 time in 20 when nothing changed.`
           : `Not yet clear: a different group of ${n} readers would most likely land somewhere between ${sign(c.low)} and ${sign(c.high)} points.`;
   return [
     `${nameA} vs ${nameB} · ${n} readers`,

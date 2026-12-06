@@ -1,8 +1,8 @@
-// Comparing two runs (sweep S2; decisions 3.15, 3.20): the per-reader split, the 90% range from
+// Comparing two runs (sweep S2; decisions 3.15, 3.20): the per-reader split, the 95% range from
 // resampling readers, and the plain-words summary. The range is only useful if it's honest, so the
 // outside check runs here, free and with known answers:
 // - same vs same: two runs drawn from the same quality must have a range that includes zero about
-//   90% of the time (that's what "90%" promises), with each reader's picks rising and falling
+//   95% of the time (that's what "95%" promises), with each reader's picks rising and falling
 //   together so resampling single picks would fail;
 // - a planted 15-point gain must read as real; a planted 3-point gain as "can't tell yet";
 // - Grim's Dec 5 replay (79% vs 81%, one regraded pick) must read as "can't tell yet".
@@ -39,13 +39,13 @@ const results = (a: number[], b: number[]): ReaderResult[] => a.map((g, i) => ({
 // 21 readers, 50 of 63 picks good+ (79%): Grim's Dec 5 replay, before.
 const BEFORE = [2, 3, 2, 2, 3, 2, 3, 2, 2, 3, 2, 3, 2, 2, 3, 2, 3, 2, 2, 2, 3];
 
-test("same vs same: the 90% range includes zero about 90% of the time (outside check)", () => {
+test("same vs same: the 95% range includes zero about 95% of the time (outside check)", () => {
   // 1,500 simulated pairs of runs from one engine. Each reader has their own chance of a good pick,
   // and on each run that chance shifts up or down for all three of their picks together (one brief,
   // one good or bad day), the way a rerun and a regrading behave. That shared shift is what makes
   // resampling whole readers necessary: resampling single picks would come out too narrow and fail
-  // here. The band (86–94%) is about ±3 times the simulation's own error at 1,500 pairs, tight
-  // enough to catch a 95% range or an 84% one sold as 90% (PR #68 review).
+  // here. The band (93–97%) is about ±3.5 times the simulation's own error at 1,500 pairs, tight
+  // enough to catch a 90% range or a 99% one sold as 95% (PR #68 review).
   const random = seeded(7);
   const pairs = 1_500;
   let covered = 0;
@@ -59,13 +59,13 @@ test("same vs same: the 90% range includes zero about 90% of the time (outside c
     if (low <= 0 && high >= 0) covered++;
   }
   const rate = covered / pairs;
-  assert.ok(rate >= 0.86 && rate <= 0.94, `the range held zero in ${(100 * rate).toFixed(1)}% of same-vs-same pairs; a 90% range should be near 90%`);
+  assert.ok(rate >= 0.93 && rate <= 0.97, `the range held zero in ${(100 * rate).toFixed(1)}% of same-vs-same pairs; a 95% range should be near 95%`);
 });
 
-test("the range is the middle 90%: cut at 5% and 95%", () => {
+test("the range is the middle 95%: cut at 2.5% and 97.5%", () => {
   const sorted = Float64Array.from({ length: 10_000 }, (_, i) => i);
-  assert.equal(cut(sorted, LOW_Q), 500);
-  assert.equal(cut(sorted, HIGH_Q), 9499);
+  assert.equal(cut(sorted, LOW_Q), 250);
+  assert.equal(cut(sorted, HIGH_Q), 9749);
 });
 
 test("with fewer than 10 shared readers, no range or verdict is claimed (PR #68 review)", () => {
@@ -129,7 +129,7 @@ test("the scorecard shows the comparison as Tracked, never deciding the verdict"
   assert.equal(row.group, "Tracked");
   assert.deepEqual(row.pass, [null, null]);
   assert.equal(row.values[0], "(the run compared against)");
-  assert.match(row.values[1], /^\d+ better · \d+ worse · \d+ same · \+\d+ points \(90% range [+-]?\d+ to [+-]?\d+\) · real gain$/);
+  assert.match(row.values[1], /^\d+ better · \d+ worse · \d+ same · \+\d+ points \(95% range [+-]?\d+ to [+-]?\d+\) · real gain$/);
   // One run alone gets no comparison row.
   assert.equal(scorecard([run(BEFORE, "old")]).find((r) => r.name.startsWith("Compared with")), undefined);
 });
@@ -138,7 +138,7 @@ test("the plain-Claude row shows its split and range next to the exact differenc
   const engine = run(BEFORE, "engine");
   const plain = run(BEFORE.map((g) => Math.max(0, g - 1)), "plain", "baseline");
   const row = scorecard([engine], plain).find((r) => r.name === "Beats plain Claude on relevance")!;
-  assert.match(row.values[0], /· \d+ better, \d+ worse, \d+ same · 90% range \+\d+ to \+\d+$/);
+  assert.match(row.values[0], /· \d+ better, \d+ worse, \d+ same · 95% range \+\d+ to \+\d+$/);
 });
 
 test("the plain-words summary says what happened without statistics words", () => {

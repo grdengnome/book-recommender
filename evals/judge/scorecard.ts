@@ -273,7 +273,7 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
           const engineMissing = r.cases.filter((c) => !c.score).length;
           const plainMissing = r.cases.filter((c) => c.score && !plainIds.has(c.id)).length;
           const leftOut = [engineMissing ? `${engineMissing} the engine failed` : "", plainMissing ? `${plainMissing} plain Claude failed` : ""].filter(Boolean).join(", ");
-          // The 90% range and the split are shown next to the exact difference (S2); the "≥10"
+          // The 95% range and the split are shown next to the exact difference (S2); the "≥10"
           // rule itself is revisited with stage 8's margin (decision 3.20).
           const cmp = compareRuns(baseline, r);
           const spread = cmp ? ` · ${splitAndRange(cmp)}` : "";
@@ -285,13 +285,13 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
   }
 
   // Each later run against the first, on the readers both scored: the per-reader split and the
-  // good+ difference with its 90% range (S2; decisions 3.15, 3.20). Tracked: it never decides the
-  // verdict, since the margin that would is set from a noise check before stage 8.
+  // good+ difference with its 95% range (S2; decisions 3.15, 3.20). Tracked: it never decides the
+  // verdict; the margin that would is Grim's call before stage 8 (3.20).
   if (engineRuns.length > 1) {
     rows.push({
       group: "Tracked",
       name: `Compared with ${engineRuns[0].name}`,
-      mark: "readers better · worse · same, and the good+ difference with its 90% range (from resampling readers)",
+      mark: "readers better · worse · same, and the good+ difference with its 95% range (from resampling readers)",
       values: engineRuns.map((r, i) => {
         if (i === 0) return "(the run compared against)";
         const c = compareRuns(engineRuns[0], r);
