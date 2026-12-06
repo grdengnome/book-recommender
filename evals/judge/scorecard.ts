@@ -8,7 +8,7 @@
 import type { CardCheck } from "./cardCheck";
 import { GOOD_OR_BETTER, isLengthRule, type CaseChecks, type CaseScore, type Grade } from "./judge";
 import type { CatalogFacts } from "./catalog";
-import { compareLine, compareRuns } from "./compare";
+import { compareLine, compareRuns, splitAndRange } from "./compare";
 
 export interface ScoredPick {
   title: string;
@@ -276,7 +276,7 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
           // The 90% range and the split are shown next to the exact difference (S2); the "≥10"
           // rule itself is revisited with stage 8's margin (decision 3.20).
           const cmp = compareRuns(baseline, r);
-          const spread = cmp ? ` · ${cmp.better} better, ${cmp.worse} worse, ${cmp.same} same · 90% range ${cmp.low >= 0 ? "+" : ""}${cmp.low.toFixed(0)} to ${cmp.high >= 0 ? "+" : ""}${cmp.high.toFixed(0)}` : "";
+          const spread = cmp ? ` · ${splitAndRange(cmp)}` : "";
           return [`${exact >= 0 ? "+" : ""}${exact.toFixed(1)} points (${pct(e.relGood, e.picks)}% vs ${pct(b.relGood, b.picks)}%, ${shared.length} readers${leftOut ? `; left out: ${leftOut}` : ""})${spread}`, exact >= 10];
         });
         return { values: out.map((o) => o[0]), pass: out.map((o) => o[1]) };

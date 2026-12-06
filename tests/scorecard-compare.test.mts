@@ -2,12 +2,13 @@
 // resampling readers, and the plain-words summary. The range is only useful if it's honest, so the
 // outside check runs here, free and with known answers:
 // - same vs same: two runs drawn from the same quality must have a range that includes zero about
-//   90% of the time (that's what "90%" promises);
+//   90% of the time (that's what "90%" promises), with each reader's picks rising and falling
+//   together so resampling single picks would fail;
 // - a planted 15-point gain must read as real; a planted 3-point gain as "can't tell yet";
 // - Grim's Dec 5 replay (79% vs 81%, one regraded pick) must read as "can't tell yet".
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compareLine, compareRuns, comparisonSummaries, plainSummary, rangeOf, seeded, type ReaderResult } from "../evals/judge/compare";
+import { compareLine, compareRuns, comparisonSummaries, cut, HIGH_Q, LOW_Q, plainSummary, rangeOf, seeded, type ReaderResult } from "../evals/judge/compare";
 import { scorecard, type ScoredCase, type ScoredRun } from "../evals/judge/scorecard";
 import type { Grade, PickScore } from "../evals/judge/judge";
 
@@ -39,25 +40,54 @@ const results = (a: number[], b: number[]): ReaderResult[] => a.map((g, i) => ({
 const BEFORE = [2, 3, 2, 2, 3, 2, 3, 2, 2, 3, 2, 3, 2, 2, 3, 2, 3, 2, 2, 2, 3];
 
 test("same vs same: the 90% range includes zero about 90% of the time (outside check)", () => {
-  // 600 simulated pairs of runs from one engine: each reader has their own chance of a good pick,
-  // and both runs draw from it independently, the way a rerun and a regrading do.
+  // 1,500 simulated pairs of runs from one engine. Each reader has their own chance of a good pick,
+  // and on each run that chance shifts up or down for all three of their picks together (one brief,
+  // one good or bad day), the way a rerun and a regrading behave. That shared shift is what makes
+  // resampling whole readers necessary: resampling single picks would come out too narrow and fail
+  // here. The band (86–94%) is about ±3 times the simulation's own error at 1,500 pairs, tight
+  // enough to catch a 95% range or an 84% one sold as 90% (PR #68 review).
   const random = seeded(7);
-  const pairs = 600;
+  const pairs = 1_500;
   let covered = 0;
   for (let p = 0; p < pairs; p++) {
-    const chance = Array.from({ length: 21 }, () => 0.5 + 0.45 * random());
-    const draw = () => chance.map((c) => [0, 1, 2].filter(() => random() < c).length);
+    const chance = Array.from({ length: 21 }, () => 0.45 + 0.4 * random());
+    const draw = () => chance.map((c) => {
+      const today = Math.min(0.98, Math.max(0.02, c + (random() - 0.5) * 0.5));
+      return [0, 1, 2].filter(() => random() < today).length;
+    });
     const { low, high } = rangeOf(results(draw(), draw()), 2_000, 1 + p);
     if (low <= 0 && high >= 0) covered++;
   }
   const rate = covered / pairs;
-  assert.ok(rate >= 0.84 && rate <= 0.96, `the range held zero in ${(100 * rate).toFixed(1)}% of same-vs-same pairs; a 90% range should be near 90%`);
+  assert.ok(rate >= 0.86 && rate <= 0.94, `the range held zero in ${(100 * rate).toFixed(1)}% of same-vs-same pairs; a 90% range should be near 90%`);
+});
+
+test("the range is the middle 90%: cut at 5% and 95%", () => {
+  const sorted = Float64Array.from({ length: 10_000 }, (_, i) => i);
+  assert.equal(cut(sorted, LOW_Q), 500);
+  assert.equal(cut(sorted, HIGH_Q), 9499);
+});
+
+test("with fewer than 10 shared readers, no range or verdict is claimed (PR #68 review)", () => {
+  const c = compareRuns(run([2, 2, 2], "old"), run([3, 3, 3], "new"))!;
+  assert.equal(c.verdict, "too few readers to tell");
+  assert.match(compareLine(c), /\(3 readers, under 10: no range\) · too few readers to tell$/);
+  assert.match(plainSummary(c, "old", "new")[3], /Too few readers to tell: only 3 were scored in both, and at least 10 are needed/);
+  assert.equal(compareRuns(run(BEFORE.slice(0, 10), "a"), run(BEFORE.slice(0, 10).map((g) => Math.min(3, g + 1)), "b"))!.verdict, "real gain", "10 is enough");
+});
+
+test("better or worse goes by each reader's share of good picks, not the count", () => {
+  const a = run([2], "a");
+  a.cases[0] = { ...a.cases[0], score: { ...a.cases[0].score!, picks: a.cases[0].score!.picks.slice(0, 2).map(() => pickScore("good")) } }; // 2 of 2
+  const b = run([2], "b"); // 2 of 3
+  const c = compareRuns(a, b)!;
+  assert.deepEqual([c.better, c.worse, c.same], [0, 1, 0]);
 });
 
 test("planted: a 15-point gain reads as real; a 3-point gain as can't tell (outside check)", () => {
   // Real runs move both ways: these are net gains made of ups and downs.
   const a = BEFORE;
-  const plus15 = shift(a, 12, 2); // net +10 of 63 picks: about 16 points
+  const plus15 = shift(a, 12, 2); // net +10 of 63 picks: about 16 points ("15-point" in the docs)
   const plus3 = shift(a, 6, 4); // net +2 of 63 picks: about 3 points
   const big = compareRuns(run(a, "old"), run(plus15, "new"))!;
   const small = compareRuns(run(a, "old"), run(plus3, "new"))!;
@@ -117,7 +147,7 @@ test("the plain-words summary says what happened without statistics words", () =
   assert.equal(lines[0], "old engine vs new engine · 21 readers");
   assert.equal(lines[1], "- new engine did better for 1 readers, worse for 1, and the same for 19.");
   assert.match(lines[2], /^- Good picks overall: new engine 79% · old engine 79% \(0 points\)\.$/);
-  assert.match(lines[3], /^- Is that a real difference\? Not yet clear: a different group of 21 readers could show anything from -?\+?\d+ to \+\d+ points\.$/);
+  assert.match(lines[3], /^- Is that a real difference\? Not yet clear: a different group of 21 readers would most likely land somewhere between -?\+?\d+ and \+\d+ points\.$/);
   assert.equal(lines[4], "- Biggest gains: r1 (reader r1): 2 → 3 good picks.");
   assert.equal(lines[5], "- Worth a look: r2 (reader r2): 3 → 2 good picks.");
   assert.doesNotMatch(lines.join(" "), /bootstrap|resampl|confidence|percentile|p-value/i);

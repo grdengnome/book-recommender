@@ -350,7 +350,7 @@ test("plain Claude is compared on the same readers: one it failed to answer is l
   failed.score = null;
   const plain: ScoredRun = { ...run([scored("a", ["good", "weak", "weak"]), failed], "plain Claude"), kind: "baseline" };
   const row = rowOf(scorecard([engine], plain), "Beats plain Claude on relevance");
-  assert.match(row.values[0], /^\+66\.7 points \(100% vs 33%, 1 readers; left out: 1 plain Claude failed\) · 1 better, 0 worse, 0 same · 90% range \+67 to \+67$/);
+  assert.match(row.values[0], /^\+66\.7 points \(100% vs 33%, 1 readers; left out: 1 plain Claude failed\) · 1 better, 0 worse, 0 same · 1 readers, under 10: no range$/);
   assert.deepEqual(row.pass, [true]);
 });
 
