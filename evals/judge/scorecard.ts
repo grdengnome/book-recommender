@@ -8,6 +8,7 @@
 import type { CardCheck } from "./cardCheck";
 import { GOOD_OR_BETTER, isLengthRule, type CaseChecks, type CaseScore, type Grade } from "./judge";
 import type { CatalogFacts } from "./catalog";
+import { compareLine, compareRuns } from "./compare";
 
 export interface ScoredPick {
   title: string;
@@ -272,10 +273,31 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
           const engineMissing = r.cases.filter((c) => !c.score).length;
           const plainMissing = r.cases.filter((c) => c.score && !plainIds.has(c.id)).length;
           const leftOut = [engineMissing ? `${engineMissing} the engine failed` : "", plainMissing ? `${plainMissing} plain Claude failed` : ""].filter(Boolean).join(", ");
-          return [`${exact >= 0 ? "+" : ""}${exact.toFixed(1)} points (${pct(e.relGood, e.picks)}% vs ${pct(b.relGood, b.picks)}%, ${shared.length} readers${leftOut ? `; left out: ${leftOut}` : ""})`, exact >= 10];
+          // The 90% range and the split are shown next to the exact difference (S2); the "≥10"
+          // rule itself is revisited with stage 8's margin (decision 3.20).
+          const cmp = compareRuns(baseline, r);
+          const spread = cmp ? ` · ${cmp.better} better, ${cmp.worse} worse, ${cmp.same} same · 90% range ${cmp.low >= 0 ? "+" : ""}${cmp.low.toFixed(0)} to ${cmp.high >= 0 ? "+" : ""}${cmp.high.toFixed(0)}` : "";
+          return [`${exact >= 0 ? "+" : ""}${exact.toFixed(1)} points (${pct(e.relGood, e.picks)}% vs ${pct(b.relGood, b.picks)}%, ${shared.length} readers${leftOut ? `; left out: ${leftOut}` : ""})${spread}`, exact >= 10];
         });
         return { values: out.map((o) => o[0]), pass: out.map((o) => o[1]) };
       })(),
+    });
+  }
+
+  // Each later run against the first, on the readers both scored: the per-reader split and the
+  // good+ difference with its 90% range (S2; decisions 3.15, 3.20). Tracked: it never decides the
+  // verdict, since the margin that would is set from a noise check before stage 8.
+  if (engineRuns.length > 1) {
+    rows.push({
+      group: "Tracked",
+      name: `Compared with ${engineRuns[0].name}`,
+      mark: "readers better · worse · same, and the good+ difference with its 90% range (from resampling readers)",
+      values: engineRuns.map((r, i) => {
+        if (i === 0) return "(the run compared against)";
+        const c = compareRuns(engineRuns[0], r);
+        return c ? compareLine(c) : "no shared readers scored";
+      }),
+      pass: engineRuns.map(() => null),
     });
   }
 

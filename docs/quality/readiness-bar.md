@@ -1,6 +1,6 @@
 # Readiness bar: when the engine is ready for a wider audience
 
-> **Status:** Living · Agreed Nov 5, 2026 ([decision 3.8](../decisions.md)), written before any results so the goalposts can't move. "Ready" means Grim is comfortable rolling out to a wider audience based on great eval results. Thresholds are tuned only by evidence (the pilot check below). **This page owns the speed targets;** other docs link here. Last updated Dec 5, 2026 (a failed lookup counts as a miss until rerun, PR D1; speed moved to Tracked Dec 2, [decision 3.18](../decisions.md)). How to run it: [`evals/README.md`](../../evals/README.md).
+> **Status:** Living · Agreed Nov 5, 2026 ([decision 3.8](../decisions.md)), written before any results so the goalposts can't move. "Ready" means Grim is comfortable rolling out to a wider audience based on great eval results. Thresholds are tuned only by evidence (the pilot check below). **This page owns the speed targets;** other docs link here. Last updated Dec 6, 2026 (comparisons show a range, 3.20; Dec 5: a failed lookup counts as a miss until rerun, PR D1; speed moved to Tracked Dec 2, [decision 3.18](../decisions.md)). How to run it: [`evals/README.md`](../../evals/README.md).
 
 ## Two steps to "ready"
 1. **The eval set passes this bar.** That makes the engine ready for a pilot, not proven for everyone: about 20 cases find problems, they don't prove their absence.
@@ -28,7 +28,7 @@
 Non-obviousness for everyone else · range within a set · repeats across readers (flag any book picked for 3 or more different readers) · cost per request.
 
 ## Making the thresholds mean something
-- **Beat a simple baseline.** The same profiles also go through plain "ask Claude for 3 books" (no catalogs, no engine). If the engine doesn't clearly beat it on relevance, it isn't ready, whatever its absolute scores. "Clearly" means at least 10 percentage points more picks rated good or better.
+- **Beat a simple baseline.** The same profiles also go through plain "ask Claude for 3 books" (no catalogs, no engine). If the engine doesn't clearly beat it on relevance, it isn't ready, whatever its absolute scores. "Clearly" means at least 10 percentage points more picks rated good or better. The scorecard now shows this difference with its 90% range and per-reader split; whether "10 points" stands is settled with stage 8's margin, from a noise check ([decision 3.20](../decisions.md)).
 - **Every segment, not just the average.** The bar must hold for each doorway (loved · feeling · ingredient · moment · surprise) and reader type; an average can hide a failing doorway. Every failed pick is read.
 - **Repeat runs.** Each case runs 2–3 times; a pass must hold across runs. A gate miss is rerun to confirm before acting on it.
 - **Tied to real readers.** After the pilot, check whether eval scores predicted what readers felt; if they didn't, the bar is adjusted, with the change logged.

@@ -30,8 +30,11 @@ function picksHtml(c: ScoredCase): string {
     .join("")}</div>`;
 }
 
-export function reviewPage(args: { title: string; rows: Row[]; engineRuns: ScoredRun[]; baseline?: ScoredRun; briefs: Record<string, string>; calibration?: string; agreement?: string }): string {
+export function reviewPage(args: { title: string; rows: Row[]; engineRuns: ScoredRun[]; baseline?: ScoredRun; briefs: Record<string, string>; calibration?: string; agreement?: string; summaries?: string[][] }): string {
   const { rows, engineRuns, baseline, briefs } = args;
+  // The plain-words comparisons (D2): folded away with the scorecard, so they don't steer the gut
+  // check, and listed first once it's opened.
+  const summaries = (args.summaries ?? []).map(([head, ...lines]) => `<div class="sum"><b>${esc(head)}</b><ul>${lines.map((l) => `<li>${esc(l.replace(/^- /, ""))}</li>`).join("")}</ul></div>`).join("");
   const table = `<table><tr><th></th><th>Pass mark</th>${engineRuns.map((r) => `<th>${esc(r.name)}</th>`).join("")}</tr>${rows
     .map((r) => `<tr><td><span class="g">${esc(r.group)}</span> ${esc(r.name)}</td><td>${esc(r.mark)}</td>${r.values.map((v, i) => `<td>${badge(r.pass[i])} ${esc(v)}</td>`).join("")}</tr>`)
     .join("")}</table>`;
@@ -61,11 +64,12 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 .t{font-weight:600}.a{color:var(--mut);font-size:13px}.c{font-size:14px;margin-top:4px}.score{display:none;font-size:13px;margin-top:6px;padding-left:8px;border-left:3px solid var(--line)}
 body.show .score{display:block}.v{font-weight:600}.v.fail,.v.no{color:var(--no)}.v.pass,.v.yes{color:var(--ok)}pre{white-space:pre-wrap;font-size:12px;color:var(--mut)}
 details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:13px}.err{color:var(--no)}label{font-size:14px}.note{color:var(--mut);font-size:13px}
-details.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}details.card>summary{font-size:16px;color:var(--fg);font-weight:600}
+details.card{margin-bottom:12px}.sum{margin:10px 0}.sum ul{margin:4px 0 0;padding-left:20px}details.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}details.card>summary{font-size:16px;color:var(--fg);font-weight:600}
 </style></head><body><h1>${esc(args.title)}</h1>
 <p class="note">Read the readers and their picks first: does anything look like a great find, or way off? The scores and the scorecard are folded away so they don't steer your first look.</p>
 <label><input type="checkbox" onchange="document.body.classList.toggle('show',this.checked)"> Show scores and judge reasons</label>
 ${readers}
+${summaries ? `<details class="card"><summary>What changed between runs, in plain words (open after your gut check)</summary>${summaries}</details>` : ""}
 <details class="card"><summary>Scorecard (open after your gut check)</summary><p class="note">${esc(args.calibration ?? "Judge calibration: not run")} · ${esc(args.agreement ?? "Second judge: not run")}</p>${table}</details>
 </body></html>`;
 }
