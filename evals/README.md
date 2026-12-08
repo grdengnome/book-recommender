@@ -42,7 +42,7 @@ After a run, the judge scores it against the [readiness bar](../docs/quality/rea
 
 ```
 node --env-file=.env.local --import ./tests/support/resolve.mts evals/calibrate.mts                 # once per judge model, about $0.20
-CAL_SET=judge-close-calls REPEAT=2 MAX_USD=1 node --env-file=.env.local --import ./tests/support/resolve.mts evals/calibrate.mts   # the close calls, about $0.60
+CAL_SET=judge-close-calls REPEAT=2 MAX_USD=1 node --env-file=.env.local --import ./tests/support/resolve.mts evals/calibrate.mts   # the close calls, about $0.80
 RUNS=profile-v1-run1.json BASELINE=1 node --env-file=.env.local --import ./tests/support/resolve.mts evals/score.mts
 ```
 
@@ -61,7 +61,7 @@ RUNS=profile-v1-run1.json BASELINE=1 node --env-file=.env.local --import ./tests
 - `score.mts` looks up every pick's catalog facts (Open Library, plus Hardcover's genre and mood tags and reader counts when `HARDCOVER_API_TOKEN` is set; a failed Hardcover lookup shows on the scorecard), has the judge (`evalJudge` slot, Opus 5.5) score each reader, cross-checks `SECOND_JUDGE` readers with the second judge (default 14, about 40 picks, drawn at random from a fixed seed so a rescoring reuses its answers; the line shows agreement adjusted for chance, Cohen's kappa, with its 95% range, and how many of the main judge's weak picks the second judge also caught; pass mark 0.6, decision 3.21), and with `BASELINE=1` runs and scores plain Claude on the same readers. `RUNS` takes several files to score repeat runs side by side; `OUT` names the output. With two or more runs (or `BASELINE=1`), the printout opens with a plain-words comparison of each run against the first (and against plain Claude): readers better, worse and the same, good picks overall, and whether the difference is real or "can't tell yet". The scorecard's "Compared with" row gives the same with its 95% range, from resampling readers 10,000 times (fixed seed, so it's repeatable). Readers count as better or worse by their share of good picks. With fewer than 10 readers scored in both runs, no range or verdict is given ("too few readers to tell"). On the review page the comparison is folded away with the scorecard, after the gut check. `MAX_USD` caps the scoring's new paid calls (default $5; `none` turns it off): past it, scoring stops and saves, and the rerun pays only for the rest. The scorecard prints "$X this scoring". The same cap covers the judge and card-check calls in `calibrate.mts`, `calibrate-cards.mts` and `compare-cards.mts` (not compare-cards' own rewrite calls); a bad `MAX_USD` stops them before anything is paid. A failed catalog lookup or description fetch isn't saved, so a rerun tries it again.
 - It prints the scorecard (safe to paste) and writes `results/<name>-scored.json` and `results/<name>-review.html`: open the review page in the browser for every reader's picks, with scores hidden until you tick "Show scores".
 - The scorecard's "Checks the judge didn't answer" row counts checks the judge skipped (each is still counted as broken or not honoured); the target is 0.
-- About $1 per run of 21 readers for the judge, plus about $1 with the baseline, plus about $0.25 for the second judge's 14 readers.
+- About $1 per run of 21 readers for the judge, plus about $1 with the baseline, plus about $0.75 for the second judge's 14 readers (measured Dec 7; remembered answers are free on a rescore).
 
 ## Case sets
 Each file in `cases/` is one set:

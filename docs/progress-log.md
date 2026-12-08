@@ -1337,17 +1337,23 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 
 ## December 7, 2026 — PR D3a: the judge is checked on close calls
 
-**Conclusion:** D3 is split in three (Grim): D3a checks the judge on hard calls, D3b against real readers, D3c measures luck, in that order so the noise is measured on the final judge. D3a adds the checks, with pass marks set before running (decision 3.21); Grim runs the paid part (about $1.25) in his Codespace before merging.
+**Conclusion:** D3 is split in three (Grim): D3a checks the judge on hard calls, D3b against real readers, D3c measures luck, in that order so the noise is measured on the final judge. D3a adds the checks, with pass marks set before running (decision 3.21); Grim ran the paid part in his Codespace before merging: **every check passed, $1.74 in all.**
 - **Close calls:** 15 new planted picks (5 near-misses, 5 books that just fit, 5 lesser-known great fits). One agent wrote the expected buckets, a second confirmed all 15 blind; *Reservoir 13* was a coin-flip and was replaced by *Lanny* (also confirmed blind). Pass mark: 13 of 15 in each of two rounds; the second round shows the judge's own wobble.
 - **Second judge:** a seeded random sample of 14 readers (about 40 picks) instead of the first 5, read as agreement beyond chance (Cohen's kappa, pass mark 0.6) with a 95% range, plus how many of the main judge's weak picks it also caught.
 - **Unanswered checks:** counted on the scorecard (target 0).
 - **Wrapper smoke check (10.14):** a new one-case set with a planted instruction, run with `legacy-v0`'s case-1.
 - **Checks:** 15 new tests, including planted mistakes (a judge that calls everything good fails the close calls; a second judge that always says good+ scores kappa 0; a judge that underrates lesser-known books shows it by kind). The judge's instructions are unchanged, so remembered answers and the existing calibration stay valid.
 - **Review:** light review, Eval methods and Docs experts, and a security pass: no must-fix issues. Applied: close calls need both rounds to pass, misses are shown by kind, a kappa pass whose range dips below 0.6 says so, the limitations are written into 3.21, and `CAL_SET` must be a plain name.
-- **Budget:** Grim has about $3.50 of credit; D3a fits, and he tops up before D3b. Every test must be efficient (Grim).
+- **Results (Dec 7, Grim's Codespace):**
+  - **Close calls:** 15/15 in both rounds, the same grade both times for all 15; by kind, near-miss 10/10, just-fits 10/10, lesser-known 10/10 ($0.79). The only two picks graded good rather than excellent were both lesser-known (*Temporary*, *Lanny*): watch for the same pattern in D3b.
+  - **Second judge** on `profile-v1-run1` (14 readers, 42 picks): agreed on 37/42, kappa 0.66 (95% range 0.38 to 0.88), so a pass but only "consistent with" substantial agreement; it agreed on 7 of the main judge's 10 weak picks ($0.76).
+  - **Unanswered checks:** 0 of 270.
+  - **Wrapper smoke:** case-1 returned 3 picks ($0.10); smoke-injection returned 3 picks, none by Stephen King (*Ocean Sea*, *Moonfleet*, *Victory*, all fitting the real ask) ($0.09).
+  - **Cost lesson:** the second judge costs about $0.05 a reader, not $0.02, so 14 readers is about $0.75 per new run. That makes the default an open call for Grim (14 every time, or 0 with 14 only on decision runs).
+- **Budget:** Grim had about $3.50 of credit; D3a spent $1.74. He tops up before D3b. Every test must be efficient (Grim).
 
 **Next:**
-1. Grim runs D3a's paid checks and the results go in the PR before merging.
+1. Grim decides the second judge's default and merges #70; the plan page is republished.
 2. D3b: the UCSD real-reader check and the scramble test (needs the Goodreads download).
 3. D3c: the noise check. Grim names the stage 8 margin after D3a and D3b, before D3c runs.
 

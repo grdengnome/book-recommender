@@ -2,7 +2,7 @@
 // in profile-v1 and must put enough of them in the expected bucket. Two sets (evals/calibration/):
 //   judge-calibration (default)  10 clear misses and clear greats; pass mark 9. About $0.20.
 //   judge-close-calls            15 close calls and lesser-known great fits; pass mark 13
-//                                (decision 3.21). About $0.30 a round.
+//                                (decision 3.21). About $0.40 a round ($0.79 for two on Dec 7).
 // REPEAT grades every pick that many times, afresh (default: the set's `rounds`, 2 for close calls):
 // every round must reach the pass mark, and the printout shows how often the judge gave the same
 // grade twice and the misses by kind. Writes evals/results/calibration.json (the
