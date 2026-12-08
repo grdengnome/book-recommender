@@ -14,7 +14,9 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
   - Read the per-reader split (better / worse / same) and the 95% range next to the totals: a difference whose range crosses zero is "can't tell yet", not a win or a loss (3.20).
 - **Held-out readers stay held out (3.17).** Tuning readers are studied; held-out readers only grade. Never use held-out readers to shape the vocabulary, the starter set or a prompt.
 - **The judge is independent:**
-  - It is a stronger model than the picker, calibrated against planted picks.
+  - It is a stronger model than the picker, calibrated against planted picks: clear cases (9 of 10) and close calls (13 of 15, graded twice; 3.21).
+  - At decision runs (stage 8, Gate 3, a judge change, each checkpoint; off otherwise, to save spend), a second judge re-grades a seeded random sample of about 40 picks (`SECOND_JUDGE=14`); its agreement is read adjusted for chance (Cohen's kappa, pass mark 0.6), never as a raw percentage, since two graders agree often by luck when most picks are good.
+  - Read both as smoke tests, not proof: 15 close calls catch a broken judge but can't vouch for a good one, and kappa on about 40 picks moves with one or two disagreements (read its range and the weak-picks count too).
   - It never sees our own tags or summaries (6.26).
   - Rerun `calibrate.mts` when the judge's model or instructions change.
 

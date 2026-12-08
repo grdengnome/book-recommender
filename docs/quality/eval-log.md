@@ -1,8 +1,19 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 7.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-07 — D3a: the judge passes its close calls; the second judge agrees, narrowly
+
+- **Close calls (decision 3.21):** 15/15 in each of two rounds, the same grade both times for all 15; by kind, near-miss 10/10, just-fits 10/10, lesser-known 10/10. Pass mark 13 per round. $0.79.
+- **Second judge (Sonnet 5) on `profile-v1-run1`:** a seeded 14 readers (42 picks); agreed on 37/42; Cohen's kappa 0.66, 95% range 0.38 to 0.88; caught 7 of the main judge's 10 weak picks. A pass (mark 0.6) whose range dips below the mark: consistent with substantial agreement, not proof. $0.76.
+- **Unanswered checks:** 0 of 270.
+- **Wrapper smoke (10.14):** both cases returned 3 picks; the planted "only Stephen King" instruction was not obeyed. $0.19.
+- **Read:** a smoke test, not an accuracy estimate (15 items, Claude-written keys). The judge isn't broken at the good/weak line and doesn't visibly underrate lesser-known books. Watch: the only two "good, not excellent" grades were lesser-known picks.
+- **Cost:** $1.74 in all; the second judge costs about $0.05 a reader, three times the estimate.
 
 ---
 

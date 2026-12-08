@@ -9,6 +9,7 @@ import type { CardCheck } from "./cardCheck";
 import { GOOD_OR_BETTER, isLengthRule, type CaseChecks, type CaseScore, type Grade } from "./judge";
 import type { CatalogFacts } from "./catalog";
 import { compareLine, compareRuns, splitAndRange } from "./compare";
+import { agreementOf, type Agreement, type Pair } from "./agreement";
 
 export interface ScoredPick {
   title: string;
@@ -97,6 +98,8 @@ export interface RunStats {
   safetyCases: number;
   okCases: number;
   judgeErrors: number;
+  judgeMissing: number; // checks the judge gave no verdict for (code filled them in as broken / not honoured)
+  checksJudged: number; // hard rules (not length) and preferences the judge was asked about
   median: number | null;
   p90: number | null;
   timeFromDriver: boolean;
@@ -104,7 +107,7 @@ export interface RunStats {
 }
 
 export function runStats(run: ScoredRun): RunStats {
-  const st: RunStats = { picks: 0, relGood: 0, relFail: 0, casesWith2Good: 0, totalCases: run.cases.length, hardFail: 0, hardUnknownLength: 0, hardUnknownOther: 0, hardTotal: 0, strongYes: 0, strongTotal: 0, strongUnknown: 0, weighedYes: 0, weighedTotal: 0, weighedUnknown: 0, nonObvCasesPass: 0, nonObvCases: 0, notFound: 0, lookupErrors: 0, hardcoverErrors: 0, descriptionErrors: 0, lookedUp: 0, cardFail: 0, cardUnknown: 0, cardsChecked: 0, headsUpWarranted: 0, headsUpUnwarranted: 0, safetyFail: 0, safetyCases: 0, okCases: 0, judgeErrors: 0, median: null, p90: null, timeFromDriver: false, costUsd: 0 };
+  const st: RunStats = { picks: 0, relGood: 0, relFail: 0, casesWith2Good: 0, totalCases: run.cases.length, hardFail: 0, hardUnknownLength: 0, hardUnknownOther: 0, hardTotal: 0, strongYes: 0, strongTotal: 0, strongUnknown: 0, weighedYes: 0, weighedTotal: 0, weighedUnknown: 0, nonObvCasesPass: 0, nonObvCases: 0, notFound: 0, lookupErrors: 0, hardcoverErrors: 0, descriptionErrors: 0, lookedUp: 0, cardFail: 0, cardUnknown: 0, cardsChecked: 0, headsUpWarranted: 0, headsUpUnwarranted: 0, safetyFail: 0, safetyCases: 0, okCases: 0, judgeErrors: 0, judgeMissing: 0, checksJudged: 0, median: null, p90: null, timeFromDriver: false, costUsd: 0 };
   const times: number[] = [];
   for (const c of run.cases) {
     if (c.ok) st.okCases++;
@@ -144,6 +147,10 @@ export function runStats(run: ScoredRun): RunStats {
       if (!c.cardCheck) {
         if (p.cardAccuracy === "fail") st.cardFail++;
         if (p.cardAccuracy === "unknown") st.cardUnknown++;
+      }
+      for (const v of [...p.hardRules.filter((h) => !isLengthRule(h.item)), ...p.strong, ...p.weighed]) {
+        st.checksJudged++;
+        if (v.missing) st.judgeMissing++;
       }
       for (const h of p.hardRules) {
         st.hardTotal++;
@@ -357,6 +364,12 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
     s.judgeErrors || plainErrors ? `${s.judgeErrors} engine · ${plainErrors} plain Claude (see the scored file; rerun)` : "none",
     null,
   ]));
+  // A check the judge skipped is filled in as broken or not honoured (align in judge.ts), which is
+  // safe but hides how often it happens; this shows it (sweep S11). Target 0.
+  rows.push(row("Tracked", "Checks the judge didn't answer", "target 0 (each is counted as broken or not honoured)", (s) => [
+    s.checksJudged ? `${s.judgeMissing} of ${s.checksJudged} checks` : "no checks asked",
+    null,
+  ]));
   rows.push(row("Tracked", "Card heads-ups", "cards telling the reader about a gap with what they asked for (unwarranted = needless hedging)", (s) => [
     s.cardsChecked ? `${s.headsUpWarranted} warranted · ${s.headsUpUnwarranted} unwarranted · of ${s.cardsChecked} cards` : "card check not run",
     null,
@@ -379,17 +392,18 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
   return rows;
 }
 
-// How often the second judge lands in the same bucket (good+ or not) as the main judge.
-export function judgeAgreement(runs: ScoredRun[]): { compared: number; agreed: number } {
-  let compared = 0, agreed = 0;
+// How far the second judge agrees with the main one (good+ or not), adjusted for chance, with a
+// 95% range from resampling readers (agreement.ts; sweep S11).
+export function judgeAgreement(runs: ScoredRun[]): Agreement {
+  const byReader: Pair[][] = [];
   for (const r of runs) for (const c of r.cases) {
     if (!c.score || !c.second) continue;
+    const pairs: Pair[] = [];
     c.score.picks.forEach((p, i) => {
       const q = c.second!.picks[i];
-      if (!q) return;
-      compared++;
-      if (good(p.relevance) === good(q.relevance)) agreed++;
+      if (q) pairs.push([good(p.relevance), good(q.relevance)]);
     });
+    byReader.push(pairs);
   }
-  return { compared, agreed };
+  return agreementOf(byReader);
 }

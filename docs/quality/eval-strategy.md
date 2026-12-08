@@ -47,7 +47,7 @@ Cheap checks run constantly; expensive ones run when they matter.
 **Visuals:** cover matching (right book, right edition, faithful upscale) and illustration consistency, judged blind (the image bake-off).
 
 ## Keeping judges honest
-Wherever a model scores outputs, we check it against people. The pick judge will be calibrated against real readers' after-reading ratings (the UCSD Book Graph, evaluation only; built in PR D, [decision 3.19](../decisions.md)); until then, only the planted-pick calibration set checks it. Other judges (card text, typed answers) are checked against Grim's blind read of a sample. The friend test is the final check. A judge that hasn't been checked against people is just Claude grading Claude.
+Wherever a model scores outputs, we check it against people. The pick judge will be calibrated against real readers' after-reading ratings (the UCSD Book Graph, evaluation only; built in PR D, [decision 3.19](../decisions.md)); until then, the planted-pick calibration sets check it: clear cases, and close calls graded twice (decision 3.21). Other judges (card text, typed answers) are checked against Grim's blind read of a sample. The friend test is the final check. A judge that hasn't been checked against people is just Claude grading Claude.
 
 ## Sequence
 Each piece is built alongside the work it measures:

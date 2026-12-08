@@ -9,7 +9,9 @@
 // Settings:
 //   RUNS=profile-v1-run1.json,profile-v1-run2.json   results files in evals/results/ (required)
 //   BASELINE=1        also run and score plain Claude on the same readers
-//   SECOND_JUDGE=5    cross-check this many readers with the second judge (default 5; 0 = off)
+//   SECOND_JUDGE=14   cross-check this many readers with the second judge, drawn at random from a
+//                     fixed seed (default 0 = off; 14, about 40 picks, at decision runs: stage 8,
+//                     Gate 3, a judge change, each checkpoint; decision 3.21). About $0.05 a reader
 //   REFRESH_FACTS=1   look every book up in the catalogs again instead of reusing saved facts
 //   NO_CACHE=1        ask the judge afresh instead of reusing remembered answers (to measure its
 //                     randomness); by default an identical question is answered from evals/results/cache/
@@ -32,6 +34,8 @@ import { JUDGE_VERSION, judgeCase, type CaseChecks } from "./judge/judge";
 import { plainClaudePicks } from "./judge/baseline";
 import { checkCards } from "./judge/cardCheck";
 import { judgeAgreement, scorecard, type ScoredCase, type ScoredRun } from "./judge/scorecard";
+import { agreementLine, sampleReaders, SECOND_JUDGE_DEFAULT } from "./judge/agreement";
+import { calibrationLine, resultFile, type CalibrationResult } from "./judge/calibration";
 import { reviewPage } from "./judge/review";
 import { StopScoringError } from "./judge/errors";
 import { scoringLimit, spendSummary } from "./judge/spend";
@@ -86,7 +90,8 @@ if (!runFiles.length) throw new Error("Set RUNS to one or more results files in 
 // itself (and answer from the same remembered verdicts), so it's skipped then.
 const sameJudge = modelFor("evalSecondJudge") === modelFor("evalJudge");
 if (sameJudge) console.warn("Second judge skipped: it's set to the same model as the judge");
-const secondN = sameJudge ? 0 : Number(process.env.SECOND_JUDGE ?? 5);
+const secondN = sameJudge ? 0 : Number(process.env.SECOND_JUDGE ?? SECOND_JUDGE_DEFAULT);
+if (!Number.isInteger(secondN) || secondN < 0) throw new Error(`SECOND_JUDGE must be a whole number of readers, 0 or more (got "${process.env.SECOND_JUDGE}")`);
 const out = process.env.OUT || runFiles[0].split("+")[0].replace(/\.json$/, "");
 
 // A run can combine files with "+": later files replace earlier ones reader by reader, e.g.
@@ -118,7 +123,10 @@ async function scoreEngineRun(name: string, results: RunResult[]): Promise<Score
     console.warn(`[${name}] skipping ${r.id}: not in case set ${setName} (an older results file?)`);
     return false;
   });
-  const scored = await pool(known, 3, async (r, i): Promise<ScoredCase> => {
+  // The second judge's readers: a seeded random sample of the readers with picks (sweep S11), the
+  // same every scoring, so remembered answers are reused.
+  const secondIds = sampleReaders(known.filter((r) => r.picks?.length).map((r) => r.id), secondN);
+  const scored = await pool(known, 3, async (r): Promise<ScoredCase> => {
     const def = byId.get(r.id)!;
     const checks = def.checks ?? NO_CHECKS;
     const enginePicks = r.picks ?? [];
@@ -143,7 +151,7 @@ async function scoreEngineRun(name: string, results: RunResult[]): Promise<Score
     const judgePicks = picks.map((p, k) => ({ ...p, card: enginePicks[k].why ?? "" }));
     try {
       base.score = await judgeCase({ brief: briefOf(def), checks, picks: judgePicks });
-      if (secondN > 0 && i < secondN) base.second = await judgeCase({ brief: briefOf(def), checks, picks: judgePicks, job: "evalSecondJudge" });
+      if (secondIds.has(r.id)) base.second = await judgeCase({ brief: briefOf(def), checks, picks: judgePicks, job: "evalSecondJudge" });
       // The card check reads each whole card (hook, why, angle, mood word), engine picks only.
       if (enginePicks.every((p) => p.hook && p.why)) {
         base.cardCheck = await checkCards(briefOf(def), picks.map((p, k) => ({
@@ -184,23 +192,21 @@ async function scoreBaseline(ids: Set<string>): Promise<ScoredRun> {
   return { name: "plain Claude", kind: "baseline", set: setName, cases: scored };
 }
 
-const calPath = path.join(RESULTS, "calibration.json");
-const cal = existsSync(calPath) ? (JSON.parse(readFileSync(calPath, "utf8")) as { correct: number; total: number; passed: boolean; model: string; judgeVersion?: string }) : null;
 const judgeModel = modelFor("evalJudge");
-const calibration = !cal
-  ? "Judge calibration: not run (run evals/calibrate.mts first)"
-  : cal.model !== judgeModel
-    ? `Judge calibration: STALE (calibrated ${cal.model}, judging with ${judgeModel}; rerun evals/calibrate.mts)`
-    : cal.judgeVersion !== JUDGE_VERSION
-      ? "Judge calibration: STALE (the judge's instructions changed since it was calibrated; rerun evals/calibrate.mts)"
-      : `Judge calibration: ${cal.correct}/${cal.total} (${cal.passed ? "passed" : "FAILED: don't trust these scores"}, ${cal.model})`;
+const readCal = (set: string): CalibrationResult | null => {
+  const p = path.join(RESULTS, resultFile(set));
+  return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as CalibrationResult) : null;
+};
+const calibration = [
+  calibrationLine("Judge calibration", readCal("judge-calibration"), judgeModel, JUDGE_VERSION, "run evals/calibrate.mts"),
+  calibrationLine("Close calls", readCal("judge-close-calls"), judgeModel, JUDGE_VERSION, "run evals/calibrate.mts with CAL_SET=judge-close-calls REPEAT=2"),
+].join(" · ");
 
 const engineRuns: ScoredRun[] = [];
 let baseline: ScoredRun | undefined;
 function save() {
   const rows = scorecard(engineRuns, baseline);
-  const agree = judgeAgreement(engineRuns);
-  const agreement = agree.compared ? `Second judge (${modelFor("evalSecondJudge")}) agreed on ${agree.agreed}/${agree.compared} picks (good+ or not)` : "Second judge: not run";
+  const agreement = agreementLine(judgeAgreement(engineRuns), modelFor("evalSecondJudge"));
   writeFileSync(path.join(RESULTS, `${out}-scored.json`), JSON.stringify({ engineRuns, baseline, rows, calibration, agreement }, null, 2));
   writeFileSync(path.join(RESULTS, `${out}-review.html`), reviewPage({ title: `Readiness: ${setName}`, rows, engineRuns, baseline, briefs, calibration, agreement, summaries: comparisonSummaries(engineRuns, baseline) }));
   return { rows, agreement };
