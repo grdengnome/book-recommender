@@ -10,7 +10,8 @@
 //   RUNS=profile-v1-run1.json,profile-v1-run2.json   results files in evals/results/ (required)
 //   BASELINE=1        also run and score plain Claude on the same readers
 //   SECOND_JUDGE=14   cross-check this many readers with the second judge, drawn at random from a
-//                     fixed seed (default 14, about 40 picks; 0 = off; decision 3.21)
+//                     fixed seed (default 0 = off; 14, about 40 picks, at decision runs: stage 8,
+//                     Gate 3, a judge change, each checkpoint; decision 3.21). About $0.05 a reader
 //   REFRESH_FACTS=1   look every book up in the catalogs again instead of reusing saved facts
 //   NO_CACHE=1        ask the judge afresh instead of reusing remembered answers (to measure its
 //                     randomness); by default an identical question is answered from evals/results/cache/
@@ -33,7 +34,7 @@ import { JUDGE_VERSION, judgeCase, type CaseChecks } from "./judge/judge";
 import { plainClaudePicks } from "./judge/baseline";
 import { checkCards } from "./judge/cardCheck";
 import { judgeAgreement, scorecard, type ScoredCase, type ScoredRun } from "./judge/scorecard";
-import { agreementLine, sampleReaders, SECOND_JUDGE_READERS } from "./judge/agreement";
+import { agreementLine, sampleReaders, SECOND_JUDGE_DEFAULT } from "./judge/agreement";
 import { calibrationLine, resultFile, type CalibrationResult } from "./judge/calibration";
 import { reviewPage } from "./judge/review";
 import { StopScoringError } from "./judge/errors";
@@ -89,7 +90,7 @@ if (!runFiles.length) throw new Error("Set RUNS to one or more results files in 
 // itself (and answer from the same remembered verdicts), so it's skipped then.
 const sameJudge = modelFor("evalSecondJudge") === modelFor("evalJudge");
 if (sameJudge) console.warn("Second judge skipped: it's set to the same model as the judge");
-const secondN = sameJudge ? 0 : Number(process.env.SECOND_JUDGE ?? SECOND_JUDGE_READERS);
+const secondN = sameJudge ? 0 : Number(process.env.SECOND_JUDGE ?? SECOND_JUDGE_DEFAULT);
 if (!Number.isInteger(secondN) || secondN < 0) throw new Error(`SECOND_JUDGE must be a whole number of readers, 0 or more (got "${process.env.SECOND_JUDGE}")`);
 const out = process.env.OUT || runFiles[0].split("+")[0].replace(/\.json$/, "");
 

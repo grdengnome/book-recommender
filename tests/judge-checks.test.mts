@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agreementLine, agreementOf, cohensKappa, KAPPA_BAR, sampleReaders, SECOND_JUDGE_READERS, type Pair } from "../evals/judge/agreement";
+import { agreementLine, agreementOf, cohensKappa, KAPPA_BAR, sampleReaders, SECOND_JUDGE_DEFAULT, SECOND_JUDGE_READERS, type Pair } from "../evals/judge/agreement";
 import { calibrationLine, inBucket, passMark, requiredRounds, resultFile, summarize, validSetName, type CalibrationSet } from "../evals/judge/calibration";
 import { align, type CaseScore, type Grade, type PickScore } from "../evals/judge/judge";
 import { judgeAgreement, scorecard, type ScoredCase } from "../evals/judge/scorecard";
@@ -192,7 +192,9 @@ test("too few readers gives kappa without a range; no second judge says not run"
   assert.equal(few.kappa, 1);
   assert.equal(few.low, null);
   assert.match(agreementLine(few, "s"), /too few readers for a range/);
-  assert.equal(agreementLine(agreementOf([]), "s"), "Second judge: not run");
+  // Off by default; the line says how to turn it on for a decision run (Grim, Dec 7).
+  assert.equal(SECOND_JUDGE_DEFAULT, 0);
+  assert.equal(agreementLine(agreementOf([]), "s"), "Second judge: not run (for decision runs, set SECOND_JUDGE=14)");
   const oneBucket = agreementOf(readerPairs(12, (): Pair => [true, true]));
   assert.equal(oneBucket.passed, null);
   assert.match(agreementLine(oneBucket, "s"), /can't compute .* · no weak picks to compare · pass mark not measurable/);

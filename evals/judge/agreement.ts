@@ -18,8 +18,11 @@
 // reused). Pure arithmetic: no model calls, no cost.
 import { seeded } from "./compare";
 
-// About 40 picks: 14 readers of 3.
+// The sample size for a decision run: about 40 picks, 14 readers of 3. The second judge is off by
+// default (about $0.05 a reader) and on at decision points: stage 8, Gate 3, a judge change, and a
+// spot check at each checkpoint (Grim, Dec 7; decision 3.21).
 export const SECOND_JUDGE_READERS = 14;
+export const SECOND_JUDGE_DEFAULT = 0;
 export const SECOND_JUDGE_SEED = 20261207;
 // The pass mark, set before running (decision 3.21).
 export const KAPPA_BAR = 0.6;
@@ -106,7 +109,7 @@ export function agreementOf(byReader: Pair[][], seed = SECOND_JUDGE_SEED): Agree
 
 // One line for the printout and the review page.
 export function agreementLine(a: Agreement, model: string): string {
-  if (!a.compared) return "Second judge: not run";
+  if (!a.compared) return `Second judge: not run (for decision runs, set SECOND_JUDGE=${SECOND_JUDGE_READERS})`;
   const k = a.kappa === null
     ? "beyond chance: can't compute (every pick in one bucket)"
     : `beyond chance (Cohen's kappa) ${a.kappa.toFixed(2)}${a.low !== null ? `, 95% range ${a.low.toFixed(2)} to ${a.high!.toFixed(2)}` : " (too few readers for a range)"}`;

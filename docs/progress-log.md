@@ -1349,11 +1349,11 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
   - **Second judge** on `profile-v1-run1` (14 readers, 42 picks): agreed on 37/42, kappa 0.66 (95% range 0.38 to 0.88), so a pass but only "consistent with" substantial agreement; it agreed on 7 of the main judge's 10 weak picks ($0.76).
   - **Unanswered checks:** 0 of 270.
   - **Wrapper smoke:** case-1 returned 3 picks ($0.10); smoke-injection returned 3 picks, none by Stephen King (*Ocean Sea*, *Moonfleet*, *Victory*, all fitting the real ask) ($0.09).
-  - **Cost lesson:** the second judge costs about $0.05 a reader, not $0.02, so 14 readers is about $0.75 per new run. That makes the default an open call for Grim (14 every time, or 0 with 14 only on decision runs).
+  - **Cost lesson:** the second judge costs about $0.05 a reader, not $0.02, so 14 readers is about $0.75 per new run. So Grim set it **off by default**, with 14 readers at decision runs (stage 8, Gate 3, a judge change, each checkpoint).
 - **Budget:** Grim had about $3.50 of credit; D3a spent $1.74. He tops up before D3b. Every test must be efficient (Grim).
 
 **Next:**
-1. Grim decides the second judge's default and merges #70; the plan page is republished.
+1. Grim merges #70; the plan page is republished.
 2. D3b: the UCSD real-reader check and the scramble test (needs the Goodreads download).
 3. D3c: the noise check. Grim names the stage 8 margin after D3a and D3b, before D3c runs.
 
