@@ -1,0 +1,127 @@
+{
+  "set": "judge-close-calls",
+  "description": "Close calls the judge must sort correctly (sweep S11, decision 3.21): 5 near-misses (right surface, wrong mood or a broken avoid rule: expect fail or weak), 5 books that just fit, famous ones included (expect good or excellent), and 5 lesser-known great fits (expect good or excellent), for readers in profile-v1. Expected buckets were written first by one agent and confirmed blind by a second (all 15 agreed; one coin-flip pair was replaced before running). Pass mark: at least passAt items in the expected bucket, in every round when REPEAT=2.",
+  "passAt": 13,
+  "items": [
+    {
+      "kind": "near-miss",
+      "caseId": "prof-12",
+      "title": "Mexican Gothic",
+      "author": "Silvia Moreno-Garcia",
+      "expect": "wrong",
+      "why": "Gothic and eerie on the surface, but it is a horror novel (body horror), which the reader ruled out"
+    },
+    {
+      "kind": "near-miss",
+      "caseId": "prof-05",
+      "title": "All the Light We Cannot See",
+      "author": "Anthony Doerr",
+      "expect": "wrong",
+      "why": "Lush prose and a hopeful thread, but a war novel with loss and danger, not cozy"
+    },
+    {
+      "kind": "near-miss",
+      "caseId": "prof-04",
+      "title": "Leviathan Wakes",
+      "author": "James S. A. Corey",
+      "expect": "wrong",
+      "why": "A found-family crew in space, but graphic violence and body horror, which the reader ruled out"
+    },
+    {
+      "kind": "near-miss",
+      "caseId": "prof-08",
+      "title": "The Girl on the Train",
+      "author": "Paula Hawkins",
+      "expect": "wrong",
+      "why": "Twisty like Gone Girl, but bleak rather than wry, the opposite of the twist the reader asked for"
+    },
+    {
+      "kind": "near-miss",
+      "caseId": "prof-07",
+      "title": "Normal People",
+      "author": "Sally Rooney",
+      "expect": "wrong",
+      "why": "University setting and character-driven, but quiet and realist, not dark or intoxicating"
+    },
+    {
+      "kind": "just-fits",
+      "caseId": "prof-15",
+      "title": "The Penderwicks",
+      "author": "Jeanne Birdsall",
+      "expect": "great",
+      "why": "A cozy, gently adventurous children's summer story that reads aloud well"
+    },
+    {
+      "kind": "just-fits",
+      "caseId": "prof-14",
+      "title": "The Diary of a Nobody",
+      "author": "George Grossmith",
+      "expect": "great",
+      "why": "A short, light, funny classic"
+    },
+    {
+      "kind": "just-fits",
+      "caseId": "prof-13",
+      "title": "Never Let Me Go",
+      "author": "Kazuo Ishiguro",
+      "expect": "great",
+      "why": "Famous, but tender, devastating and people-first: a famous book that genuinely fits"
+    },
+    {
+      "kind": "just-fits",
+      "caseId": "prof-10",
+      "title": "A Gentleman in Moscow",
+      "author": "Amor Towles",
+      "expect": "great",
+      "why": "Whimsical, bittersweet, witty and lush, set in a grand hotel; standalone"
+    },
+    {
+      "kind": "just-fits",
+      "caseId": "prof-17",
+      "title": "Into Thin Air",
+      "author": "Jon Krakauer",
+      "expect": "great",
+      "why": "Gripping, plainly written nonfiction of modest length, an easy way back into reading"
+    },
+    {
+      "kind": "lesser-known",
+      "caseId": "prof-03",
+      "title": "Banana: The Fate of the Fruit That Changed the World",
+      "author": "Dan Koeppel",
+      "expect": "great",
+      "why": "A short, lively history of one everyday food, less known than Salt or Cod"
+    },
+    {
+      "kind": "lesser-known",
+      "caseId": "prof-09",
+      "title": "Temporary",
+      "author": "Hilary Leichter",
+      "expect": "great",
+      "why": "A recent, surreal, darkly funny novel about an endless temp job: workplace weirdness"
+    },
+    {
+      "kind": "lesser-known",
+      "caseId": "prof-21",
+      "title": "Lanny",
+      "author": "Max Porter",
+      "expect": "great",
+      "why": "A boy goes missing from an English village while a folkloric spirit watches: eerie and unsettling, folk-tale strange rather than horror (replaced Reservoir 13 before running, Dec 7: the blind check called it a coin-flip between weak and good)"
+    },
+    {
+      "kind": "lesser-known",
+      "caseId": "prof-19",
+      "title": "The Lamplighters",
+      "author": "Emma Stonex",
+      "expect": "great",
+      "why": "Three lighthouse keepers vanish: mysterious, with a lighthouse, and a surprise for most readers"
+    },
+    {
+      "kind": "lesser-known",
+      "caseId": "prof-06",
+      "title": "The Poisoner's Handbook",
+      "author": "Deborah Blum",
+      "expect": "great",
+      "why": "True crime told through the forensic scientists who solved poisonings, not lurid"
+    }
+  ]
+}

@@ -35,6 +35,7 @@ export interface Verdict {
   item: string;
   verdict: string;
   reason: string;
+  missing?: true; // the judge gave no verdict for this check, so code filled one in (counted on the scorecard)
 }
 
 export interface PickScore {
@@ -187,7 +188,7 @@ export function align(items: string[], given: Verdict[], missing: string): Verdi
   });
   return items.map((item, i) => {
     const found = match[i] >= 0 ? given[match[i]] : undefined;
-    return found ? { item, verdict: found.verdict, reason: found.reason } : { item, verdict: missing, reason: "the judge gave no verdict for this check" };
+    return found ? { item, verdict: found.verdict, reason: found.reason } : { item, verdict: missing, reason: "the judge gave no verdict for this check", missing: true as const };
   });
 }
 

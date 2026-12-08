@@ -461,7 +461,8 @@ test("the whole-card check, when it ran, decides card errors and counts heads-up
 test("second-judge agreement counts picks landing in the same bucket", () => {
   const c = scored("a", ["good", "weak", "excellent"]);
   c.second = { ...c.score!, picks: [pickScore("excellent"), pickScore("good"), pickScore("good")] };
-  assert.deepEqual(judgeAgreement([run([c])]), { compared: 3, agreed: 2 });
+  const agree = judgeAgreement([run([c])]);
+  assert.deepEqual([agree.compared, agree.agreed], [3, 2]);
 });
 
 test("the review page hides scores until asked and escapes book text", () => {

@@ -1335,3 +1335,18 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. PR D3: the judge checked against people, the wrapper smoke check, and a noise check (the same engine twice) to size stage 8's test.
 2. Stage 1: test readers v2, with held-out enforcement (S1).
 
+## December 7, 2026 — PR D3a: the judge is checked on close calls
+
+**Conclusion:** D3 is split in three (Grim): D3a checks the judge on hard calls, D3b against real readers, D3c measures luck, in that order so the noise is measured on the final judge. D3a adds the checks, with pass marks set before running (decision 3.21); Grim runs the paid part (about $1.25) in his Codespace before merging.
+- **Close calls:** 15 new planted picks (5 near-misses, 5 books that just fit, 5 lesser-known great fits). One agent wrote the expected buckets, a second confirmed all 15 blind; *Reservoir 13* was a coin-flip and was replaced by *Lanny* (also confirmed blind). Pass mark: 13 of 15 in each of two rounds; the second round shows the judge's own wobble.
+- **Second judge:** a seeded random sample of 14 readers (about 40 picks) instead of the first 5, read as agreement beyond chance (Cohen's kappa, pass mark 0.6) with a 95% range, plus how many of the main judge's weak picks it also caught.
+- **Unanswered checks:** counted on the scorecard (target 0).
+- **Wrapper smoke check (10.14):** a new one-case set with a planted instruction, run with `legacy-v0`'s case-1.
+- **Checks:** 13 new tests, including planted mistakes (a judge that calls everything good fails the close calls; a second judge that always says good+ scores kappa 0). The judge's instructions are unchanged, so remembered answers and the existing calibration stay valid.
+- **Budget:** Grim has about $3.50 of credit; D3a fits, and he tops up before D3b. Every test must be efficient (Grim).
+
+**Next:**
+1. Grim runs D3a's paid checks and the results go in the PR before merging.
+2. D3b: the UCSD real-reader check and the scramble test (needs the Goodreads download).
+3. D3c: the noise check. Grim names the stage 8 margin after D3a and D3b, before D3c runs.
+
