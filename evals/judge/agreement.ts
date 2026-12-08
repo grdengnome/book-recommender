@@ -6,11 +6,16 @@
 //   seed always picks the same readers, so a rescoring reuses remembered answers and costs nothing.
 // - agreement adjusted for chance (Cohen's kappa). If 85% of picks are good+, two graders that
 //   guessed would still agree about 75% of the time; kappa counts only the agreement beyond that:
-//   1 is perfect, 0 is no better than chance. 0.6 or more is the usual "substantial agreement".
+//   1 is perfect, 0 is no better than chance. The pass mark, 0.6, sits at the line where "moderate"
+//   becomes "substantial" agreement (Landis and Koch put it at 0.61).
 // - agreement on the weak picks alone. Kappa drops when nearly every pick is good+ (the "kappa
 //   paradox"), so this shows directly whether the second judge also catches the weak ones.
 // A 95% range comes from resampling whole readers (their three picks share one brief), like the
-// comparison range in compare.ts. Pure arithmetic: no model calls, no cost.
+// comparison range in compare.ts. With about 40 picks the range is wide (one or two disagreements
+// can move kappa across 0.6), so a pass whose range dips below the mark reads "consistent with"
+// substantial agreement, not proof of it, and the weak-picks count is the more direct signal. The
+// range covers which readers were sampled, not the judges' own randomness (remembered answers are
+// reused). Pure arithmetic: no model calls, no cost.
 import { seeded } from "./compare";
 
 // About 40 picks: 14 readers of 3.
@@ -106,6 +111,7 @@ export function agreementLine(a: Agreement, model: string): string {
     ? "beyond chance: can't compute (every pick in one bucket)"
     : `beyond chance (Cohen's kappa) ${a.kappa.toFixed(2)}${a.low !== null ? `, 95% range ${a.low.toFixed(2)} to ${a.high!.toFixed(2)}` : " (too few readers for a range)"}`;
   const weak = a.weakByMain ? `agreed on ${a.weakAgreed}/${a.weakByMain} picks the main judge called weak` : "no weak picks to compare";
-  const mark = a.passed === null ? "pass mark not measurable" : a.passed ? `PASS (mark ${KAPPA_BAR})` : `MISS (mark ${KAPPA_BAR})`;
+  const shaky = a.passed && a.low !== null && a.low < KAPPA_BAR ? `; the range dips below it, so consistent with substantial agreement, not proof of it` : "";
+  const mark = a.passed === null ? "pass mark not measurable" : a.passed ? `PASS (mark ${KAPPA_BAR}${shaky})` : `MISS (mark ${KAPPA_BAR})`;
   return `Second judge (${model}, ${a.readers} readers): agreed on ${a.agreed}/${a.compared} picks (good+ or not) · ${k} · ${weak} · ${mark}`;
 }

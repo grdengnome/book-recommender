@@ -12,7 +12,7 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (next: PR D3 in three parts, D3a then D3b then D3c, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
+| Book index build (next: PR D3b then D3c, after D3a's close-call checks, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style | More themes (up to 5) |
 | Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 

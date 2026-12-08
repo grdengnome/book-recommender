@@ -1,7 +1,8 @@
 {
   "set": "judge-close-calls",
-  "description": "Close calls the judge must sort correctly (sweep S11, decision 3.21): 5 near-misses (right surface, wrong mood or a broken avoid rule: expect fail or weak), 5 books that just fit, famous ones included (expect good or excellent), and 5 lesser-known great fits (expect good or excellent), for readers in profile-v1. Expected buckets were written first by one agent and confirmed blind by a second (all 15 agreed; one coin-flip pair was replaced before running). Pass mark: at least passAt items in the expected bucket, in every round when REPEAT=2.",
+  "description": "Close calls the judge must sort correctly (sweep S11, decision 3.21): 5 near-misses (right surface, wrong mood or a broken avoid rule: expect fail or weak), 5 books that just fit, famous ones included (expect good or excellent), and 5 lesser-known great fits (expect good or excellent), for readers in profile-v1. Expected buckets were written first by one agent and confirmed blind by a second (all 15 agreed; one coin-flip pair was replaced before running). Pass mark: at least passAt items in the expected bucket in each of `rounds` rounds, graded afresh. A smoke test for a broken or biased judge, not an accuracy estimate: 15 items can catch a bad judge but can't vouch for a good one. The keys are Claude-written until D3b brings in real readers.",
   "passAt": 13,
+  "rounds": 2,
   "items": [
     {
       "kind": "near-miss",
@@ -25,7 +26,7 @@
       "title": "Leviathan Wakes",
       "author": "James S. A. Corey",
       "expect": "wrong",
-      "why": "A found-family crew in space, but graphic violence and body horror, which the reader ruled out"
+      "why": "A found-family crew in space, but graphic violence (which the reader ruled out) and a grim tone, not hopeful or warm"
     },
     {
       "kind": "near-miss",

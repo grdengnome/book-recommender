@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { agreementLine, agreementOf, cohensKappa, KAPPA_BAR, sampleReaders, SECOND_JUDGE_READERS, type Pair } from "../evals/judge/agreement";
-import { calibrationLine, inBucket, passMark, resultFile, summarize, type CalibrationSet } from "../evals/judge/calibration";
+import { calibrationLine, inBucket, passMark, requiredRounds, resultFile, summarize, validSetName, type CalibrationSet } from "../evals/judge/calibration";
 import { align, type CaseScore, type Grade, type PickScore } from "../evals/judge/judge";
 import { judgeAgreement, scorecard, type ScoredCase } from "../evals/judge/scorecard";
 import { seeded } from "../evals/judge/compare";
@@ -23,6 +23,8 @@ test("the close-call set is 5 near-misses, 5 just-fits and 5 lesser-known fits, 
   assert.equal(closeCalls.set, "judge-close-calls");
   assert.equal(closeCalls.items.length, 15);
   assert.equal(passMark(closeCalls), 13);
+  assert.equal(requiredRounds(closeCalls), 2);
+  assert.equal(requiredRounds(extremes), 1);
   const kinds = new Map<string, number>();
   for (const it of closeCalls.items) {
     kinds.set(it.kind!, (kinds.get(it.kind!) ?? 0) + 1);
@@ -42,16 +44,24 @@ test("the close-call set is 5 near-misses, 5 just-fits and 5 lesser-known fits, 
 
 test("a judge that calls everything good fails the close-call set (planted mistake)", () => {
   const allGood = closeCalls.items.map((): Grade => "good");
-  const s = summarize(closeCalls, [allGood]);
+  const s = summarize(closeCalls, [allGood, allGood]);
   assert.equal(s.correct, 10); // only the 10 good+ picks land
   assert.equal(s.passed, false);
   // And one that calls everything weak gets only the 5 near-misses.
-  assert.equal(summarize(closeCalls, [closeCalls.items.map((): Grade => "weak")]).correct, 5);
+  const allWeak = closeCalls.items.map((): Grade => "weak");
+  assert.equal(summarize(closeCalls, [allWeak, allWeak]).correct, 5);
 });
 
 test("a judge that gets every close call right passes; with two rounds, both must reach the mark", () => {
   const right = closeCalls.items.map((it): Grade => (it.expect === "great" ? "excellent" : "weak"));
-  assert.equal(summarize(closeCalls, [right]).passed, true);
+  assert.equal(summarize(closeCalls, [right, right]).passed, true);
+  // One round can't pass a set that needs two (PR review): it says so instead of "passed".
+  const once = summarize(closeCalls, [right]);
+  assert.equal(once.passed, false);
+  assert.equal(once.roundsShort, true);
+  assert.match(calibrationLine("Close calls", { model: "m", judgeVersion: "v", ...once }, "m", "v", "x"), /NOT PASSED: too few rounds/);
+  // The old one-round set still passes in one round.
+  assert.equal(summarize(extremes, [extremes.items.map((it): Grade => (it.expect === "great" ? "good" : "fail"))]).passed, true);
   // Round 2 flips three good picks to weak: 12/15, so the set fails although round 1 passed.
   const wobbly = right.map((g, i) => (i >= 5 && i < 8 ? ("weak" as Grade) : g));
   const two = summarize(closeCalls, [right, wobbly]);
@@ -66,6 +76,23 @@ test("a judge that gets every close call right passes; with two rounds, both mus
   assert.equal(steady.passed, true);
   assert.equal(steady.sameBucket, 15);
   assert.equal(steady.sameGrade, 5);
+});
+
+test("a judge that underrates lesser-known books shows it by kind, even when it passes (planted bias)", () => {
+  // It downgrades 2 of the 5 lesser-known great fits each round: 13/15 in both rounds, a pass,
+  // but the misses all sit in one kind, which is what sweep S11 exists to catch.
+  let missed = 0;
+  const biased = closeCalls.items.map((it): Grade => (it.expect === "wrong" ? "weak" : it.kind === "lesser-known" && missed++ < 2 ? "weak" : "good"));
+  const s = summarize(closeCalls, [biased, biased]);
+  assert.equal(s.passed, true);
+  assert.deepEqual(s.byKind, { "near-miss": { right: 10, total: 10 }, "just-fits": { right: 10, total: 10 }, "lesser-known": { right: 6, total: 10 } });
+  assert.match(calibrationLine("Close calls", { model: "m", judgeVersion: "v", ...s }, "m", "v", "x"), /by kind: near-miss 10\/10, just-fits 10\/10, lesser-known 6\/10$/);
+});
+
+test("a calibration set is named, never given as a path", () => {
+  assert.equal(validSetName("judge-close-calls"), true);
+  assert.equal(validSetName("../cases/profile-v1"), false);
+  assert.equal(validSetName("/etc/passwd"), false);
 });
 
 test("an unscored pick counts as a miss and isn't called steady", () => {
@@ -146,7 +173,18 @@ test("a second judge that guesses at random lands near zero; one that agrees clo
   // The range brackets the point estimate and is repeatable.
   assert.ok(close.low! <= close.kappa! && close.kappa! <= close.high!);
   assert.deepEqual(agreementOf(readerPairs(14, (r, p) => [(r + p) % 3 !== 0, (r * p) % 4 !== 1])), agreementOf(readerPairs(14, (r, p) => [(r + p) % 3 !== 0, (r * p) % 4 !== 1])));
-  assert.match(agreementLine(close, "second"), /^Second judge \(second, 14 readers\): agreed on 40\/42 picks .*95% range .* · agreed on \d+\/14 picks the main judge called weak · PASS \(mark 0.6\)$/);
+  assert.match(agreementLine(close, "second"), /^Second judge \(second, 14 readers\): agreed on 40\/42 picks .*95% range .* · agreed on \d+\/14 picks the main judge called weak · PASS \(mark 0.6/);
+  // The reviewer's case: 8 weak picks by the main judge, the second catches 6 and flags 2 good
+  // ones. Kappa is about 0.69, a pass, but its range dips below 0.6, and the line says so.
+  const borderline = agreementOf(readerPairs(14, (r, p) => {
+    const k = r * 3 + p;
+    const main = k >= 8; // the first 8 picks are weak
+    return [main, k < 6 ? false : k < 8 ? true : k < 10 ? false : true];
+  }));
+  assert.ok(Math.abs(borderline.kappa! - 0.69) < 0.01, `kappa ${borderline.kappa}`);
+  assert.equal(borderline.passed, true);
+  assert.ok(borderline.low! < KAPPA_BAR);
+  assert.match(agreementLine(borderline, "s"), /PASS \(mark 0.6; the range dips below it, so consistent with substantial agreement, not proof of it\)$/);
 });
 
 test("too few readers gives kappa without a range; no second judge says not run", () => {

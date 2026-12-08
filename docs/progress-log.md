@@ -1342,7 +1342,8 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Second judge:** a seeded random sample of 14 readers (about 40 picks) instead of the first 5, read as agreement beyond chance (Cohen's kappa, pass mark 0.6) with a 95% range, plus how many of the main judge's weak picks it also caught.
 - **Unanswered checks:** counted on the scorecard (target 0).
 - **Wrapper smoke check (10.14):** a new one-case set with a planted instruction, run with `legacy-v0`'s case-1.
-- **Checks:** 13 new tests, including planted mistakes (a judge that calls everything good fails the close calls; a second judge that always says good+ scores kappa 0). The judge's instructions are unchanged, so remembered answers and the existing calibration stay valid.
+- **Checks:** 15 new tests, including planted mistakes (a judge that calls everything good fails the close calls; a second judge that always says good+ scores kappa 0; a judge that underrates lesser-known books shows it by kind). The judge's instructions are unchanged, so remembered answers and the existing calibration stay valid.
+- **Review:** light review, Eval methods and Docs experts, and a security pass: no must-fix issues. Applied: close calls need both rounds to pass, misses are shown by kind, a kappa pass whose range dips below 0.6 says so, the limitations are written into 3.21, and `CAL_SET` must be a plain name.
 - **Budget:** Grim has about $3.50 of credit; D3a fits, and he tops up before D3b. Every test must be efficient (Grim).
 
 **Next:**

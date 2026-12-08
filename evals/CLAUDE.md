@@ -16,6 +16,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
 - **The judge is independent:**
   - It is a stronger model than the picker, calibrated against planted picks: clear cases (9 of 10) and close calls (13 of 15, graded twice; 3.21).
   - A second judge re-grades a seeded random sample of about 40 picks; its agreement is read adjusted for chance (Cohen's kappa, pass mark 0.6), never as a raw percentage, since two graders agree often by luck when most picks are good.
+  - Read both as smoke tests, not proof: 15 close calls catch a broken judge but can't vouch for a good one, and kappa on about 40 picks moves with one or two disagreements (read its range and the weak-picks count too).
   - It never sees our own tags or summaries (6.26).
   - Rerun `calibrate.mts` when the judge's model or instructions change.
 

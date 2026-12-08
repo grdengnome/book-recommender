@@ -3,8 +3,9 @@
 //   judge-calibration (default)  10 clear misses and clear greats; pass mark 9. About $0.20.
 //   judge-close-calls            15 close calls and lesser-known great fits; pass mark 13
 //                                (decision 3.21). About $0.30 a round.
-// REPEAT=2 grades every pick twice, afresh: every round must reach the pass mark, and the printout
-// shows how often the judge gave the same grade twice. Writes evals/results/calibration.json (the
+// REPEAT grades every pick that many times, afresh (default: the set's `rounds`, 2 for close calls):
+// every round must reach the pass mark, and the printout shows how often the judge gave the same
+// grade twice and the misses by kind. Writes evals/results/calibration.json (the
 // default set) or calibration-<set>.json, which the scorecard shows.
 //
 //   node --env-file=.env.local --import ./tests/support/resolve.mts evals/calibrate.mts
@@ -18,7 +19,7 @@ import type { TasteProfile } from "@/lib/contracts/tasteProfile";
 import { lookupFacts } from "./judge/catalog";
 import { StopScoringError } from "./judge/errors";
 import { scoringLimit, spendSummary } from "./judge/spend";
-import { DEFAULT_SET, inBucket, resultFile, summarize, type CalibrationSet } from "./judge/calibration";
+import { DEFAULT_SET, inBucket, requiredRounds, resultFile, summarize, validSetName, type CalibrationSet } from "./judge/calibration";
 
 // A bad MAX_USD or setting stops here, before anything is paid for or any result file is written.
 scoringLimit();
@@ -26,13 +27,15 @@ import { JUDGE_VERSION, judgeCase, type CaseChecks, type Grade } from "./judge/j
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const setName = process.env.CAL_SET || DEFAULT_SET;
-const repeat = Number(process.env.REPEAT ?? 1);
-if (!Number.isInteger(repeat) || repeat < 1 || repeat > 3) throw new Error(`REPEAT must be 1, 2 or 3 (got "${process.env.REPEAT}")`);
+if (!validSetName(setName)) throw new Error(`CAL_SET must be a set name like judge-close-calls (got "${setName}")`);
 const setPath = path.join(HERE, "calibration", `${setName}.json`);
 if (!existsSync(setPath)) throw new Error(`No calibration set "${setName}" in evals/calibration/`);
+const set = JSON.parse(readFileSync(setPath, "utf8")) as CalibrationSet;
+const repeat = Number(process.env.REPEAT ?? requiredRounds(set));
+if (!Number.isInteger(repeat) || repeat < 1 || repeat > 3) throw new Error(`REPEAT must be 1, 2 or 3 (got "${process.env.REPEAT}")`);
+if (repeat < requiredRounds(set)) console.warn(`Note: ${setName} needs ${requiredRounds(set)} rounds to pass; with REPEAT=${repeat} it can't.`);
 // Calibration measures the judge itself, so it always asks afresh, never from remembered answers.
 process.env.NO_CACHE = "1";
-const set = JSON.parse(readFileSync(setPath, "utf8")) as CalibrationSet;
 const { cases } = JSON.parse(readFileSync(path.join(HERE, "cases", "profile-v1.json"), "utf8")) as {
   cases: Array<{ id: string; profile: TasteProfile; checks: CaseChecks }>;
 };
@@ -79,9 +82,11 @@ const s = summarize(set, grades);
 mkdirSync(path.join(HERE, "results"), { recursive: true });
 writeFileSync(
   path.join(HERE, "results", resultFile(setName)),
-  JSON.stringify({ set: setName, model: modelFor("evalJudge"), judgeVersion: JUDGE_VERSION, correct: s.correct, total: s.total, passAt: s.passAt, passed: s.passed, correctByRound: s.correctByRound, sameGrade: s.sameGrade, sameBucket: s.sameBucket, results }, null, 2),
+  JSON.stringify({ set: setName, model: modelFor("evalJudge"), judgeVersion: JUDGE_VERSION, correct: s.correct, total: s.total, passAt: s.passAt, passed: s.passed, roundsShort: s.roundsShort, correctByRound: s.correctByRound, sameGrade: s.sameGrade, sameBucket: s.sameBucket, byKind: s.byKind, results }, null, 2),
 );
 const rounds = repeat > 1 ? ` (rounds: ${s.correctByRound.join(", ")}; every round must reach ${s.passAt})` : ` (pass mark ${s.passAt})`;
-console.log(`\nJudge calibration, ${setName}: ${s.correct}/${s.total}${rounds} ${s.passed ? "PASSED" : "FAILED: don't trust its scores yet"}`);
+const verdict = s.roundsShort ? `NOT PASSED: this set needs ${requiredRounds(set)} rounds` : s.passed ? "PASSED" : "FAILED: don't trust its scores yet";
+console.log(`\nJudge calibration, ${setName}: ${s.correct}/${s.total}${rounds} ${verdict}`);
+if (Object.keys(s.byKind).length > 1) console.log(`Right by kind (all rounds): ${Object.entries(s.byKind).map(([k, v]) => `${k} ${v.right}/${v.total}`).join(" · ")}`);
 if (s.sameGrade !== null) console.log(`Same grade every round: ${s.sameGrade}/${s.total} · same bucket every round: ${s.sameBucket}/${s.total}`);
 console.log(`Spend: ${spendSummary()}`);
