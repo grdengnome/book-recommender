@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseGoodreadsDate, RULES, splitReader, toRating, type Rating } from "../evals/real-readers/qualify";
-import { accuracy, donorFor, knownSplit, pairPoint, PASS, scramble, verdicts, type ReaderGrades } from "../evals/real-readers/score";
-import { buildBrief, hiddenCandidates, judgeSets, readerOrder, type BookMeta } from "../evals/real-readers/sample";
+import { accuracy, baselineAccuracy, donorFor, knownSplit, pairedDifference, pairPoint, PASS, permutationP, scramble, verdicts, type ReaderGrades } from "../evals/real-readers/score";
+import { buildBrief, hiddenCandidates, judgeSets, readerOrder, sameAuthor, sameWork, type BookMeta } from "../evals/real-readers/sample";
 
 const day = (n: number) => Date.UTC(2016, 0, 1) + n * 86_400_000;
 // A reader with 12 early ratings, then later 3 loved and 3 disliked.
@@ -137,7 +137,7 @@ test("hidden candidates are only later 5★ and 1–2★ books, in a repeatable 
 
 test("the brief lists the most recent earlier books by kind and never a hidden book", () => {
   const s = splitReader(reader().map((r, i) => (i < 3 ? { ...r, stars: 5 } : i < 5 ? { ...r, stars: 1 } : r)), RULES.main)!;
-  const meta = new Map<string, BookMeta>([...reader()].map((r) => [r.bookId, { title: `T-${r.bookId}`, author: "A", ratingsCount: 1 }]));
+  const meta = new Map<string, BookMeta>([...reader()].map((r) => [r.bookId, { title: `T-${r.bookId}`, author: "A", ratingsCount: 1, averageRating: 4 }]));
   const brief = buildBrief(s.profile, meta);
   assert.match(brief, /^This reader shared books/);
   assert.match(brief, /Loved \(5 stars\): T-early2 by A; T-early1 by A; T-early0 by A/);
@@ -151,4 +151,40 @@ test("each reader's 6 books go to the judge in two mixed sets of 3, every book o
   assert.ok(sets.every((s) => s.length === 3));
   assert.deepEqual(sets.flat().map((s) => s.book).sort(), ["D1", "D2", "D3", "L1", "L2", "L3"]);
   assert.deepEqual(judgeSets("someone", ["L1", "L2", "L3"], ["D1", "D2", "D3"]), sets);
+});
+
+// --- Additions before the run (Dec 8, from the PR review) -----------------------------------------
+
+test("a popularity baseline scores the same pairs by a number alone", () => {
+  // Loved books always more popular: the baseline gets 100%, so a judge at 100% hasn't beaten it.
+  const pop = Array.from({ length: 12 }, () => [1, 2, 3].map(() => ({ loved: 500, disliked: 50 })));
+  assert.equal(baselineAccuracy(pop).score, 1);
+  // Missing numbers are skipped; equal numbers tie at ½.
+  assert.equal(baselineAccuracy([[{ loved: null, disliked: 5 }, { loved: 7, disliked: 7 }]]).score, 0.5);
+});
+
+test("the chance check: a perfect judge almost never ties with shuffled labels; a flat one always does (planted)", () => {
+  const perfectSet = Array.from({ length: 30 }, perfect);
+  assert.ok(permutationP(perfectSet, accuracy(perfectSet).score) < 0.01);
+  const flatSet = Array.from({ length: 30 }, flat);
+  assert.ok(permutationP(flatSet, accuracy(flatSet).score) > 0.9);
+});
+
+test("paired personalization: no difference gives a range that includes 0; a real gap shows (planted)", () => {
+  const same = pairedDifference(Array.from({ length: 15 }, perfect), Array.from({ length: 15 }, perfect));
+  assert.equal(same.diff, 0);
+  assert.ok(same.low! <= 0 && same.high! >= 0);
+  const gap = pairedDifference(Array.from({ length: 15 }, perfect), Array.from({ length: 15 }, flat));
+  assert.equal(gap.diff, 0.5);
+  assert.ok(gap.low! > 0);
+  // A wrong-reader pair whose call failed is left out on both sides.
+  const partial = pairedDifference([perfect()], [{ loved: [null, "good", "good"], disliked: ["weak", "good", "good"] }]);
+  assert.equal(partial.diff, 0.5); // pairs 2 and 3: right 1+1 vs wrong ½+½
+});
+
+test("another edition of a profile book counts as the same work; same author is detected", () => {
+  assert.ok(sameWork({ title: "The Big Sleep (Philip Marlowe, #1)", author: "Raymond Chandler" }, { title: "The Big Sleep", author: "raymond chandler" }));
+  assert.ok(!sameWork({ title: "The Big Sleep", author: "Raymond Chandler" }, { title: "The Long Goodbye", author: "Raymond Chandler" }));
+  assert.ok(sameAuthor("Tana French", "tana  french"));
+  assert.ok(!sameAuthor("Tana French", "Louise Penny"));
 });

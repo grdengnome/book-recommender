@@ -47,8 +47,18 @@ export function hiddenCandidates(readerId: string, split: Split, dislikedMax = 2
 export interface BookMeta {
   title: string;
   author: string;
-  ratingsCount: number;
+  ratingsCount: number; // this edition's Goodreads rating count (the UCSD books file is per edition)
+  averageRating: number; // this edition's Goodreads average rating
 }
+
+// A hidden book that is really a profile book (another edition of the same title by the same
+// author) would tell the judge the answer, so it's skipped (plan addition, Dec 8).
+export function sameWork(a: { title: string; author: string }, b: { title: string; author: string }): boolean {
+  const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  return norm(a.title) === norm(b.title) && norm(a.author) === norm(b.author);
+}
+
+export const sameAuthor = (a: string, b: string) => sameWork({ title: "", author: a }, { title: "", author: b });
 
 // The judge's brief for a reader: their most recent earlier books by kind. Titles are catalog
 // text, written as data. Books without a title are left out.

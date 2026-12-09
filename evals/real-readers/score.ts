@@ -51,25 +51,13 @@ export interface Accuracy {
 }
 
 export function accuracy(readers: ReaderGrades[], seed = 20261208): Accuracy {
-  const per = readers.map(readerPoints).filter((p) => p.length);
-  const all = per.flat();
-  let low: number | null = null, high: number | null = null;
-  if (per.length >= MIN_READERS) {
-    const rand = seeded(seed);
-    const draws: number[] = [];
-    for (let d = 0; d < DRAWS; d++) {
-      const sample: number[] = [];
-      for (let i = 0; i < per.length; i++) sample.push(...per[Math.floor(rand() * per.length)]);
-      draws.push(mean(sample));
-    }
-    draws.sort((a, b) => a - b);
-    [low, high] = [quantile(draws, 0.025), quantile(draws, 0.975)];
-  }
-  return { readers: per.length, pairs: all.length, ties: all.filter((p) => p === 0.5).length, score: mean(all), low, high };
+  return accuracyFromPoints(readers.map(readerPoints).filter((p) => p.length), seed);
 }
 
 // The scramble test: within each reader, which 3 of the 6 books count as "loved" is shuffled at
-// random, many times. A sound scorer lands near 50%; one that leaks the real labels doesn't.
+// random, many times. Its average is 50% by design for any grades, so it proves the scorer is
+// symmetric (ties ½, pairs not lopsided), not that the judge is better than chance: for that, see
+// permutationP below.
 export function scramble(readers: ReaderGrades[], seed = 20261208): number {
   const rand = seeded(seed);
   const scores: number[] = [];
@@ -124,3 +112,87 @@ export function knownSplit(pairs: Array<{ point: number; lovedCount: number; dis
 // The wrong-reader assignment: reader i gets reader (i+1)'s profile, round the group, so nobody
 // keeps their own.
 export const donorFor = (i: number, n: number) => (i + 1) % n;
+
+// --- Added Dec 8, before any grading (PR review; plan section "Additions before the run") --------
+// All reported, none a pass mark.
+
+// A popularity baseline: the same pairs, "loved" predicted by a number alone (higher = loved), with
+// ties ½. If the judge doesn't clearly beat this, its score may be popularity, not taste.
+export function baselineAccuracy(pairsByReader: Array<Array<{ loved: number | null; disliked: number | null }>>, seed = 20261208): Accuracy {
+  const asGrades = pairsByReader.map((pairs) => pairs.filter((p) => p.loved !== null && p.disliked !== null));
+  const per = asGrades.map((pairs) => pairs.map((p) => (p.loved! > p.disliked! ? 1 : p.loved === p.disliked ? 0.5 : 0))).filter((p) => p.length);
+  return accuracyFromPoints(per, seed);
+}
+
+function accuracyFromPoints(per: number[][], seed: number): Accuracy {
+  const all = per.flat();
+  let low: number | null = null, high: number | null = null;
+  if (per.length >= MIN_READERS) {
+    const rand = seeded(seed);
+    const draws: number[] = [];
+    for (let d = 0; d < DRAWS; d++) {
+      const sample: number[] = [];
+      for (let i = 0; i < per.length; i++) sample.push(...per[Math.floor(rand() * per.length)]);
+      draws.push(mean(sample));
+    }
+    draws.sort((a, b) => a - b);
+    [low, high] = [quantile(draws, 0.025), quantile(draws, 0.975)];
+  }
+  return { readers: per.length, pairs: all.length, ties: all.filter((p) => p === 0.5).length, score: mean(all), low, high };
+}
+
+// "Within about 5 points" of a baseline reads "not shown to beat popularity" (plan addition).
+export const BASELINE_MARGIN = 0.05;
+
+// The real "better than chance" check: the share of label-shuffled scores at least as high as the
+// real one (a permutation p-value). Under 0.05 means chance alone rarely scores this well.
+// The scramble mark itself only proves the scorer is symmetric (its average is 50% by design).
+export function permutationP(readers: ReaderGrades[], real: number, seed = 20261208): number {
+  const rand = seeded(seed);
+  let atLeast = 0;
+  for (let s = 0; s < SCRAMBLES; s++) {
+    const pts: number[] = [];
+    for (const r of readers) {
+      const books = [...r.loved, ...r.disliked];
+      for (let i = books.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [books[i], books[j]] = [books[j], books[i]];
+      }
+      const half = Math.floor(books.length / 2);
+      pts.push(...readerPoints({ loved: books.slice(0, half), disliked: books.slice(half) }));
+    }
+    if (mean(pts) >= real - 1e-12) atLeast++;
+  }
+  return (atLeast + 1) / (SCRAMBLES + 1);
+}
+
+// Personalization, read properly: per reader, right-profile score minus wrong-profile score on
+// the pairs scored in both, with a 95% range from resampling readers. "Barely beats" (the plan's
+// wording) means this range includes 0: "personalization not shown".
+export function pairedDifference(right: ReaderGrades[], wrong: ReaderGrades[], seed = 20261208): { readers: number; diff: number; low: number | null; high: number | null } {
+  const diffs: number[] = [];
+  right.forEach((r, i) => {
+    const w = wrong[i];
+    if (!w) return;
+    const a: number[] = [], b: number[] = [];
+    for (let k = 0; k < Math.min(r.loved.length, r.disliked.length); k++) {
+      const pr = pairPoint(r.loved[k], r.disliked[k]);
+      const pw = pairPoint(w.loved[k], w.disliked[k]);
+      if (pr !== null && pw !== null) { a.push(pr); b.push(pw); }
+    }
+    if (a.length) diffs.push(mean(a) - mean(b));
+  });
+  let low: number | null = null, high: number | null = null;
+  if (diffs.length >= MIN_READERS) {
+    const rand = seeded(seed);
+    const draws: number[] = [];
+    for (let d = 0; d < DRAWS; d++) {
+      let s = 0;
+      for (let i = 0; i < diffs.length; i++) s += diffs[Math.floor(rand() * diffs.length)];
+      draws.push(s / diffs.length);
+    }
+    draws.sort((x, y) => x - y);
+    [low, high] = [quantile(draws, 0.025), quantile(draws, 0.975)];
+  }
+  return { readers: diffs.length, diff: mean(diffs), low, high };
+}

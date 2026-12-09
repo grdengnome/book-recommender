@@ -1363,7 +1363,8 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Grim's concern, answered:** 1–2★ ratings are scarce (7.6% of ratings; 3★ is 25.5%), but enough readers have them.
 - **Built:** `evals/real-readers/` (qualify, sample, score, structure check, sample and run scripts), with tests that plant mistakes: a judge that grades everything the same scores 50% and misses; a scorer that ignored the scramble would score 100% and miss; a judge that ignores the profile shows no personalization.
 - **Fixed with the code, before any grading:** the brief shows the most recent 8 loved, 4 liked and 4 disliked earlier books; the 6 hidden books go to the judge in two mixed sets of 3; a book counts only if Open Library finds it (as the plan says).
-- **Cost:** likely $3–4.50 for the full run, more than the plan's $2.50 estimate; the 3-reader smoke test measures it first.
+- **Review (reviewer, Eval methods, Docs, security): no must-fix issues.** Before any grading, the plan gained a dated "Additions before the run" section; no pass mark moved. It adds popularity baselines (the biggest risk: a 60% pass could be popularity, not taste), paired personalization with a range (the strict mark passes by luck about half the time), a permutation chance check (the scramble only proves the scorer is symmetric), same-author pairs reported separately, skipping other editions of profile books (a leak) and incomplete lookups, and keeping the cache next to the data.
+- **Cost:** likely $3–4.50 for the full run, more than the plan's $2.50 estimate; the 3-reader smoke test measures it first; the full run is capped at $5.
 - **Dependabot:** #69 (Next.js 16.5.0) merged by Grim; a new security-fixes PR is open.
 
 **Next:**

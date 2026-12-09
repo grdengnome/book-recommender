@@ -55,3 +55,20 @@ About $2.50 in all: a 3-reader smoke test (about $0.15), 30 readers (about $1.50
 
 ## Limits
 2017 data; Goodreads users are one kind of reader; a 1★ can mean "wrong moment", not "wrong book"; one genre (unless step 3 of the fallback is needed). The friend test stays the final human check.
+
+## Additions before the run (Dec 8, after the PR review, before any grading)
+
+The PR review (reviewer, Eval methods, Docs, security) found ways a pass could overstate the judge. These were added **before anyone saw a grade**. **No pass mark changed.** They only add numbers that are reported, written rules for reading a pass, and two exclusions that stop the answer leaking.
+- **Popularity baselines (reported):** the same pairs, with "loved" predicted by a number alone: Goodreads rating count, Goodreads average rating, and Hardcover reader count. **Reading rule:** if the judge is within 5 points of any baseline, the result reads "not shown to beat popularity", whatever the pass marks say.
+- **Personalization, read properly (reported):** for each reader, the right-profile score minus the wrong-profile score on pairs scored both ways, with a 95% range. "Barely beats wrong reader" (above) means **this range includes 0**, which reads "personalization not shown". The strict mark (right above wrong) can pass by luck about half the time, so it's read together with this range.
+- **The scramble test is a scorer check:** its average is 50% by design, so it proves the scoring is symmetric, not that the judge beats chance. A permutation check reports how often shuffled labels score as well as the real ones; under 5% means better than chance.
+- **Same author (reported):** pairs where a hidden book's author is also in the profile are scored separately from new-author pairs, since a series fan's next book in the series is an easier call than the engine's real job.
+- **Exclusions:** a hidden book that is another edition of a profile book is skipped (counted), because the brief would give the answer away. A book whose catalog facts came back incomplete is skipped (counted).
+- **A failed judge call** marks the result "incomplete". It's rerun (remembered answers make that cheap) before reading.
+- **Data hygiene:** remembered lookups and judge answers go next to the data, outside the repo.
+- **Cost:** the smoke test measures the real cost per reader first. The full run is capped at **MAX_USD=5** (pending Grim's OK), up from 3.5, because each reader takes two judge calls.
+- **Popularity numbers are per edition:** the UCSD books file counts ratings for each edition, not the whole work, so the lesser-known split is approximate.
+
+### For a later test (would need a new plan)
+An anonymised arm (no titles, authors or reader counts); a stricter personalization mark (the paired range above 0); wrong-reader donors from another genre; briefs that leave out the hidden books' authors.
+

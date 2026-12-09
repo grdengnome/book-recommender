@@ -6,6 +6,7 @@ Each doc starts with a status line:
 - **Living:** current and kept up to date.
 - **Reference:** accurate for what it covers, but partly superseded or historical; check the linked current doc.
 - **Archived:** kept for history only.
+- **Frozen:** rules fixed before the data was seen (a pre-registered test plan); changed only by dated sections, never rewritten.
 
 ## Start here
 | Doc | What it's for | Status |
