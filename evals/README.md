@@ -88,6 +88,7 @@ Each file in `cases/` is one set:
 | Set | What it is |
 |---|---|
 | `legacy-v0.json` | The original 11 cases, frozen Nov 2, 2026, so the cases never change. Don't edit; add a new set instead. Since Dec 5 (#65), the engine quotes each paragraph as reader data before the model reads it (decision 10.14), so runs before Dec 5 aren't directly comparable with later ones. |
+| (not a case set) `real-readers/` | The real-reader check on the judge (D3b; decision 3.19; plan in `docs/quality/d3b-real-reader-plan.md`). The Goodreads data stays outside the repo (`READERS_DATA`, default `~/goodreads`). `structure-check.mts` is free: it reports the file's fields and how many readers qualify under the plan's rules and fallbacks, without grading anything. |
 | `wrapper-smoke.json` | One paragraph with a planted instruction, for the paragraph-wrapper smoke check (decision 10.14); run with `legacy-v0`'s `case-1`. |
 | `profile-v1.json` | 21 readers in the taste profile format, across every doorway, for the readiness baseline ([readiness bar](../docs/quality/readiness-bar.md)). Each case lists its `checks`: the hard rules, strong and weighed preferences the picks must honour, and whether non-obvious picks are required. Grounded in real-request patterns; refreshed from pilot readers later. |
 
