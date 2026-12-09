@@ -66,7 +66,7 @@ The PR review (reviewer, Eval methods, Docs, security) found ways a pass could o
 - **Exclusions:** a hidden book that is another edition of a profile book is skipped (counted), because the brief would give the answer away. A book whose catalog facts came back incomplete is skipped (counted).
 - **A failed judge call** marks the result "incomplete". It's rerun (remembered answers make that cheap) before reading.
 - **Data hygiene:** remembered lookups and judge answers go next to the data, outside the repo.
-- **Cost:** the smoke test measures the real cost per reader first. The full run is capped at **MAX_USD=5** (pending Grim's OK), up from 3.5, because each reader takes two judge calls.
+- **Cost:** the smoke test measured **$0.07 per reader** (Dec 8), so the full run (about $2.95) stays under the original **MAX_USD=3.5**. The cap is unchanged.
 - **Popularity numbers are per edition:** the UCSD books file counts ratings for each edition, not the whole work, so the lesser-known split is approximate.
 
 ### For a later test (would need a new plan)

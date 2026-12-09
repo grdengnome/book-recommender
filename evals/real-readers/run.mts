@@ -5,10 +5,10 @@
 // marks. Judge answers are remembered, so a rerun or the full run after the smoke test only pays
 // for new questions.
 //
-//   Smoke test (3 readers, no wrong-reader test, about $0.30; it measures the real cost per reader):
+//   Smoke test (3 readers, no wrong-reader test, about $0.21; it measures the real cost per reader):
 //   READERS=3 WRONG=0 MAX_USD=1 READERS_DATA=/workspaces/goodreads node --env-file=.env.local --import ./tests/support/resolve.mts evals/real-readers/run.mts
-//   Full run (30 readers, 15 of them also with a wrong profile):
-//   READERS=30 WRONG=15 MAX_USD=5 READERS_DATA=/workspaces/goodreads node --env-file=.env.local --import ./tests/support/resolve.mts evals/real-readers/run.mts
+//   Full run (30 readers, 15 of them also with a wrong profile; about $2.95 at $0.07 a reader):
+//   READERS=30 WRONG=15 MAX_USD=3.5 READERS_DATA=/workspaces/goodreads node --env-file=.env.local --import ./tests/support/resolve.mts evals/real-readers/run.mts
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
