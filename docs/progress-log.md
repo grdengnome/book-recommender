@@ -1357,3 +1357,16 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. D3b: the UCSD real-reader check and the scramble test (needs the Goodreads download).
 3. D3c: the noise check. Grim names the stage 8 margin after D3a and D3b, before D3c runs.
 
+## December 8, 2026 — PR D3b: the real-reader check, planned first, then built
+
+**Conclusion:** D3b's plan and pass marks were committed before the Goodreads data was opened (`docs/quality/d3b-real-reader-plan.md`, decision 3.22). Grim downloaded the data (1.5 GB, kept outside the repo); the free structure check found every needed field and **34,886 readers** qualifying under the main rules, so no fallback was needed. The sampling, grading and scoring code is built; Grim runs the paid part after a credit top-up.
+- **Grim's concern, answered:** 1–2★ ratings are scarce (7.6% of ratings; 3★ is 25.5%), but enough readers have them.
+- **Built:** `evals/real-readers/` (qualify, sample, score, structure check, sample and run scripts), with tests that plant mistakes: a judge that grades everything the same scores 50% and misses; a scorer that ignored the scramble would score 100% and miss; a judge that ignores the profile shows no personalization.
+- **Fixed with the code, before any grading:** the brief shows the most recent 8 loved, 4 liked and 4 disliked earlier books; the 6 hidden books go to the judge in two mixed sets of 3; a book counts only if Open Library finds it (as the plan says).
+- **Cost:** likely $3–4.50 for the full run, more than the plan's $2.50 estimate; the 3-reader smoke test measures it first.
+- **Dependabot:** #69 (Next.js 16.5.0) merged by Grim; a new security-fixes PR is open.
+
+**Next:**
+1. Grim tops up, runs the sampler, the smoke test, then the full run; results go in the PR and the eval log.
+2. D3c, the noise check: Grim names the stage 8 margin first.
+

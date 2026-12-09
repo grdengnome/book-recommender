@@ -3,6 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseGoodreadsDate, RULES, splitReader, toRating, type Rating } from "../evals/real-readers/qualify";
+import { accuracy, donorFor, knownSplit, pairPoint, PASS, scramble, verdicts, type ReaderGrades } from "../evals/real-readers/score";
+import { buildBrief, hiddenCandidates, judgeSets, readerOrder, type BookMeta } from "../evals/real-readers/sample";
 
 const day = (n: number) => Date.UTC(2016, 0, 1) + n * 86_400_000;
 // A reader with 12 early ratings, then later 3 loved and 3 disliked.
@@ -51,4 +53,102 @@ test("Goodreads dates and interaction lines are read correctly; unrated or undat
   assert.deepEqual(toRating({ book_id: "42", rating: 5, read_at: "", date_added: "Mon Jan 02 10:00:00 +0000 2017" }), { bookId: "42", stars: 5, time: Date.UTC(2017, 0, 2, 10) });
   assert.equal(toRating({ book_id: "42", rating: 0, read_at: "Mon Jan 02 10:00:00 +0000 2017" }), null); // shelved, not rated
   assert.equal(toRating({ book_id: "42", rating: 4, read_at: "", date_added: "" }), null); // no date
+});
+
+// --- Scoring (score.ts) and sampling (sample.ts) ---------------------------------------------------
+
+const perfect = (): ReaderGrades => ({ loved: ["excellent", "good", "excellent"], disliked: ["weak", "fail", "weak"] });
+const backwards = (): ReaderGrades => ({ loved: ["weak", "fail", "weak"], disliked: ["excellent", "good", "excellent"] });
+const flat = (): ReaderGrades => ({ loved: ["good", "good", "good"], disliked: ["good", "good", "good"] });
+
+test("a pair scores 1 when the loved book is graded higher, ½ for a tie, 0 when lower; a missing grade isn't scored", () => {
+  assert.equal(pairPoint("good", "weak"), 1);
+  assert.equal(pairPoint("good", "good"), 0.5);
+  assert.equal(pairPoint("weak", "excellent"), 0);
+  assert.equal(pairPoint(null, "weak"), null);
+});
+
+test("a judge that sorts perfectly passes; one that grades everything the same scores 50% and misses (planted)", () => {
+  const good = accuracy(Array.from({ length: 30 }, perfect));
+  assert.equal(good.score, 1);
+  assert.equal(verdicts(good, 0.5, null).rightReader, true);
+  const same = accuracy(Array.from({ length: 30 }, flat));
+  assert.equal(same.score, 0.5);
+  assert.equal(same.ties, 90);
+  assert.equal(verdicts(same, 0.5, null).rightReader, false);
+  // Backwards gets 0%; too few readers gives no range and no verdict.
+  assert.equal(accuracy(Array.from({ length: 30 }, backwards)).score, 0);
+  const few = accuracy(Array.from({ length: 3 }, perfect));
+  assert.equal(few.low, null);
+  assert.equal(verdicts(few, 0.5, null).rightReader, null);
+});
+
+test("a score under 60% isn't a pass, even when it beats chance", () => {
+  // 4 readers all right, 26 all tied: about 57% overall, under the mark.
+  const mixed = [...Array.from({ length: 4 }, perfect), ...Array.from({ length: 26 }, flat)];
+  const a = accuracy(mixed);
+  assert.ok(a.score >= 0.55 && a.score < PASS.rightReader, `score ${a.score}`);
+  assert.equal(verdicts(a, 0.5, null).rightReader, false);
+});
+
+test("the scramble test lands near 50% even for a perfect judge, so it would catch leaked labels", () => {
+  const s = scramble(Array.from({ length: 30 }, perfect));
+  assert.ok(s > 0.4 && s < 0.6, `scramble ${s}`);
+  assert.equal(verdicts(accuracy(Array.from({ length: 30 }, perfect)), s, null).scramble, true);
+  // A scorer that ignored the shuffle would keep 100%: outside the mark (planted).
+  assert.equal(verdicts(accuracy(Array.from({ length: 30 }, perfect)), 1, null).scramble, false);
+});
+
+test("a judge that ignores the profile shows no personalization (planted)", () => {
+  const same = Array.from({ length: 15 }, perfect);
+  const r = verdicts(accuracy(same), 0.5, { right: accuracy(same), wrong: accuracy(same) });
+  assert.equal(r.personalization, false); // equal isn't "above"
+  const better = verdicts(accuracy(same), 0.5, { right: accuracy(same), wrong: accuracy(Array.from({ length: 15 }, flat)) });
+  assert.equal(better.personalization, true);
+  // The wrong-reader assignment never gives a reader their own profile.
+  for (let i = 0; i < 15; i++) assert.notEqual(donorFor(i, 15), i);
+});
+
+test("lesser-known and well-known pairs are split at the median Goodreads rating count", () => {
+  const s = knownSplit([
+    { point: 1, lovedCount: 10, dislikedCount: 20 },
+    { point: 0, lovedCount: 1000, dislikedCount: 2000 },
+    { point: 0.5, lovedCount: 10, dislikedCount: 2000 },
+  ]);
+  assert.equal(s.lesserKnown.pairs, 1);
+  assert.equal(s.lesserKnown.score, 1);
+  assert.equal(s.wellKnown.pairs, 1);
+  assert.equal(s.mixed.pairs, 1);
+});
+
+test("readers are drawn in a seeded order that doesn't depend on input order", () => {
+  const ids = Array.from({ length: 50 }, (_, i) => `u${i}`);
+  assert.deepEqual(readerOrder([...ids].reverse()), readerOrder(ids));
+  assert.notDeepEqual(readerOrder(ids), [...ids].sort());
+});
+
+test("hidden candidates are only later 5★ and 1–2★ books, in a repeatable order per reader", () => {
+  const s = splitReader([...reader(), { bookId: "M", stars: 3, time: day(26) }], RULES.main)!;
+  const c = hiddenCandidates("someone", s);
+  assert.deepEqual([...c.loved.map((r) => r.bookId)].sort(), ["L1", "L2", "L3"]);
+  assert.deepEqual([...c.disliked.map((r) => r.bookId)].sort(), ["D1", "D2", "D3"]);
+  assert.deepEqual(hiddenCandidates("someone", s), c);
+});
+
+test("the brief lists the most recent earlier books by kind and never a hidden book", () => {
+  const s = splitReader(reader().map((r, i) => (i < 3 ? { ...r, stars: 5 } : i < 5 ? { ...r, stars: 1 } : r)), RULES.main)!;
+  const meta = new Map<string, BookMeta>([...reader()].map((r) => [r.bookId, { title: `T-${r.bookId}`, author: "A", ratingsCount: 1 }]));
+  const brief = buildBrief(s.profile, meta);
+  assert.match(brief, /^This reader shared books/);
+  assert.match(brief, /Loved \(5 stars\): T-early2 by A; T-early1 by A; T-early0 by A/);
+  assert.match(brief, /Didn't like \(1–2 stars\): T-early4 by A; T-early3 by A/);
+  for (const h of s.hidden) assert.ok(!brief.includes(`T-${h.bookId} `), `${h.bookId} is hidden`);
+});
+
+test("each reader's 6 books go to the judge in two mixed sets of 3, every book once", () => {
+  const sets = judgeSets("someone", ["L1", "L2", "L3"], ["D1", "D2", "D3"]);
+  assert.equal(sets.length, 2);
+  assert.ok(sets.every((s) => s.length === 3));
+  assert.deepEqual(sets.flat().map((s) => s.book).sort(), ["D1", "D2", "D3", "L1", "L2", "L3"]);
+  assert.deepEqual(judgeSets("someone", ["L1", "L2", "L3"], ["D1", "D2", "D3"]), sets);
 });
