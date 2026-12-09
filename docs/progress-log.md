@@ -1367,7 +1367,11 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Cost:** likely $3–4.50 for the full run, more than the plan's $2.50 estimate; the 3-reader smoke test measured $0.07 a reader ($0.21), so the full run (about $2.95) keeps the plan's $3.50 cap.
 - **Dependabot:** #69 (Next.js 16.5.0) merged by Grim; a new security-fixes PR is open.
 
+- **Results (Grim's Codespace, $3.17):** right reader 62% (range 56–69%), PASS; scramble PASS; personalization MISS (right 58% vs wrong 59%; paired range includes 0); better than chance (p 0.003); but the Goodreads average rating alone scores 70%, so the judge is **not shown to beat popularity**. Well-known pairs 70% vs lesser-known 57%; 30 of 90 pairs tied. The sampler walked 40 readers to reach 30 (15 books not in Open Library).
+- **Read:** the judge grades general quality and reputation more than this reader's taste. That's the core problem showing up in the grader. Caveat: the briefs were titles only, poorer than real engine briefs.
+- **By the plan's rule:** a known limitation, to be fixed in a later PR and retested on the reserve readers.
+
 **Next:**
-1. Grim tops up, runs the sampler, the smoke test, then the full run; results go in the PR and the eval log.
-2. D3c, the noise check: Grim names the stage 8 margin first.
+1. Grim merges #72 (the test and its results).
+2. Decide how to fix the judge (a later PR), then retest on the reserve. D3c, the noise check, waits for the final judge (decision 3.21's order).
 
