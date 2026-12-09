@@ -1357,3 +1357,21 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. D3b: the UCSD real-reader check and the scramble test (needs the Goodreads download).
 3. D3c: the noise check. Grim names the stage 8 margin after D3a and D3b, before D3c runs.
 
+## December 8, 2026 — PR D3b: the real-reader check, planned first, then built
+
+**Conclusion:** D3b's plan and pass marks were committed before the Goodreads data was opened (`docs/quality/d3b-real-reader-plan.md`, decision 3.22). Grim downloaded the data (1.5 GB, kept outside the repo); the free structure check found every needed field and **34,886 readers** qualifying under the main rules, so no fallback was needed. The sampling, grading and scoring code is built; Grim runs the paid part after a credit top-up.
+- **Grim's concern, answered:** 1–2★ ratings are scarce (7.6% of ratings; 3★ is 25.5%), but enough readers have them.
+- **Built:** `evals/real-readers/` (qualify, sample, score, structure check, sample and run scripts), with tests that plant mistakes: a judge that grades everything the same scores 50% and misses; a scorer that ignored the scramble would score 100% and miss; a judge that ignores the profile shows no personalization.
+- **Fixed with the code, before any grading:** the brief shows the most recent 8 loved, 4 liked and 4 disliked earlier books; the 6 hidden books go to the judge in two mixed sets of 3; a book counts only if Open Library finds it (as the plan says).
+- **Review (reviewer, Eval methods, Docs, security): no must-fix issues.** Before any grading, the plan gained a dated "Additions before the run" section; no pass mark moved. It adds popularity baselines (the biggest risk: a 60% pass could be popularity, not taste), paired personalization with a range (the strict mark passes by luck about half the time), a permutation chance check (the scramble only proves the scorer is symmetric), same-author pairs reported separately, skipping other editions of profile books (a leak) and incomplete lookups, and keeping the cache next to the data.
+- **Cost:** likely $3–4.50 for the full run, more than the plan's $2.50 estimate; the 3-reader smoke test measured $0.07 a reader ($0.21), so the full run (about $2.95) keeps the plan's $3.50 cap.
+- **Dependabot:** #69 (Next.js 16.5.0) merged by Grim; a new security-fixes PR is open.
+
+- **Results (Grim's Codespace, $3.17):** right reader 62% (range 56–69%), PASS; scramble PASS; personalization MISS (right 58% vs wrong 59%; paired range includes 0); better than chance (p 0.003); but the Goodreads average rating alone scores 70%, so the judge is **not shown to beat popularity**. Well-known pairs 70% vs lesser-known 57%; 30 of 90 pairs tied. The sampler walked 40 readers to reach 30 (15 books not in Open Library).
+- **Read:** the judge grades general quality and reputation more than this reader's taste. That's the core problem showing up in the grader. Caveat: the briefs were titles only, poorer than real engine briefs.
+- **By the plan's rule:** a known limitation, to be fixed in a later PR and retested on the reserve readers.
+
+**Next:**
+1. Grim merges #72 (the test and its results).
+2. Decide how to fix the judge (a later PR), then retest on the reserve. D3c, the noise check, waits for the final judge (decision 3.21's order).
+

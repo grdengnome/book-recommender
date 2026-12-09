@@ -6,6 +6,7 @@ Each doc starts with a status line:
 - **Living:** current and kept up to date.
 - **Reference:** accurate for what it covers, but partly superseded or historical; check the linked current doc.
 - **Archived:** kept for history only.
+- **Frozen:** rules fixed before the data was seen (a pre-registered test plan); changed only by dated sections, never rewritten.
 
 ## Start here
 | Doc | What it's for | Status |
@@ -56,6 +57,7 @@ Each doc starts with a status line:
 | [Expert panel log](./quality/expert-panel-log.md) | Each expert's track record, one row per review | Living |
 | [Baseline review, Nov 2026](./quality/baseline-review-2026-11.md) | The first review of existing code: findings and their status | Living until closed |
 | [Expert sweep, Dec 2026](./quality/sweep-2026-12.md) | The first full-app expert sweep: 29 findings, their urgency, destination, and Grim's decisions | Living until closed |
+| [D3b plan](./quality/d3b-real-reader-plan.md) | The real-reader check on the judge, written before the data was opened | Frozen |
 | [Eval log](./quality/eval-log.md) | Findings from each eval run | Living |
 | [Results history](./quality/results-history.md) | Raw outputs from early eval runs | Reference |
 

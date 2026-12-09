@@ -1,8 +1,22 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 7.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 8.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-08 — D3b: the judge beats chance, but not popularity, and doesn't personalize
+
+**Setup:** the pre-registered real-reader check (`docs/quality/d3b-real-reader-plan.md`, decision 3.22): 30 Goodreads mystery/thriller/crime readers, 90 loved/disliked pairs, each reader's earlier books as the brief. $3.17 in all (smoke $0.21, full $2.96).
+
+- **Right reader:** 62% (95% range 56–69%): PASS (mark 60%, range above 50%). Better than chance: shuffled labels did this well 0.3% of the time.
+- **Scramble:** 50%: PASS (the scorer is symmetric).
+- **Personalization:** right reader 58% vs wrong reader 59% on the same 15 readers: MISS. Paired difference −1 point (range −18 to +13): not shown.
+- **Popularity baselines:** Goodreads average rating alone 70%, rating count 63%, Hardcover reader count 61%. The judge (62%) is within 5 points of, or below, every one: **not shown to beat popularity.**
+- **Splits (reported):** well-known pairs 70%, lesser-known 57%, mixed 60%; same author as the profile 65%, new authors 60%. 30 of 90 pairs were ties (the four grades are coarse).
+- **Read:** the judge's relevance grade tracks how well-liked a book is in general more than this reader's taste. That is the core problem (the pull to famous, well-liked books) showing up in the grader. Caveat: these briefs were titles only; real engine briefs carry moods, rules and preferences, which may personalize better (untested).
+- **Plan's rule:** a known limitation, fixed in a later PR and retested on the 30 reserve readers. Until then, read engine relevance scores as partly "picked well-regarded books".
 
 ---
 
