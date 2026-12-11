@@ -106,3 +106,12 @@ export function briefBooks(brief: string): Array<{ title: string; author: string
       return at > 0 ? { title: s.slice(0, at), author: s.slice(at + 4) } : { title: s, author: "" };
     }));
 }
+
+// A book's Goodreads average with this reader's own rating taken out ("leave one out"). The
+// average includes the reader's own 5★ or 1★, which hands the reputation baseline a hint about
+// the answer, most for books with few ratings. null when there's no one else's rating to keep.
+// Assumes the reader's rating is counted in this edition's average (the data is per edition).
+export function averageWithout(average: number, count: number, own: number): number | null {
+  if (!(count > 1) || !(average > 0)) return null;
+  return (average * count - own) / (count - 1);
+}

@@ -13,9 +13,12 @@ import path from "node:path";
 import type { CatalogFacts } from "../judge/catalog";
 import { StopScoringError } from "../judge/errors";
 import { scoringLimit, spendSummary } from "../judge/spend";
-import { briefBooks, FIXES, gradeValue, mentionsProfile, spearman, THRESHOLDS, withinReaderSpearman } from "./diagnose";
+import { averageWithout, briefBooks, FIXES, gradeValue, mentionsProfile, spearman, THRESHOLDS, withinReaderSpearman } from "./diagnose";
 import { judgeSets } from "./sample";
-import { GRADE_ORDER, type ReaderGrades } from "./score";
+import { accuracy, baselineAccuracy, GRADE_ORDER, type ReaderGrades } from "./score";
+import { createReadStream } from "node:fs";
+import { createGunzip } from "node:zlib";
+import { createInterface } from "node:readline";
 
 scoringLimit();
 import { judgeCase, type Grade } from "../judge/judge";
@@ -127,6 +130,33 @@ console.log("H4. Is the grade scale too coarse?");
 console.log(`  Ties: ${ties.length}/${pairs.length} (${pct(ties.length / Math.max(1, pairs.length))}) · tied at: ${dist(ties.map(([a]) => a))}`);
 console.log(`  All grades, loved books: ${dist(results.grades.flatMap((g) => g.loved))} · disliked books: ${dist(results.grades.flatMap((g) => g.disliked))}`);
 console.log(`  → ${h4 ? `LIKELY A CAUSE. Fix to test: ${FIXES.coarse}` : "Not the main cause."}\n`);
+
+// H5: a fair reputation baseline. The reader's own rating is part of each book's Goodreads average,
+// so it's taken out before the "higher average = loved" guess is scored.
+console.log("H5. Does the judge trail reputation once the reader's own rating is taken out?");
+const wanted = new Map<string, Set<string>>(readers.map((r) => [r.id, new Set([...r.loved, ...r.disliked].map((b) => b.bookId))]));
+const own = new Map<string, number>(); // `${reader}:${book}` → stars
+const interactions = path.join(dir, "goodreads_interactions_mystery_thriller_crime.json.gz");
+if (existsSync(interactions)) {
+  console.log("  (reading the ratings file to find each reader's own rating, about a minute…)");
+  for await (const line of createInterface({ input: createReadStream(interactions).pipe(createGunzip()), crlfDelay: Infinity })) {
+    if (!line.trim()) continue;
+    const rec = JSON.parse(line) as { user_id?: string; book_id?: string; rating?: number };
+    if (rec.user_id && rec.book_id && wanted.get(rec.user_id)?.has(rec.book_id)) own.set(`${rec.user_id}:${rec.book_id}`, Number(rec.rating));
+  }
+  const fair = (r: Reader, b: Book) => {
+    const stars = own.get(`${r.id}:${b.bookId}`);
+    return stars ? averageWithout(b.averageRating, b.ratingsCount, stars) : null;
+  };
+  const withOwn = baselineAccuracy(readers.map((r) => r.loved.map((b, k) => ({ loved: b.averageRating || null, disliked: r.disliked[k].averageRating || null }))));
+  const without = baselineAccuracy(readers.map((r) => r.loved.map((b, k) => ({ loved: fair(r, b), disliked: fair(r, r.disliked[k]) }))));
+  const judge = accuracy(results.grades).score;
+  console.log(`  Found the reader's own rating for ${own.size} of ${readers.length * 6} hidden books`);
+  console.log(`  Goodreads average, as in D3b: ${pct(withOwn.score)} · with the reader's own rating taken out: ${pct(without.score)} (${without.pairs} pairs) · the judge: ${pct(judge)}`);
+  console.log(`  → ${judge - without.score > 0.05 ? "The judge beats fair reputation by more than 5 points." : judge >= without.score - 0.05 ? "The judge is level with fair reputation (within 5 points): D3b's gap was mostly the hint." : "The judge still trails fair reputation by more than 5 points: a real gap."}\n`);
+} else {
+  console.log("  Skipped: the ratings file isn't in READERS_DATA.\n");
+}
 
 // The pairs it got wrong, with both reasons, for reading (written next to the data, not printed in full).
 const misses = readers.flatMap((r, i) => r.loved.map((lb, k) => {

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseGoodreadsDate, RULES, splitReader, toRating, type Rating } from "../evals/real-readers/qualify";
 import { accuracy, baselineAccuracy, donorFor, knownSplit, pairedDifference, pairPoint, PASS, permutationP, scramble, verdicts, type ReaderGrades } from "../evals/real-readers/score";
-import { briefBooks, mentionsProfile, spearman, withinReaderSpearman } from "../evals/real-readers/diagnose";
+import { averageWithout, briefBooks, mentionsProfile, spearman, withinReaderSpearman } from "../evals/real-readers/diagnose";
 import { buildBrief, hiddenCandidates, judgeSets, readerOrder, sameAuthor, sameWork, type BookMeta } from "../evals/real-readers/sample";
 
 const day = (n: number) => Date.UTC(2016, 0, 1) + n * 86_400_000;
@@ -212,4 +212,13 @@ test("a reason counts as using the profile only when it names a profile book or 
   assert.ok(mentionsProfile("A Chandler fan will enjoy the voice.", profile));
   assert.ok(!mentionsProfile("It is a widely praised thriller.", profile)); // "It" alone can't match
   assert.ok(!mentionsProfile("A well-reviewed procedural.", profile));
+});
+
+test("taking the reader's own rating out of a book's average removes their hint (worked example)", () => {
+  // 20 ratings averaging 3.90, including this reader's 1★: the others average 4.05.
+  assert.ok(Math.abs(averageWithout(3.9, 20, 1)! - 4.0526) < 0.001);
+  // A 5★ from the reader on a book with 4 ratings averaging 4.5: the others average 4.33.
+  assert.ok(Math.abs(averageWithout(4.5, 4, 5)! - 4.3333) < 0.001);
+  // No one else's rating left: no fair average.
+  assert.equal(averageWithout(5, 1, 5), null);
 });
