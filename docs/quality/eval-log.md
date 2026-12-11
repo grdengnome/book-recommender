@@ -1,8 +1,22 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 8.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 10.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-10 — Why the judge missed D3b: generous, coarse grading, not popularity
+
+**Setup:** `evals/real-readers/diagnose.mts` on D3b's 30 test readers (reserve untouched). Free: only remembered answers were re-asked. Each hypothesis had a threshold set in `diagnose.ts` before reading.
+
+- **H1, profile ignored: no.** A stranger's profile changed 63% of grades; 65% of reasons name a profile book or author.
+- **H2, grades follow popularity: no.** Within-reader correlation of the judge's grade with Hardcover readers 0.13, Goodreads average 0.10, rating count 0.15 (threshold 0.3). Readers' own loves track the Goodreads average more (0.42).
+- **H3, sides with reputation: no.** On separated pairs it sides with the reader 67% of the time and with reputation 56%.
+- **H4, scale too coarse: yes.** 30 of 90 pairs tie, 23 of them at "good"; 51 of 90 disliked books graded "good". It reasons by resemblance ("in the tradition of books you loved") and grades generously.
+- **H5, fair reputation baseline:** with each reader's own rating removed from the book's average, the baseline falls from 70% to 67%; the judge's 62% is about 5 points behind, on the line (its range, 56–69%, overlaps). About 3 points of D3b's gap was the reader's own rating leaking into the average.
+- **Test blind spot:** some "loved" books are poor next books (an omnibus of books already read), which the judge rightly marks down.
+- **Next:** a pre-registered bake-off on the 30 reserve readers: today's judge, sharper grade definitions plus an explicit dislikes step, and pairwise judging; then decide how the scorecard reports relevance.
 
 ---
 

@@ -39,6 +39,7 @@ Bucket: **v0** (in [scope](./v0-scope.md)) · **Later** (real app, after v0) · 
 | Idea | Bucket | Notes |
 |---|---|---|
 | Three varied picks | v0 | Variety without predefined pick types |
+| Richer reader profiles from readers' own words (review-style notes on books they loved and disliked) | Later | Idea from the D3b judge diagnosis (Dec 10): richer taste signal than a list of titles; for when reader profiles are collected. Not added to the judge test, since our real briefs don't carry reviews |
 | Range of voices in the book index: track how many countries, eras and translated books it includes (no quota) | Later | Not a v0 priority with a small local friend group; pick up when the app expands (Nov 23) |
 | More book forms in the index: poetry, graphic novels, plays | Later | Out of the v0 starter set because the question flow doesn't ask about format (decision 6.28) |
 | Children's books, with their own content-safety checks | Later | Out of v0, and the "written for children" answer hidden (decision 1.14) |
