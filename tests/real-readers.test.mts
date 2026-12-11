@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseGoodreadsDate, RULES, splitReader, toRating, type Rating } from "../evals/real-readers/qualify";
 import { accuracy, baselineAccuracy, donorFor, knownSplit, pairedDifference, pairPoint, PASS, permutationP, scramble, verdicts, type ReaderGrades } from "../evals/real-readers/score";
-import { averageWithout, briefBooks, mentionsProfile, spearman, withinReaderSpearman } from "../evals/real-readers/diagnose";
+import { averageWithout, briefBooks, mentionsProfile, reputationVerdict, spearman, withinReaderSpearman } from "../evals/real-readers/diagnose";
 import { buildBrief, hiddenCandidates, judgeSets, readerOrder, sameAuthor, sameWork, type BookMeta } from "../evals/real-readers/sample";
 
 const day = (n: number) => Date.UTC(2016, 0, 1) + n * 86_400_000;
@@ -221,4 +221,16 @@ test("taking the reader's own rating out of a book's average removes their hint 
   assert.ok(Math.abs(averageWithout(4.5, 4, 5)! - 4.3333) < 0.001);
   // No one else's rating left: no fair average.
   assert.equal(averageWithout(5, 1, 5), null);
+});
+
+test("profile mentions match whole words only (review finding)", () => {
+  const profile = [{ title: "Killing Floor", author: "Lee Child" }, { title: "Carrie", author: "Stephen King" }];
+  assert.ok(!mentionsProfile("Its childhood trauma theme is making it ideal.", profile));
+  assert.ok(mentionsProfile("Fans of Child's Reacher books will like it.", profile));
+});
+
+test("H5's verdict at exactly 5 points says 'on the line', whatever the rounding (review finding)", () => {
+  assert.match(reputationVerdict(0.62, 0.67, 0.7), /within 5 points of fair reputation \(5 behind\): on the line\. 3 of D3b's 8-point gap was the hint\./);
+  assert.match(reputationVerdict(0.55, 0.67, 0.7), /trails fair reputation by 12 points/);
+  assert.match(reputationVerdict(0.75, 0.67, 0.7), /beats fair reputation by 8 points/);
 });

@@ -13,9 +13,9 @@ import path from "node:path";
 import type { CatalogFacts } from "../judge/catalog";
 import { StopScoringError } from "../judge/errors";
 import { scoringLimit, spendSummary } from "../judge/spend";
-import { averageWithout, briefBooks, FIXES, gradeValue, mentionsProfile, spearman, THRESHOLDS, withinReaderSpearman } from "./diagnose";
+import { averageWithout, briefBooks, FIXES, reputationVerdict, gradeValue, mentionsProfile, spearman, THRESHOLDS, withinReaderSpearman } from "./diagnose";
 import { judgeSets } from "./sample";
-import { accuracy, baselineAccuracy, GRADE_ORDER, type ReaderGrades } from "./score";
+import { accuracy, BASELINE_MARGIN, baselineAccuracy, GRADE_ORDER, type ReaderGrades } from "./score";
 import { createReadStream } from "node:fs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
@@ -73,7 +73,8 @@ for (let i = 0; i < nWrong; i++) {
   for (const kind of ["loved", "disliked"] as const) r[kind].forEach((g, k) => { if (g && w[kind][k]) { compared++; if (g !== w[kind][k]) changed++; } });
 }
 const changeRate = compared ? changed / compared : 0;
-const allReasons = reasons.flatMap((rs, i) => rs.map((g) => ({ ...g, reader: i })));
+// Books by an author already in the profile are left out: naming their own author isn't evidence the profile was read.
+const allReasons = reasons.flatMap((rs, i) => rs.map((g) => ({ ...g, reader: i }))).filter((g) => !readers[g.reader][g.kind][g.index].sameAuthorAsProfile);
 const mentionRate = allReasons.filter((g) => mentionsProfile(g.reason, briefBooks(readers[g.reader].brief))).length / Math.max(1, allReasons.length);
 const h1 = changeRate < THRESHOLDS.profileIgnoredBelow || mentionRate < THRESHOLDS.reasonsMentionProfileBelow;
 console.log("H1. Does the judge use the reader's profile?");
@@ -96,7 +97,7 @@ let h2 = false, h2Shown = false;
 for (const [name, f] of Object.entries(signals)) {
   const within = withinReaderSpearman(groups(f));
   const loved = withinReaderSpearman(groups(f).map((g, i) => ({ x: g.x, y: books.filter((x) => x.reader === i && f(x.book) !== undefined).map((x) => (x.loved ? 1 : 0)) })));
-  console.log(`  ${name}: with the judge's grade ${fmt(within)} · with what the reader actually loved ${fmt(loved)}`);
+  console.log(`  ${name}: with the judge's grade ${fmt(within)} · with what the reader actually loved ${fmt(loved)}${name.startsWith("Goodreads average") ? " (includes the reader's own rating; see H5)" : ""}`);
   if (within !== null && within >= THRESHOLDS.popularityCorrelation) { h2 = true; if (name.startsWith("Hardcover")) h2Shown = true; }
 }
 const labelCorr = withinReaderSpearman(readers.map((_, i) => {
@@ -153,7 +154,7 @@ if (existsSync(interactions)) {
   const judge = accuracy(results.grades).score;
   console.log(`  Found the reader's own rating for ${own.size} of ${readers.length * 6} hidden books`);
   console.log(`  Goodreads average, as in D3b: ${pct(withOwn.score)} · with the reader's own rating taken out: ${pct(without.score)} (${without.pairs} pairs) · the judge: ${pct(judge)}`);
-  console.log(`  → ${judge - without.score > 0.05 ? "The judge beats fair reputation by more than 5 points." : judge >= without.score - 0.05 ? "The judge is level with fair reputation (within 5 points): D3b's gap was mostly the hint." : "The judge still trails fair reputation by more than 5 points: a real gap."}\n`);
+  console.log(`  → ${reputationVerdict(judge, without.score, withOwn.score, BASELINE_MARGIN)}\n`);
 } else {
   console.log("  Skipped: the ratings file isn't in READERS_DATA.\n");
 }

@@ -92,8 +92,10 @@ export function mentionsProfile(reason: string, profile: Array<{ title: string; 
   return profile.some((p) => {
     const t = p.title.toLowerCase().trim();
     const lastName = p.author.toLowerCase().trim().split(/\s+/).pop() ?? "";
-    const titleHit = (t.split(/\s+/).length >= 2 || t.length >= 8) && r.includes(t);
-    const authorHit = lastName.length >= 4 && r.includes(lastName);
+    // Whole words only, so "King" can't match "making" or "Child" match "childhood".
+    const word = (w: string) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9])`).test(r);
+    const titleHit = (t.split(/\s+/).length >= 2 || t.length >= 8) && word(t);
+    const authorHit = lastName.length >= 4 && word(lastName);
     return titleHit || authorHit;
   });
 }
@@ -111,6 +113,15 @@ export function briefBooks(brief: string): Array<{ title: string; author: string
 // average includes the reader's own 5★ or 1★, which hands the reputation baseline a hint about
 // the answer, most for books with few ratings. null when there's no one else's rating to keep.
 // Assumes the reader's rating is counted in this edition's average (the data is per edition).
+// H5's verdict, in whole points so floating-point error can't tip a gap of exactly 5.
+export function reputationVerdict(judge: number, fair: number, original: number, margin = 0.05): string {
+  const pts = (x: number) => Math.round(100 * x);
+  const gap = pts(fair) - pts(judge), hint = pts(original) - pts(fair), m = pts(margin);
+  if (-gap > m) return `The judge beats fair reputation by ${-gap} points.`;
+  if (gap > m) return `The judge still trails fair reputation by ${gap} points: a real gap (${hint} of D3b's ${hint + gap} points were the hint).`;
+  return `The judge is within ${m} points of fair reputation (${gap >= 0 ? `${gap} behind` : `${-gap} ahead`}): on the line. ${hint} of D3b's ${hint + Math.max(gap, 0)}-point gap was the hint.`;
+}
+
 export function averageWithout(average: number, count: number, own: number): number | null {
   if (!(count > 1) || !(average > 0)) return null;
   return (average * count - own) / (count - 1);
