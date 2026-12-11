@@ -1375,3 +1375,12 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Grim merges #72 (the test and its results).
 2. Decide how to fix the judge (a later PR), then retest on the reserve. D3c, the noise check, waits for the final judge (decision 3.21's order).
 
+## December 10, 2026 — Why the judge missed: generous, coarse grading, not popularity
+
+**Conclusion:** a free diagnosis of D3b (`evals/real-readers/diagnose.mts`) found the judge does read the profile and doesn't chase popularity. It grades by surface resemblance, generously, on a scale too coarse to separate in-genre books: a third of pairs tie, mostly at "good". With each reader's own rating removed from the Goodreads average (a hint the D3b baseline had), the reputation baseline falls from 70% to 67%, about 5 points above the judge, on the line. $0.00.
+- **Grim's calls:** reviews aren't worth adding just for the judge test (the "books you loved" doorway really is a title list); they're a later idea for richer reader profiles. The judge should weigh dislikes explicitly. The four grades bunch picks together, so how the scorecard reports relevance needs a decision; more points alone won't fix it (AI judges bunch on 1–10 scales too), so sharper definitions and pairwise comparisons come first.
+
+**Next:**
+1. Pre-register a bake-off on the 30 reserve readers: A today's judge; B sharper grade definitions plus an explicit dislikes step; C pairwise judging. About $5–6.
+2. Decide how the scorecard reports relevance, informed by the bake-off.
+
