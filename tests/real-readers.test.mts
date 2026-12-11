@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseGoodreadsDate, RULES, splitReader, toRating, type Rating } from "../evals/real-readers/qualify";
 import { accuracy, baselineAccuracy, donorFor, knownSplit, pairedDifference, pairPoint, PASS, permutationP, scramble, verdicts, type ReaderGrades } from "../evals/real-readers/score";
+import { briefBooks, mentionsProfile, spearman, withinReaderSpearman } from "../evals/real-readers/diagnose";
 import { buildBrief, hiddenCandidates, judgeSets, readerOrder, sameAuthor, sameWork, type BookMeta } from "../evals/real-readers/sample";
 
 const day = (n: number) => Date.UTC(2016, 0, 1) + n * 86_400_000;
@@ -187,4 +188,28 @@ test("another edition of a profile book counts as the same work; same author is 
   assert.ok(!sameWork({ title: "The Big Sleep", author: "Raymond Chandler" }, { title: "The Long Goodbye", author: "Raymond Chandler" }));
   assert.ok(sameAuthor("Tana French", "tana  french"));
   assert.ok(!sameAuthor("Tana French", "Louise Penny"));
+});
+
+// --- The diagnosis (diagnose.ts) ------------------------------------------------------------------
+
+test("Spearman correlation: 1 in lockstep, -1 reversed, ties averaged, null without spread", () => {
+  assert.equal(spearman([1, 2, 3, 4], [10, 20, 30, 40]), 1);
+  assert.equal(spearman([1, 2, 3, 4], [4, 3, 2, 1]), -1);
+  assert.ok(Math.abs(spearman([1, 2, 2, 3], [1, 2, 3, 4])! - 0.9487) < 0.001);
+  assert.equal(spearman([1, 1, 1], [1, 2, 3]), null);
+});
+
+test("within-reader correlation ignores a reader being generous overall (planted)", () => {
+  // Reader A grades everything high, reader B low; within each, grade falls as the signal rises.
+  const groups = [{ x: [1, 2, 3], y: [3, 2, 1] }, { x: [100, 200, 300], y: [12, 11, 10] }];
+  assert.equal(withinReaderSpearman(groups), -1);
+});
+
+test("a reason counts as using the profile only when it names a profile book or author", () => {
+  const profile = briefBooks("This reader...\nLoved (5 stars): The Big Sleep by Raymond Chandler; It by Stephen King\nDidn't like (1–2 stars): Gone Girl by Gillian Flynn");
+  assert.deepEqual(profile.map((p) => p.title), ["The Big Sleep", "It", "Gone Girl"]);
+  assert.ok(mentionsProfile("Much like The Big Sleep, this is hard-boiled.", profile));
+  assert.ok(mentionsProfile("A Chandler fan will enjoy the voice.", profile));
+  assert.ok(!mentionsProfile("It is a widely praised thriller.", profile)); // "It" alone can't match
+  assert.ok(!mentionsProfile("A well-reviewed procedural.", profile));
 });
