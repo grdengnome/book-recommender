@@ -1,8 +1,21 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 10.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 12.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-12 — Judge bake-off, stage 1: neither version advances
+
+**Setup:** `docs/quality/judge-bakeoff-plan.md` (frozen before any run, plus dated amendments approved before the first run). D3b's 30 practice readers, 90 pairs; wrong-reader check on 30 for B and C (A keeps D3b's 15). $9.43 (smoke $1.00, screen $8.39, a $0.04 rerun for one malformed answer).
+
+- **A, today's judge:** 62% (56–69%); right minus wrong −1 point (−18 to +13); ties 33%.
+- **B, sharper grades + dislikes step:** 63% (57–70%); right minus wrong **+8 points** (−2 to +18) ✓; ties **44%** ✗; accuracy ✓. Does not advance.
+- **C, pairwise, both orders:** 62% (53–71%); right minus wrong +1 point (−11 to +13) ✗; contradictions 8%; the book shown first won 52% (no order bias); accuracy ✓. Does not advance.
+- **Reference line:** the fair crowd baseline 67%.
+- **Read:** B's instructions show the only hint of personalization, but its stricter definitions push more books into the same grade (ties rose). C's format removes ties without order bias but doesn't personalize. Each fixes the other's weakness.
+- **Per the plan:** stop; today's judge stays, with its documented limitation. **Grim chose one final, newly pre-registered attempt:** B's instructions in C's pairwise format, with a hard stop rule: if it fails, judge work ends there.
 
 ---
 

@@ -1392,7 +1392,12 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 
 - **Review (reviewer, Eval methods): no must-fix bugs.** Today's judge is confirmed untouched. The missing lesser-known report, a position-bias report for C, and "no verdict while pairs are unscored" were added. Grim approved four dated amendments before any run: the wrong-reader check on all 30 practice readers for B and C, with both going to stage 2 if both advance; stage 2 compared against today's judge, with replacing it Grim's call if it also personalizes; C's contradictions reported, not held to the tie bar; honest wording and limits.
 
+- **Reserve readers resolved (free):** 30 readers, 90 pairs. Every reader has exactly 3 pairs, because the profile/hidden split leaves only the minimum hidden, so "up to 6" adds none; stage 2 can confirm a true gain of about 10 points or more.
+- **Stage 1 results ($9.43):** A 62%, right minus wrong −1, ties 33%. **B** 63%, **+8** (range −2 to +18), ties **44%**: fails the tie bar. **C** 62%, +1, contradictions 8%, no order bias: fails the gap. **Neither advances**; today's judge stays.
+- **Grim's call:** one final pre-registered attempt, B's instructions in C's pairwise format, with a hard stop: if it fails, judge work ends. Grim also asked what could substitute for the judge besides human graders.
+
 **Next:**
-1. Grim resolves the reserve readers (free), runs a 3-reader smoke test, then stage 1.
-2. Stage 2 if a version advances.
+1. Merge #74 (the bake-off tooling, plan and stage 1 results).
+2. Pre-register the hybrid (pairwise + the dislikes step) as its own plan; screen, then confirm on the reserve readers.
+3. If it fails: stop judge work and move to D3c and the book index; consider a non-LLM taste check (see the progress log's alternatives) as a later idea.
 
