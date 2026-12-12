@@ -3,13 +3,16 @@
 // next to the data, outside the repo (it holds Goodreads ratings, which never enter the repo).
 //
 //   READERS_DATA=/workspaces/goodreads node --max-old-space-size=4096 --import ./tests/support/resolve.mts evals/real-readers/sample.mts
+//   RESERVE=1 … the same, to resolve the 30 reserve readers for the judge bake-off's confirmation
+//   (every loved/disliked pair each has, up to 6; writes real-readers-reserve.json). A reserve
+//   reader who can't reach 3 pairs is replaced by the next qualifying reader in the same seeded order.
 //
 // 1. Every reader who qualifies under the plan's main rules, in a seeded order.
 // 2. Walking that order, each reader's hidden books are tried (loved and disliked, each in a
 //    seeded order); a book without a title or not found in Open Library is skipped and counted.
 //    A reader needs 3 found of each; otherwise they're dropped (counted) and the next is drawn.
 // 3. The first 30 complete readers are the test; the next 30 qualifying readers are the reserve.
-import { createReadStream, existsSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
 import os from "node:os";
@@ -17,7 +20,7 @@ import path from "node:path";
 import { CATALOG_VERSION, lookupFacts, type CatalogFacts } from "../judge/catalog";
 import { remember } from "../judge/cache";
 import { RULES, splitReader, toRating, type Rating } from "./qualify";
-import { buildBrief, hiddenCandidates, PAIRS, readerOrder, RESERVE_READERS, sameAuthor, sameWork, TEST_READERS, type BookMeta } from "./sample";
+import { buildBrief, hiddenCandidates, MAX_PAIRS, PAIRS, readerOrder, RESERVE_READERS, sameAuthor, sameWork, TEST_READERS, type BookMeta } from "./sample";
 
 const dir = (process.env.READERS_DATA || path.join(os.homedir(), "goodreads")).replace(/^~(?=$|\/)/, os.homedir());
 // Remembered lookups and judge answers go next to the data too, never inside the repo (3.19).
@@ -78,12 +81,21 @@ for (const [id, b] of bookRaw) {
   if (author) meta.set(id, { title: b.title, author, ratingsCount: b.ratingsCount, averageRating: b.averageRating });
 }
 
-// 2. Walk the order until 30 readers are complete.
+// 2. Walk the order until 30 readers are complete (or, with RESERVE=1, resolve the reserve).
+const reserveMode = process.env.RESERVE === "1";
+let walkFrom: string[] = order;
+let perKind = PAIRS;
+if (reserveMode) {
+  const prior = JSON.parse(readFileSync(path.join(dir, "real-readers-sample.json"), "utf8")) as { walked: number; reserve: string[] };
+  // The reserve IDs first, in order, then the readers after them as replacements.
+  walkFrom = [...prior.reserve, ...order.slice(prior.walked + prior.reserve.length)];
+  perKind = MAX_PAIRS;
+}
 interface HiddenBook { bookId: string; title: string; author: string; ratingsCount: number; averageRating: number; sameAuthorAsProfile: boolean; facts: CatalogFacts }
 const counts = { noDetails: 0, alsoInProfile: 0, notFound: 0, lookupFailed: 0, lookupIncomplete: 0, readersDropped: 0 };
 const test: Array<{ id: string; brief: string; loved: HiddenBook[]; disliked: HiddenBook[] }> = [];
 let walked = 0;
-for (const id of order) {
+for (const id of walkFrom) {
   if (test.length >= TEST_READERS) break;
   if (walked >= LOOKAHEAD) throw new Error(`Walked ${LOOKAHEAD} readers without 30 complete; raise LOOKAHEAD`);
   walked++;
@@ -93,7 +105,7 @@ for (const id of order) {
   const take = async (list: Rating[]) => {
     const got: HiddenBook[] = [];
     for (const r of list) {
-      if (got.length >= PAIRS) break;
+      if (got.length >= perKind) break;
       const m = meta.get(r.bookId);
       if (!m) { counts.noDetails++; continue; }
       if (profileBooks.some((p) => sameWork(p, m))) { counts.alsoInProfile++; continue; }
@@ -114,15 +126,16 @@ for (const id of order) {
   const loved = await take(cand.loved);
   const disliked = loved.length >= PAIRS ? await take(cand.disliked) : [];
   if (loved.length < PAIRS || disliked.length < PAIRS) { counts.readersDropped++; continue; }
-  test.push({ id, brief: buildBrief(split.profile, meta), loved, disliked });
+  // Pairs: as many as both kinds allow (3 in the test set; up to 6 for the reserve).
+  const n = Math.min(loved.length, disliked.length);
+  test.push({ id, brief: buildBrief(split.profile, meta), loved: loved.slice(0, n), disliked: disliked.slice(0, n) });
   console.log(`  reader ${test.length}/${TEST_READERS} ready`);
 }
 
-// 3. The reserve: the next 30 qualifying readers after the last one walked. Only their IDs are
-// kept; resolving and grading them needs a reserve mode, built if a retest is ever needed.
-const reserve = order.slice(walked, walked + RESERVE_READERS);
-const out = path.join(dir, "real-readers-sample.json");
+// 3. The reserve: the next 30 qualifying readers after the last one walked (IDs only; RESERVE=1 resolves them).
+const reserve = reserveMode ? [] : order.slice(walked, walked + RESERVE_READERS);
+const out = path.join(dir, reserveMode ? "real-readers-reserve.json" : "real-readers-sample.json");
 writeFileSync(out, JSON.stringify({ seed: "see evals/real-readers/sample.ts", rules: "main", qualifying: qualifying.length, walked, counts, test, reserve }, null, 2));
-console.log(`\nTest readers: ${test.length} · reserve: ${reserve.length} · readers walked: ${walked} (dropped ${counts.readersDropped})`);
+console.log(`\n${reserveMode ? "Reserve readers resolved" : "Test readers"}: ${test.length}${reserveMode ? ` · pairs: ${test.reduce((a, r) => a + r.loved.length, 0)}` : ` · reserve: ${reserve.length}`} · readers walked: ${walked} (dropped ${counts.readersDropped})`);
 console.log(`Books skipped: ${counts.noDetails} without details · ${counts.alsoInProfile} also in the profile (another edition) · ${counts.notFound} not in Open Library · ${counts.lookupFailed} lookups failed · ${counts.lookupIncomplete} with incomplete facts`);
 console.log(`Wrote ${out} (outside the repo)`);

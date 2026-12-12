@@ -1384,3 +1384,13 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Pre-register a bake-off on the 30 reserve readers: A today's judge; B sharper grade definitions plus an explicit dislikes step; C pairwise judging. About $5–6.
 2. Decide how the scorecard reports relevance, informed by the bake-off.
 
+## December 12, 2026 — The judge bake-off: plan frozen, three versions built
+
+**Conclusion:** the plan was committed before any version ran (`docs/quality/judge-bakeoff-plan.md`): A today's judge, B sharper grade definitions plus a look at the reader's dislikes, C pairwise ("which would this reader enjoy more?", asked in both orders). Each changes one thing. Stage 1 screens B and C on D3b's test readers (A is free there); stage 2 confirms the winner against A on the 30 untouched reserve readers, with every pair (up to 6) and the wrong-reader check on all 30.
+- **Grim's calls:** screen-then-confirm (Option 2), because it's what a top pro would do; cost estimates don't shape the design (caps are a safety net only); version C's wording, both-orders rule and contradiction scoring are frozen too.
+- **Built:** version B behind a switch in `judge.ts` (today's judge is byte-for-byte unchanged, so its remembered answers and calibration stay valid); `evals/judge/pairwise.ts`; reserve mode in `sample.mts`; `bakeoff.mts`. Tests check B's and C's wording against the frozen plan word for word.
+
+**Next:**
+1. Reviews; then Grim resolves the reserve readers (free), runs a 3-reader smoke test, then stage 1.
+2. Stage 2 if a version advances.
+
