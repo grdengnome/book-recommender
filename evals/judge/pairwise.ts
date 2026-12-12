@@ -2,7 +2,9 @@
 // grading each book alone, the judge sees two books for one reader and must say which this reader
 // would enjoy more. Every pair is asked in both orders, because AI judges tend to favour whichever
 // option comes first; if the two orders disagree, the pair scores ½ (a contradiction, counted).
-// Same model, same profile and same catalog facts as today's judge: only the answer format changes.
+// Same model, profile and catalog facts as today's judge. What changes is the answer format and the
+// prompt that goes with it: one focused question about two books, without today's nine-field
+// grading form (hard-rule, preference and card checks) or its "Reason given for the pick" line.
 // Runs through the AI gateway, the spend cap and remembered answers, like judge.ts.
 import { createHash } from "node:crypto";
 import { callModel, modelFor } from "@/lib/ai/gateway";
@@ -81,5 +83,6 @@ export function pairPointFromOrders(lovedFirst: "A" | "B", lovedSecond: "A" | "B
 export async function judgePair(brief: string, loved: Book, disliked: Book) {
   const first = await judgeOrder(brief, loved, disliked);
   const second = await judgeOrder(brief, disliked, loved);
-  return { ...pairPointFromOrders(first.choice, second.choice), reasons: [first.reason, second.reason] };
+  // Position bias, reported: did the book shown first win, in each order?
+  return { ...pairPointFromOrders(first.choice, second.choice), firstShownWon: [first.choice === "A", second.choice === "A"], reasons: [first.reason, second.reason] };
 }

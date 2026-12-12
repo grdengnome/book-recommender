@@ -19,7 +19,7 @@ import { StopScoringError } from "../judge/errors";
 import { scoringLimit, spendSummary } from "../judge/spend";
 import { averageWithout } from "./diagnose";
 import { judgeSets } from "./sample";
-import { accuracyFromPoints, baselineAccuracy, confirmVerdict, donorFor, pairedDifferenceFromPoints, pairPoint, screenVerdict, type ArmResult } from "./score";
+import { accuracyFromPoints, baselineAccuracy, confirmVerdict, donorFor, knownSplit, pairedDifferenceFromPoints, pairPoint, screenVerdict, type ArmResult } from "./score";
 
 // A bad MAX_USD stops here, before anything is paid for.
 scoringLimit();
@@ -45,6 +45,8 @@ if (!Number.isInteger(nReaders) || nReaders < 1 || nReaders > all.length) throw 
 if (!Number.isInteger(nWrong) || nWrong < 0 || nWrong > nReaders || nWrong === 1) throw new Error("WRONG must be 0, or 2 up to READERS");
 const readers = all.slice(0, nReaders);
 const NO_CHECKS = { hardRules: [], strong: [], weighed: [], nonObviousRequired: false };
+// Version C's position bias: for each answer with the right profile, did the book shown first win?
+const firstShown: boolean[] = [];
 
 // One reader's pair points under one version and one brief (null = a failed call, unscored).
 async function points(arm: string, reader: Reader, brief: string): Promise<Array<number | null>> {
@@ -53,7 +55,9 @@ async function points(arm: string, reader: Reader, brief: string): Promise<Array
     const out: Array<number | null> = [];
     for (let k = 0; k < n; k++) {
       try {
-        out.push((await judgePair(brief, reader.loved[k], reader.disliked[k])).point);
+        const p = await judgePair(brief, reader.loved[k], reader.disliked[k]);
+        if (brief === reader.brief) firstShown.push(...p.firstShownWon);
+        out.push(p.point);
       } catch (err) {
         if (err instanceof StopScoringError) throw err;
         console.warn(`  a pairwise call failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -118,8 +122,13 @@ for (const arm of arms) {
   const name = { A: "A today's judge", B: "B sharper grades + dislikes", C: "C pairwise" }[arm];
   console.log(`\n${name}${unscored(arm) ? ` · INCOMPLETE: ${unscored(arm)} pairs unscored, rerun before reading` : ""}`);
   console.log(`  Right reader: ${pct(r.accuracy.score)} (${range(r.accuracy)}) · ${arm === "C" ? "contradictions" : "ties"}: ${pct(r.ties)}`);
+  if (arm === "C" && firstShown.length) console.log(`  Position bias: the book shown first won ${pct(firstShown.filter(Boolean).length / firstShown.length)} of answers (50% = none)`);
+  // Reported, not pass/fail (the plan): pairs where both books are lesser-known vs both well-known.
+  const split = knownSplit(readers.flatMap((rd, i) => results[arm].right[i].map((p, k) => ({ p, lovedCount: rd.loved[k].ratingsCount, dislikedCount: rd.disliked[k].ratingsCount })).filter((x) => x.p !== null).map((x) => ({ point: x.p!, lovedCount: x.lovedCount, dislikedCount: x.dislikedCount }))));
+  console.log(`  Lesser-known pairs ${split.lesserKnown.pairs ? pct(split.lesserKnown.score) : "–"} (${split.lesserKnown.pairs}) · well-known ${split.wellKnown.pairs ? pct(split.wellKnown.score) : "–"} (${split.wellKnown.pairs}) · mixed ${split.mixed.pairs ? pct(split.mixed.score) : "–"} (${split.mixed.pairs})`);
   if (r.paired) console.log(`  Right minus wrong reader: ${pts(r.paired.diff)} (${range(r.paired, pts)})`);
-  if (arm !== "A") {
+  if (arm !== "A" && unscored(arm)) console.log("  Verdict: can't tell until every pair is scored (rerun; answers are remembered)");
+  else if (arm !== "A") {
     if (set === "test") {
       const v = control ? screenVerdict(r, control.accuracy) : { advances: null, reasons: ["run with A to compare"] };
       console.log(`  Screen: ${v.advances === null ? "can't tell" : v.advances ? "ADVANCES" : "does not advance"} · ${v.reasons.join(" · ")}`);
