@@ -52,3 +52,12 @@ No estimate drives the design (Grim, Dec 12). Every run is capped with `MAX_USD`
 
 ## Limits
 One genre (mystery/thriller/crime), 2017 Goodreads data, profiles that are lists of titles (one of our real doorways, "books you loved"); 30 readers per stage. The friend test stays the final human check.
+
+## Amendments before the first run (Dec 12, approved by Grim; nothing had been run)
+
+The Eval methods review found four weaknesses. No version had run, so these change the plan before its first use:
+1. **A less noisy screen.** On 15 readers the right-vs-wrong gap is mostly luck: a version with no real gain passes about 1 time in 4, and a genuinely better one fails about 1 time in 4. So in stage 1, B and C get the wrong-reader check on **all 30** practice readers. A's isn't needed for any screen check: it keeps D3b's 15, which are remembered and free. **If both B and C advance, both go to stage 2.**
+2. **Stage 2 compares against today's judge.** A version is confirmed only if, besides the original marks, its right-reader accuracy is **no more than 5 points below A's on the same pairs**. If A **also** passes the personalization mark (its right-vs-wrong range above zero), D3b's miss may have been noise: that's recorded, and replacing A becomes Grim's call, not automatic.
+3. **C's contradictions aren't held to the tie bar.** The 15% bar was set against the coarse scale, which pairwise judging removes by design. A contradiction measures order bias or a genuinely close pair, and it already scores ½, which lowers C's accuracy and personalization. So for C, the contradiction rate and its position bias (how often the book shown first wins; 50% = none) are **reported, not pass marks**.
+4. **Honest wording and limits.** C changes the answer format **and the prompt that goes with it** (one focused question, without today's nine-field grading form), so a C win means "this focused pairwise question works", not "pairwise alone". B bundles two changes (sharper definitions and the dislikes step) and was written after studying the practice readers, which tilts the screen toward B; stage 2 corrects that. With 30 readers, stage 2 can only confirm a true gain of about 8–9 points or more.
+

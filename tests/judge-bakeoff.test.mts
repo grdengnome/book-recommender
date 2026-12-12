@@ -70,18 +70,27 @@ test("the screen: a version that personalizes advances; one that doesn't, or tie
   // Personalizes, but ties a third of the time.
   const tied = arm(Array.from({ length: 15 }, () => [1, 0.5, 1]), Array.from({ length: 15 }, () => [0.5, 0.5, 0]));
   assert.equal(screenVerdict(tied, control).advances, false);
+  // For pairwise (C), the same ½s are contradictions: reported, not held to the tie bar (amendment 3).
+  assert.equal(screenVerdict(tied, control, true).advances, true);
   // Without a wrong-reader check there's nothing to read.
   assert.equal(screenVerdict(arm([[1, 1, 1]], null), control).advances, null);
 });
 
 test("the confirmation needs the right-vs-wrong range above zero, not just a positive average (planted)", () => {
+  const flatA = arm(Array.from({ length: 30 }, () => [1, 0.5, 0, 1, 0.5, 1]), Array.from({ length: 30 }, () => [1, 0.5, 0, 1, 0.5, 1]));
   const clear = arm(Array.from({ length: 30 }, () => [1, 1, 1, 0, 1, 1]), Array.from({ length: 30 }, () => [1, 0, 0, 0, 1, 0]));
-  assert.equal(confirmVerdict(clear).confirmed, true);
+  assert.equal(confirmVerdict(clear, flatA).confirmed, true);
+  assert.equal(confirmVerdict(clear, flatA).controlAlsoPersonalizes, false);
+  // If today's judge also personalizes, that's flagged: replacing it becomes Grim's call (amendment 2).
+  assert.equal(confirmVerdict(clear, clear).controlAlsoPersonalizes, true);
+  // A winner more than 5 points below today's judge on the same pairs isn't confirmed (amendment 2).
+  const strongA = arm(Array.from({ length: 30 }, () => [1, 1, 1, 1, 1, 1]), Array.from({ length: 30 }, () => [1, 1, 1, 1, 1, 1]));
+  assert.equal(confirmVerdict(clear, strongA).confirmed, false);
   // A small average gap carried by a few readers: the range includes zero.
   const noisy = arm(
     Array.from({ length: 30 }, (_, i) => (i < 3 ? [1, 1, 1] : i < 6 ? [0, 0, 1] : [1, 1, 0])),
     Array.from({ length: 30 }, (_, i) => (i < 3 ? [0, 0, 0] : i < 6 ? [1, 1, 1] : [1, 1, 0])),
   );
-  assert.equal(confirmVerdict(noisy).confirmed, false);
-  assert.equal(confirmVerdict(arm([[1, 1, 1]], [[0, 0, 0]])).confirmed, null); // too few readers
+  assert.equal(confirmVerdict(noisy, flatA).confirmed, false);
+  assert.equal(confirmVerdict(arm([[1, 1, 1]], [[0, 0, 0]]), flatA).confirmed, null); // too few readers
 });

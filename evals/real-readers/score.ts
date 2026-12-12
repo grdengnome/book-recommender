@@ -225,23 +225,26 @@ export interface ArmResult {
 }
 
 // Stage 1: does this version advance? (null when there's no wrong-reader check to read.)
-export function screenVerdict(arm: ArmResult, control: Accuracy): { advances: boolean | null; reasons: string[] } {
+// For pairwise (C), contradictions aren't held to the tie bar (amendment 3).
+export function screenVerdict(arm: ArmResult, control: Accuracy, pairwise = false): { advances: boolean | null; reasons: string[] } {
   if (!arm.paired) return { advances: null, reasons: ["no wrong-reader check"] };
   const checks = [
     { ok: arm.paired.diff >= BAKEOFF.screenGap, why: "right reader beats wrong by 5+ points" },
-    { ok: arm.ties < BAKEOFF.maxTies, why: "ties under 15%" },
+    ...(pairwise ? [] : [{ ok: arm.ties < BAKEOFF.maxTies, why: "ties under 15%" }]),
     { ok: arm.accuracy.score >= control.score - BAKEOFF.screenAccuracyDrop - 1e-9, why: "accuracy within 5 points of today's judge" },
   ];
   return { advances: checks.every((c) => c.ok), reasons: checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.why}`) };
 }
 
-// Stage 2: is the winner confirmed?
-export function confirmVerdict(arm: ArmResult): { confirmed: boolean | null; reasons: string[] } {
-  if (!arm.paired || arm.paired.low === null || arm.accuracy.low === null) return { confirmed: null, reasons: ["too few readers to tell"] };
+// Stage 2: is the winner confirmed? Compared with today's judge (A) on the same pairs (amendment 2).
+export function confirmVerdict(arm: ArmResult, control: ArmResult, pairwise = false): { confirmed: boolean | null; reasons: string[]; controlAlsoPersonalizes: boolean } {
+  const controlAlsoPersonalizes = !!(control.paired && control.paired.low !== null && control.paired.low > 0);
+  if (!arm.paired || arm.paired.low === null || arm.accuracy.low === null) return { confirmed: null, reasons: ["too few readers to tell"], controlAlsoPersonalizes };
   const checks = [
     { ok: arm.paired.low > 0, why: "right beats wrong, range above zero" },
     { ok: arm.accuracy.score >= BAKEOFF.confirmAccuracy && arm.accuracy.low > PASS.rangeLowAbove, why: "accuracy 60%+, range above 50%" },
-    { ok: arm.ties < BAKEOFF.maxTies, why: "ties under 15%" },
+    ...(pairwise ? [] : [{ ok: arm.ties < BAKEOFF.maxTies, why: "ties under 15%" }]),
+    { ok: arm.accuracy.score >= control.accuracy.score - BAKEOFF.screenAccuracyDrop - 1e-9, why: "accuracy within 5 points of today's judge" },
   ];
-  return { confirmed: checks.every((c) => c.ok), reasons: checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.why}`) };
+  return { confirmed: checks.every((c) => c.ok), reasons: checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.why}`), controlAlsoPersonalizes };
 }

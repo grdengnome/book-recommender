@@ -1390,7 +1390,9 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Grim's calls:** screen-then-confirm (Option 2), because it's what a top pro would do; cost estimates don't shape the design (caps are a safety net only); version C's wording, both-orders rule and contradiction scoring are frozen too.
 - **Built:** version B behind a switch in `judge.ts` (today's judge is byte-for-byte unchanged, so its remembered answers and calibration stay valid); `evals/judge/pairwise.ts`; reserve mode in `sample.mts`; `bakeoff.mts`. Tests check B's and C's wording against the frozen plan word for word.
 
+- **Review (reviewer, Eval methods): no must-fix bugs.** Today's judge is confirmed untouched. The missing lesser-known report, a position-bias report for C, and "no verdict while pairs are unscored" were added. Grim approved four dated amendments before any run: the wrong-reader check on all 30 practice readers for B and C, with both going to stage 2 if both advance; stage 2 compared against today's judge, with replacing it Grim's call if it also personalizes; C's contradictions reported, not held to the tie bar; honest wording and limits.
+
 **Next:**
-1. Reviews; then Grim resolves the reserve readers (free), runs a 3-reader smoke test, then stage 1.
+1. Grim resolves the reserve readers (free), runs a 3-reader smoke test, then stage 1.
 2. Stage 2 if a version advances.
 

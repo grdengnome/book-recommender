@@ -3,10 +3,11 @@
 // them against the plan's pass marks.
 //   A = today's judge · B = sharper grades and dislikes · C = pairwise (both orders)
 //
-//   Stage 1, screen (practice set; A's answers are remembered from D3b, so A is free):
+//   Stage 1, screen (practice set; A's answers are remembered from D3b, so A is free; B and C get
+//   the wrong-reader check on all 30, A keeps D3b's 15):
 //   ARMS=A,B,C SET=test MAX_USD=8 READERS_DATA=/workspaces/goodreads node --env-file=.env.local --import ./tests/support/resolve.mts evals/real-readers/bakeoff.mts
 //   Stage 2, confirm (fresh readers; run sample.mts with RESERVE=1 first):
-//   ARMS=A,<winner> SET=reserve MAX_USD=… READERS_DATA=… (same command)
+//   ARMS=A,<every version that advanced> SET=reserve MAX_USD=… READERS_DATA=… (same command)
 //
 // Smoke test first: add READERS=3. Answers are remembered, so the full run reuses the smoke test's.
 import { createReadStream, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -39,10 +40,12 @@ interface Book { bookId: string; title: string; author: string; ratingsCount: nu
 interface Reader { id: string; brief: string; loved: Book[]; disliked: Book[] }
 const all = (JSON.parse(readFileSync(file, "utf8")) as { test: Reader[] }).test.slice(0, 30);
 const nReaders = Number(process.env.READERS ?? all.length);
-// The plan: the wrong-reader check on D3b's same 15 readers in the screen, on all 30 in the confirmation.
-const nWrong = Number(process.env.WRONG ?? (set === "test" ? Math.min(15, nReaders) : nReaders));
+// The wrong-reader check: on all readers, except today's judge (A) in the screen, which keeps D3b's
+// 15 (remembered, free; no screen check needs it). Amendment 1.
+const wrongFor = (arm: string) => Number(process.env.WRONG ?? (set === "test" && arm === "A" ? Math.min(15, nReaders) : nReaders));
+const nWrong = wrongFor("B");
 if (!Number.isInteger(nReaders) || nReaders < 1 || nReaders > all.length) throw new Error(`READERS must be 1–${all.length}`);
-if (!Number.isInteger(nWrong) || nWrong < 0 || nWrong > nReaders || nWrong === 1) throw new Error("WRONG must be 0, or 2 up to READERS");
+for (const a of arms) { const w = wrongFor(a); if (!Number.isInteger(w) || w < 0 || w > nReaders || w === 1) throw new Error("WRONG must be 0, or 2 up to READERS"); }
 const readers = all.slice(0, nReaders);
 const NO_CHECKS = { hardRules: [], strong: [], weighed: [], nonObviousRequired: false };
 // Version C's position bias: for each answer with the right profile, did the book shown first win?
@@ -87,9 +90,10 @@ try {
       right.push(await points(arm, r, r.brief));
       console.log(`[${arm}] reader ${i + 1}/${readers.length} · ${spendSummary()}`);
     }
-    for (let i = 0; i < nWrong; i++) {
-      wrong.push(await points(arm, readers[i], readers[donorFor(i, nWrong)].brief));
-      console.log(`[${arm}] wrong-reader ${i + 1}/${nWrong} · ${spendSummary()}`);
+    const w = wrongFor(arm);
+    for (let i = 0; i < w; i++) {
+      wrong.push(await points(arm, readers[i], readers[donorFor(i, w)].brief));
+      console.log(`[${arm}] wrong-reader ${i + 1}/${w} · ${spendSummary()}`);
     }
     results[arm] = { right, wrong };
   }
@@ -106,7 +110,7 @@ const armResult = (arm: string): ArmResult => {
   return {
     accuracy: accuracyFromPoints(scored(right)),
     ties: flat.length ? flat.filter((p) => p === 0.5).length / flat.length : 0,
-    paired: nWrong ? pairedDifferenceFromPoints(right.slice(0, nWrong), wrong) : null,
+    paired: wrong.length ? pairedDifferenceFromPoints(right.slice(0, wrong.length), wrong) : null,
   };
 };
 const pct = (x: number) => `${(100 * x).toFixed(0)}%`;
@@ -115,7 +119,7 @@ const range = (a: { low: number | null; high: number | null }, f = pct) => (a.lo
 const unscored = (arm: string) => results[arm].right.flat().filter((p) => p === null).length + results[arm].wrong.flat().filter((p) => p === null).length;
 
 const pairs = readers.reduce((n, r) => n + Math.min(r.loved.length, r.disliked.length), 0);
-console.log(`\nJudge bake-off · ${set === "test" ? "stage 1, screen (practice set)" : "stage 2, confirm (fresh readers)"} · ${readers.length} readers, ${pairs} pairs, wrong-reader check on ${nWrong}`);
+console.log(`\nJudge bake-off · ${set === "test" ? "stage 1, screen (practice set)" : "stage 2, confirm (fresh readers)"} · ${readers.length} readers, ${pairs} pairs · wrong-reader check: ${arms.map((a) => `${a} ${wrongFor(a)}`).join(", ")}`);
 const control = arms.includes("A") ? armResult("A") : null;
 for (const arm of arms) {
   const r = armResult(arm);
@@ -130,11 +134,13 @@ for (const arm of arms) {
   if (arm !== "A" && unscored(arm)) console.log("  Verdict: can't tell until every pair is scored (rerun; answers are remembered)");
   else if (arm !== "A") {
     if (set === "test") {
-      const v = control ? screenVerdict(r, control.accuracy) : { advances: null, reasons: ["run with A to compare"] };
+      const v = control ? screenVerdict(r, control.accuracy, arm === "C") : { advances: null, reasons: ["run with A to compare"] };
       console.log(`  Screen: ${v.advances === null ? "can't tell" : v.advances ? "ADVANCES" : "does not advance"} · ${v.reasons.join(" · ")}`);
     } else {
-      const v = confirmVerdict(r);
+      if (!control) { console.log("  Confirmation: run with A on the same pairs (amendment 2)"); continue; }
+      const v = confirmVerdict(r, control, arm === "C");
       console.log(`  Confirmation: ${v.confirmed === null ? "can't tell" : v.confirmed ? "CONFIRMED" : "NOT CONFIRMED"} · ${v.reasons.join(" · ")}`);
+      if (v.controlAlsoPersonalizes) console.log("  Note: today's judge ALSO personalizes on these readers (range above zero): D3b's miss may have been noise; replacing it is Grim's call.");
     }
   }
 }
