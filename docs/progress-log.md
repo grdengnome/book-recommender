@@ -1384,3 +1384,20 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Pre-register a bake-off on the 30 reserve readers: A today's judge; B sharper grade definitions plus an explicit dislikes step; C pairwise judging. About $5–6.
 2. Decide how the scorecard reports relevance, informed by the bake-off.
 
+## December 12, 2026 — The judge bake-off: plan frozen, three versions built
+
+**Conclusion:** the plan was committed before any version ran (`docs/quality/judge-bakeoff-plan.md`): A today's judge, B sharper grade definitions plus a look at the reader's dislikes, C pairwise ("which would this reader enjoy more?", asked in both orders). Each changes one thing. Stage 1 screens B and C on D3b's test readers (A is free there); stage 2 confirms the winner against A on the 30 untouched reserve readers, with every pair (up to 6) and the wrong-reader check on all 30.
+- **Grim's calls:** screen-then-confirm (Option 2), because it's what a top pro would do; cost estimates don't shape the design (caps are a safety net only); version C's wording, both-orders rule and contradiction scoring are frozen too.
+- **Built:** version B behind a switch in `judge.ts` (today's judge is byte-for-byte unchanged, so its remembered answers and calibration stay valid); `evals/judge/pairwise.ts`; reserve mode in `sample.mts`; `bakeoff.mts`. Tests check B's and C's wording against the frozen plan word for word.
+
+- **Review (reviewer, Eval methods): no must-fix bugs.** Today's judge is confirmed untouched. The missing lesser-known report, a position-bias report for C, and "no verdict while pairs are unscored" were added. Grim approved four dated amendments before any run: the wrong-reader check on all 30 practice readers for B and C, with both going to stage 2 if both advance; stage 2 compared against today's judge, with replacing it Grim's call if it also personalizes; C's contradictions reported, not held to the tie bar; honest wording and limits.
+
+- **Reserve readers resolved (free):** 30 readers, 90 pairs. Every reader has exactly 3 pairs, because the profile/hidden split leaves only the minimum hidden, so "up to 6" adds none; stage 2 can confirm a true gain of about 10 points or more.
+- **Stage 1 results ($9.43):** A 62%, right minus wrong −1, ties 33%. **B** 63%, **+8** (range −2 to +18), ties **44%**: fails the tie bar. **C** 62%, +1, contradictions 8%, no order bias: fails the gap. **Neither advances**; today's judge stays.
+- **Grim's call:** one final pre-registered attempt, B's instructions in C's pairwise format, with a hard stop: if it fails, judge work ends. Grim also asked what could substitute for the judge besides human graders.
+
+**Next:**
+1. Merge #74 (the bake-off tooling, plan and stage 1 results).
+2. Pre-register the hybrid (pairwise + the dislikes step) as its own plan; screen, then confirm on the reserve readers.
+3. If it fails: stop judge work and move to D3c and the book index; consider a non-LLM taste check (see the progress log's alternatives) as a later idea.
+

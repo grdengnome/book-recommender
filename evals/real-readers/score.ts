@@ -124,7 +124,7 @@ export function baselineAccuracy(pairsByReader: Array<Array<{ loved: number | nu
   return accuracyFromPoints(per, seed);
 }
 
-function accuracyFromPoints(per: number[][], seed: number): Accuracy {
+export function accuracyFromPoints(per: number[][], seed = 20261208): Accuracy {
   const all = per.flat();
   let low: number | null = null, high: number | null = null;
   if (per.length >= MIN_READERS) {
@@ -170,16 +170,29 @@ export function permutationP(readers: ReaderGrades[], real: number, seed = 20261
 // the pairs scored in both, with a 95% range from resampling readers. "Barely beats" (the plan's
 // wording) means this range includes 0: "personalization not shown".
 export function pairedDifference(right: ReaderGrades[], wrong: ReaderGrades[], seed = 20261208): { readers: number; diff: number; low: number | null; high: number | null } {
+  // Pair by pair, a point counts only when both the right and the wrong profile scored it.
+  const both = right.map((r, i) => {
+    const w = wrong[i];
+    const a: number[] = [], b: number[] = [];
+    if (w) for (let k = 0; k < Math.min(r.loved.length, r.disliked.length); k++) {
+      const pr = pairPoint(r.loved[k], r.disliked[k]);
+      const pw = pairPoint(w.loved[k], w.disliked[k]);
+      if (pr !== null && pw !== null) { a.push(pr); b.push(pw); }
+    }
+    return { a, b };
+  });
+  return pairedDifferenceFromPoints(both.map((x) => x.a), both.map((x) => x.b), seed);
+}
+
+// The same, from per-reader point lists (used by the bake-off, where version C scores pairs
+// directly). right[i][k] and wrong[i][k] are reader i's pair k under each profile; null = unscored.
+export function pairedDifferenceFromPoints(right: Array<Array<number | null>>, wrong: Array<Array<number | null>>, seed = 20261208): { readers: number; diff: number; low: number | null; high: number | null } {
   const diffs: number[] = [];
   right.forEach((r, i) => {
     const w = wrong[i];
     if (!w) return;
     const a: number[] = [], b: number[] = [];
-    for (let k = 0; k < Math.min(r.loved.length, r.disliked.length); k++) {
-      const pr = pairPoint(r.loved[k], r.disliked[k]);
-      const pw = pairPoint(w.loved[k], w.disliked[k]);
-      if (pr !== null && pw !== null) { a.push(pr); b.push(pw); }
-    }
+    r.forEach((p, k) => { if (p !== null && w[k] !== null && w[k] !== undefined) { a.push(p); b.push(w[k]!); } });
     if (a.length) diffs.push(mean(a) - mean(b));
   });
   let low: number | null = null, high: number | null = null;
@@ -195,4 +208,43 @@ export function pairedDifference(right: ReaderGrades[], wrong: ReaderGrades[], s
     [low, high] = [quantile(draws, 0.025), quantile(draws, 0.975)];
   }
   return { readers: diffs.length, diff: mean(diffs), low, high };
+}
+
+// --- The judge bake-off's pass marks (docs/quality/judge-bakeoff-plan.md, frozen Dec 12) ---------
+export const BAKEOFF = {
+  screenGap: 0.05, // right reader beats wrong reader by at least 5 points
+  maxTies: 0.15, // ties (or, for pairwise, contradictions) under 15% of pairs
+  screenAccuracyDrop: 0.05, // no more than 5 points below today's judge on the same pairs
+  confirmAccuracy: 0.6, // at least 60%, with the range above 50%
+};
+
+export interface ArmResult {
+  accuracy: Accuracy;
+  ties: number; // share of pairs scored ½
+  paired: { readers: number; diff: number; low: number | null; high: number | null } | null;
+}
+
+// Stage 1: does this version advance? (null when there's no wrong-reader check to read.)
+// For pairwise (C), contradictions aren't held to the tie bar (amendment 3).
+export function screenVerdict(arm: ArmResult, control: Accuracy, pairwise = false): { advances: boolean | null; reasons: string[] } {
+  if (!arm.paired) return { advances: null, reasons: ["no wrong-reader check"] };
+  const checks = [
+    { ok: arm.paired.diff >= BAKEOFF.screenGap, why: "right reader beats wrong by 5+ points" },
+    ...(pairwise ? [] : [{ ok: arm.ties < BAKEOFF.maxTies, why: "ties under 15%" }]),
+    { ok: arm.accuracy.score >= control.score - BAKEOFF.screenAccuracyDrop - 1e-9, why: "accuracy within 5 points of today's judge" },
+  ];
+  return { advances: checks.every((c) => c.ok), reasons: checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.why}`) };
+}
+
+// Stage 2: is the winner confirmed? Compared with today's judge (A) on the same pairs (amendment 2).
+export function confirmVerdict(arm: ArmResult, control: ArmResult, pairwise = false): { confirmed: boolean | null; reasons: string[]; controlAlsoPersonalizes: boolean } {
+  const controlAlsoPersonalizes = !!(control.paired && control.paired.low !== null && control.paired.low > 0);
+  if (!arm.paired || arm.paired.low === null || arm.accuracy.low === null) return { confirmed: null, reasons: ["too few readers to tell"], controlAlsoPersonalizes };
+  const checks = [
+    { ok: arm.paired.low > 0, why: "right beats wrong, range above zero" },
+    { ok: arm.accuracy.score >= BAKEOFF.confirmAccuracy && arm.accuracy.low > PASS.rangeLowAbove, why: "accuracy 60%+, range above 50%" },
+    ...(pairwise ? [] : [{ ok: arm.ties < BAKEOFF.maxTies, why: "ties under 15%" }]),
+    { ok: arm.accuracy.score >= control.accuracy.score - BAKEOFF.screenAccuracyDrop - 1e-9, why: "accuracy within 5 points of today's judge" },
+  ];
+  return { confirmed: checks.every((c) => c.ok), reasons: checks.map((c) => `${c.ok ? "✓" : "✗"} ${c.why}`), controlAlsoPersonalizes };
 }

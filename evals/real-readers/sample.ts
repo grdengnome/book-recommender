@@ -7,6 +7,9 @@ export const SEED = 20261208;
 export const TEST_READERS = 30;
 export const RESERVE_READERS = 30;
 export const PAIRS = 3;
+// The bake-off's confirmation uses every loved/disliked pair a reserve reader has, up to this many
+// (docs/quality/judge-bakeoff-plan.md); a reader still needs at least PAIRS.
+export const MAX_PAIRS = 6;
 // How much of the profile the brief shows: the most recent of each kind (decided with the code,
 // before any grading).
 export const BRIEF = { loved: 8, liked: 4, disliked: 4 };
@@ -80,10 +83,13 @@ export function buildBrief(profile: Rating[], meta: Map<string, BookMeta>): stri
   ].filter(Boolean).join("\n");
 }
 
-// The two judge calls per reader: the 6 hidden books, shuffled so loved and disliked mix, in two
-// sets of 3 (the judge grades three picks at a time, as with engine picks).
+// The judge calls per reader: the hidden books, shuffled so loved and disliked mix, in sets of 3
+// (the judge grades three picks at a time, as with engine picks; a last set may be smaller).
+// With 3 loved and 3 disliked this is the same two sets as D3b, so its remembered answers still apply.
 export function judgeSets<T>(readerId: string, loved: T[], disliked: T[]): Array<Array<{ book: T; kind: "loved" | "disliked"; index: number }>> {
   const all = [...loved.map((book, index) => ({ book, kind: "loved" as const, index })), ...disliked.map((book, index) => ({ book, kind: "disliked" as const, index }))];
   const mixed = shuffled(all, (SEED ^ hash(`${readerId}:sets`)) >>> 0);
-  return [mixed.slice(0, 3), mixed.slice(3, 6)];
+  const sets: (typeof mixed)[] = [];
+  for (let i = 0; i < mixed.length; i += 3) sets.push(mixed.slice(i, i + 3));
+  return sets;
 }
