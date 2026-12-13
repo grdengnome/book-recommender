@@ -12,7 +12,7 @@ Read at the start of every session. This file holds only what stays true whateve
 
 ## What we're building
 
-An AI book discovery app called **Jonra** (decision 1.15). Readers answer a few playful, themed questions and the engine reveals **three books chosen from real catalogs**, each unwrapped as a collectible 3D book.
+An AI book discovery app (called "the book recommender" until branding is final; decision 1.13). Readers answer a few playful, themed questions and the engine reveals **three books chosen from real catalogs**, each unwrapped as a collectible 3D book.
 
 - **North star (4.5):** the most interesting and relevant books for this reader. Relevance is the bar; intrigue is the enhancement. The enemy is the generic, first-thing-you'd-think-of pick, not popularity itself.
 - **The core problem:** language models drift toward famous books. Most engine decisions are about finding where popularity sneaks back in.

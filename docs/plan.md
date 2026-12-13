@@ -1,4 +1,4 @@
-# Jonra plan
+# Book Recommender plan
 
 > **Updated:** Dec 13, 2026 · **Next checkpoint:** mid-January 2027, then monthly (decision 9.15; includes a full read-through of every `CLAUDE.md`)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
@@ -6,7 +6,7 @@
 ## 🎯 Current target: v0
 A private preview for a few friends that proves three things: **the engine works, the question flow is enjoyable, and the books fit.**
 
-**Waiting on Grim (not urgent):** a Jonra email address (contact for Open Library) · Recraft and fal accounts, once the image bake-off's contents are settled · the stage 8 margin, before D3c
+**Waiting on Grim (not urgent):** a project email address (contact for Open Library) · Recraft and fal accounts, once the image bake-off's contents are settled · the stage 8 margin, before D3c
 
 ## Now / Next / Later
 
@@ -37,7 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
-- **Dec 13:** December checkpoint: scope kept, design after the app's structure, the app is named Jonra, monthly checkpoints (decisions 1.15, 9.15)
+- **Dec 13:** December checkpoint: scope kept, design after the app's structure, monthly checkpoints (decision 9.15)
 - **Dec 13:** the final judge attempt missed its mark, so judge work is closed: today's judge stays, with its strengths and limits written down (decision 3.24)
 - **Dec 12:** judge bake-off, stage 1: neither alternative beat today's judge, which stays (decision 3.23)
 - **Dec 10:** diagnosis: the judge reads the profile but grades by surface resemblance, generously

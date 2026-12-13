@@ -93,24 +93,13 @@ Dates are 2026. "OL" is Open Library and "HC" is Hardcover, the two book catalog
 *Update, Dec 1:* speed is tracked, not gated, until its targets are set (3.18).
 **Why:** The Nov 12 step-back review found no real screens built and three large tracks (engine and data, app build, look and feel) competing. Grim wants testers to see a design close to final, since feedback on an outdated look is partly wasted and screens would otherwise be built twice, but wants the open-ended parts of the design track held back. ([progress log, Nov 12](./progress-log.md))
 
-### 1.13 A generic name until branding is final (superseded)
+### 1.13 A generic name until branding is final
 **Decision:** The app is called "the book recommender" in docs and conversation until its branding is final. "Squirmly" (13.77) is paused, not chosen. Existing mentions are updated as docs are next edited.
 **Why:** Grim's call (Nov 20): the name waits until the branding work is finished. ([progress log, Nov 20](./progress-log.md))
-**Superseded** on December 13 by decision 1.15 (the app is named Jonra).
 
 ### 1.14 No children's books in v0; the "written for children" answer is hidden
 **Decision:** The v0 starter set covers adult and young-adult books only, and the question flow hides the "written for children" audience answer in v0 (or shows it as "coming soon"). Children's books return with their own content-safety checks after v0. This is a deliberate change to the frozen v0 scope.
 **Why:** The friend testers are adults, and children's books need extra content-safety checks. Offering an answer the starter set can't serve would always end in "not enough books." ([progress log, Nov 23](./progress-log.md))
-
-### 1.15 The app is named Jonra
-**Decision:** Supersedes 1.13. The app is called **Jonra** in docs and conversation. Before anyone outside sees it (the friend test), the name gets a trademark search, a domain and its social handles. The repo stays `book-recommender` for now; renaming it is a later, separate step. A Jonra email address will serve as the project's contact address (for example Open Library's, S9).
-**Why:** Grim's call at the December checkpoint (Dec 13). ([progress log, Dec 13](./progress-log.md))
-
----
-
-## 2. Question flow and UX
-
-*2.1–2.9 designed in initial planning; 2.10–2.17 decided in v0 product planning, Sept 29; 2.18–2.19 decided with the question-screen motion prototype, Oct 5. Not yet built.*
 
 ### 2.1 Tap-to-answer, with free text as a fallback
 **Decision:** No question requires typing.
@@ -690,6 +679,7 @@ The full operating principles are in [question-flow-principles.md](./product/que
 - **The design baseline comes after the engine and the app's structure,** so the design fits what the app actually does.
 - **The image bake-off moves to Next.** The index comes first; Grim sets up the image accounts once the bake-off's contents are settled.
 - **The review process stays as it is.**
+- **The name:** Grim currently favours Jonra; it is noted, not adopted, and the app stays "the book recommender" in the repo (1.13).
 - **Checkpoints are monthly;** the next is mid-January 2027. The `CLAUDE.md` read-through was skipped this time, since the files were rebuilt Nov 30.
 
 **Why:** Grim's calls (Dec 13). Judge work closed the same day (3.24), so the next sessions go to building the index. ([progress log, Dec 13](./progress-log.md))
@@ -859,7 +849,7 @@ Set up as one small PR at the start of the index build.
 - **Reveal-prompt wording for Fantasy, Superhero, Mystery and Sci-fi.** Every theme's wrapping is decided; only the café's "Tap to unwrap" wording is settled, and the other four are placeholders. ([design §9](./design/design-system.md))
 - **How to keep the question flow fresh:** wording variety (answer formats settled in 13.35, scenes in 13.45; longer-term ideas in [spec §6](./product/spec.md)). The existing first-question template stays. ([design §7](./design/design-system.md))
 - **How rarity tiers are assigned** (Staff pick, First edition, Holy grail). ([design §10](./design/design-system.md))
-- **The app name's checks.** The app is Jonra (1.15); before the friend test it still needs a trademark search, a domain, and the Instagram and TikTok handles.
+- **The final app name.** "The book recommender" is the generic name until branding is final (1.13; "Squirmly", 13.77, is paused). Grim currently favours **Jonra** (Dec 13), not yet adopted; the final name still needs a trademark search, a domain, and the Instagram and TikTok handles.
 
 ---
 
@@ -1170,10 +1160,9 @@ Set up as one small PR at the start of the index build.
 **Decision:** The commission disclosure sits directly under "Find this book", and is hidden when the link falls back to Open Library.
 **Why:** The FTC wants disclosure close to the link, and Bookshop.org requires it. ([progress log, Oct 17](./progress-log.md))
 
-### 13.77 Working app name changes to "Squirmly" (superseded)
+### 13.77 Working app name changes to "Squirmly"
 **Decision:** The working app name changes from "The Worm" to "Squirmly". Backups: Squirmi, Luciole, Matita, Aldus, Smudge. Still open before launch: a proper trademark search, buying a domain, and claiming the handles (§12).
 **Why:** An existing iPhone app called "Worm" (Books category, a social reading app) is a direct conflict. Squirmly is distinctive, spelled the way it sounds, two syllables, and easy to pass on by word of mouth (Beli-style), and it keeps the worm mascot and spine marks. Quick checks on Oct 18: no app named Squirmly on the App Store or Google Play; no trademark filed for SQUIRMLY; live SQUIRMY marks cover audio recordings, toys and infant products, not book apps; squirmly.com is for sale ($2,299) and getsquirmly.com looks available. Instagram and TikTok handles not yet checked. ([progress log, Oct 18](./progress-log.md))
-**Superseded** on December 13 by decision 1.15 (the app is named Jonra).
 
 ### 13.78 Art direction v1 from a full image review
 **Decision:** After reviewing all 67 question-flow drawings (keep 12, fix 23, cut 31) and eight fix batches (37 approved), the shared traits of the keepers became the [art direction](./design/art-direction.md): one clear subject, a real ground, layered depth, physically correct scenes, one quiet motion, subtle accents.
