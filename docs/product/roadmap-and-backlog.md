@@ -39,6 +39,7 @@ Bucket: **v0** (in [scope](./v0-scope.md)) · **Later** (real app, after v0) · 
 | Idea | Bucket | Notes |
 |---|---|---|
 | Three varied picks | v0 | Variety without predefined pick types |
+| Taste model learned from ratings ("readers like you also loved"), for evaluation only, to check personalization the judge can't | Later | Parked by decision 3.24 (Dec 13). Pros: learns from real behaviour, free to run, scores books a reader never rated. Cons: needs a rating history (our test readers answer questions), tends to favour popular books, mystery slice only, picks must be matched to Goodreads, a few sessions to build. Revisit if friend-test feedback says picks don't feel personal |
 | Richer reader profiles from readers' own words (review-style notes on books they loved and disliked) | Later | Idea from the D3b judge diagnosis (Dec 10): richer taste signal than a list of titles; for when reader profiles are collected. Not added to the judge test, since our real briefs don't carry reviews |
 | Range of voices in the book index: track how many countries, eras and translated books it includes (no quota) | Later | Not a v0 priority with a small local friend group; pick up when the app expands (Nov 23) |
 | More book forms in the index: poetry, graphic novels, plays | Later | Out of the v0 starter set because the question flow doesn't ask about format (decision 6.28) |

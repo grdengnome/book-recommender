@@ -14,13 +14,20 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
   - Read the per-reader split (better / worse / same) and the 95% range next to the totals: a difference whose range crosses zero is "can't tell yet", not a win or a loss (3.20).
 - **Held-out readers stay held out (3.17).** Tuning readers are studied; held-out readers only grade. Never use held-out readers to shape the vocabulary, the starter set or a prompt.
 - **The judge is independent:**
-  - It is a stronger model than the picker, calibrated against planted picks: clear cases (9 of 10) and close calls (13 of 15, graded twice; 3.21).
+  - It is a stronger model than the picker, calibrated against planted picks, with pass marks of 9 of 10 clear cases and 13 of 15 close calls, graded twice (3.21).
   - At decision runs (stage 8, Gate 3, a judge change, each checkpoint; off otherwise, to save spend), a second judge re-grades a seeded random sample of about 40 picks (`SECOND_JUDGE=14`); its agreement is read adjusted for chance (Cohen's kappa, pass mark 0.6), never as a raw percentage, since two graders agree often by luck when most picks are good.
   - Read both as smoke tests, not proof: 15 close calls catch a broken judge but can't vouch for a good one, and kappa on about 40 picks moves with one or two disagreements (read its range and the weak-picks count too).
-  - It is checked against real readers (D3b, 3.22): it must rank a reader's loved book above their disliked one in at least 60% of pairs, above chance, and do better with the right reader's profile than a wrong one. The Goodreads data stays outside the repo.
-  - Versions of the judge are compared in a frozen, two-stage bake-off (`docs/quality/judge-bakeoff-plan.md`): screened on D3b's test readers, the winner confirmed on the untouched reserve readers. Today's judge stays the default until a confirmed winner replaces it in its own PR.
+  - It was checked against real readers (D3b, 3.22). The pass marks were ranking a reader's loved book above their disliked one in at least 60% of pairs, above chance, and doing better with the right reader's profile than a wrong one. Today's judge passed the first two and missed the third; that miss is accepted as a documented limit (3.24, below). The Goodreads data stays outside the repo.
+  - Versions of the judge were compared in frozen bake-offs (`docs/quality/judge-bakeoff-plan.md`, `docs/quality/judge-hybrid-plan.md`). None beat today's judge, so it stays the baseline and judge work is closed (3.23, 3.24). Reopen only on 3.24's trigger, in a new frozen plan; the reserve readers are still untouched.
   - It never sees our own tags or summaries (6.26).
   - Rerun `calibrate.mts` when the judge's model or instructions change.
+
+## What the judge can and can't tell you (3.22, 3.24)
+
+- **Can:** separate bad picks from great ones (close calls 15/15), read the reader's profile, and grade without chasing famous books. Use it for pass/fail checks and to spot regressions.
+- **Can't (not shown):** that a book suits *this* reader rather than any fan of the genre. On real readers it scored 62%, below a "higher Goodreads average" baseline (67%), and a stranger's profile did as well.
+- **Read with care:** it grades generously (a third of pairs tie, mostly at "good"), and its real-reader test used title lists only, poorer than our briefs.
+- **So:** a higher relevance score means "better picks in general", not "more personal". Personalization is judged at the friend test.
 
 ## Spending
 

@@ -1406,7 +1406,10 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Conclusion:** version D (C's pairwise format plus B's "fit isn't genre; look at dislikes" guidance) has its own frozen plan (`docs/quality/judge-hybrid-plan.md`), committed before it ran, with a hard stop: if it doesn't advance or isn't confirmed, judge work ends and the reserve readers stay untouched for a possible later test. A free check first found dislikes listed in 25 of 30 practice readers' briefs and 23 of 30 reserve readers'. Version C's prompt is unchanged (tested), so D vs C on the same pairs shows what the dislikes step adds.
 - **Grim's questions:** D is a fair comparison between versions (only the instructions change) and a valid test of the skill stage 8 needs (comparing two picks for one reader), read conservatively: title-list profiles are poorer than our real briefs. Pairwise would replace the judge for comparisons only; graded scores stay for pass/fail checks.
 
+- **Screen results ($4.67; resumed once after the API credit ran out, nothing lost):** D 63%, right minus wrong **+3** (range −9 to +16), short of the 5-point mark; contradictions 4%, half of C's; no order bias. **Does not advance: the hard stop applies.**
+- **Grim's calls:** judge work ends and the work moves back to the product (Option 1). Asked whether B or D should still become the baseline, since both edged ahead: no, because every gap's range includes zero, the best of three versions on the same readers overstates its edge, and switching would give up A's calibration and graded scores (decision 3.24). The judge's strengths and limits are written in `evals/CLAUDE.md`. A taste model learned from ratings is parked in the roadmap.
+
 **Next:**
-1. Review, then Grim runs the screen (about $4; A and C free).
-2. Stage 2 only if D advances; otherwise the hard stop.
+1. Grim merges the `feat/judge-hybrid` PR; republish the plan page.
+2. D3c, the noise check (Grim names the stage 8 margin first), with the Dec 1 sweep's fixes; then test readers v2; then the book index.
 

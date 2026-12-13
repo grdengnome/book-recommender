@@ -31,3 +31,6 @@ D bundles two pieces of guidance (fit isn't genre; look at dislikes), so a win c
 
 ## Cost
 No estimate drives the design. The screen is about $4 (D only); the confirmation about $8.50 (A and D fresh). Capped with `MAX_USD` as a safety net.
+
+## Result (Dec 13, added after the run)
+D: 63% (53–73%), right minus wrong +3 points (−9 to +16), contradictions 4%. Fails the 5-point mark, passes accuracy. **Does not advance: hard stop.** Stage 2 did not run; the reserve readers stay untouched. See the eval log (Dec 13) and decision 3.24.
