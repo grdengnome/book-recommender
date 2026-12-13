@@ -1,8 +1,20 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 12.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 13.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-13 — Version D, the final judge attempt: does not advance (hard stop)
+
+**Setup:** `docs/quality/judge-hybrid-plan.md` (frozen before the run). The same 30 practice readers and 90 pairs; the wrong-reader check on all 30. A and C remembered (free). $4.67 (one run, resumed after the API credit ran out).
+
+- **D, pairwise + dislikes guidance:** 63% (53–73%); right minus wrong **+3 points** (−9 to +16) ✗; accuracy within 5 points of A ✓; contradictions 4% (C 8%); the book shown first won 52% (no order bias). Lesser-known pairs 57%, well-known 74%, mixed 60%.
+- **Against C on the same pairs:** the dislikes guidance halved contradictions and added 2 points to the gap: the right direction, too small to show.
+- **Reference line:** the fair crowd baseline 67%.
+- **Read:** four judge versions land at 62–63% with no clear personalization; rewording barely moves them, so the limit is likely what the judge sees (title lists), not its instructions. The test can't see small gains either (the gap's range is about ±13 points).
+- **Per the plan: hard stop.** Judge work ends; today's judge stays the baseline (B and D not adopted); the reserve readers stay untouched. Decision 3.24; the judge's strengths and limits are in `evals/CLAUDE.md`.
 
 ---
 

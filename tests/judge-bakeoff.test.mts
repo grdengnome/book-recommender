@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SHARPER_INSTRUCTIONS } from "../evals/judge/judge";
-import { PAIR_QUESTION, pairMessage, pairPointFromOrders } from "../evals/judge/pairwise";
+import { DISLIKES_GUIDANCE, PAIR_QUESTION, PAIR_VERSION, pairMessage, pairPointFromOrders } from "../evals/judge/pairwise";
 import { judgeSets } from "../evals/real-readers/sample";
 import { accuracyFromPoints, confirmVerdict, pairedDifferenceFromPoints, screenVerdict, type ArmResult } from "../evals/real-readers/score";
 
@@ -93,4 +93,19 @@ test("the confirmation needs the right-vs-wrong range above zero, not just a pos
   );
   assert.equal(confirmVerdict(noisy, flatA).confirmed, false);
   assert.equal(confirmVerdict(arm([[1, 1, 1]], [[0, 0, 0]]), flatA).confirmed, null); // too few readers
+});
+
+// --- Version D, the final attempt (docs/quality/judge-hybrid-plan.md, frozen Dec 13) -------------
+const hybridPlan = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "docs", "quality", "judge-hybrid-plan.md"), "utf8");
+
+test("version D's added guidance is exactly the text the hybrid plan froze", () => {
+  const lines = hybridPlan.split("\n");
+  const i = lines.findIndex((l) => l.trim().startsWith("> Being in the same genre"));
+  const quotedText: string[] = [];
+  for (let j = i; j < lines.length && lines[j].trim().startsWith(">"); j++) quotedText.push(lines[j].trim().replace(/^> ?/, ""));
+  assert.equal(DISLIKES_GUIDANCE, quotedText.join("\n"));
+});
+
+test("version C's prompt is unchanged by D, so its remembered answers still apply", () => {
+  assert.equal(PAIR_VERSION, "9f9ff86a6c"); // the fingerprint C ran with in the Dec 12 bake-off
 });

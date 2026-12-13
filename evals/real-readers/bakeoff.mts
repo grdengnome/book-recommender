@@ -2,8 +2,10 @@
 // judge side by side on the same readers and pairs, each with the wrong-reader check, and prints
 // them against the plan's pass marks.
 //   A = today's judge · B = sharper grades and dislikes · C = pairwise (both orders)
+//   D = C plus the dislikes guidance (docs/quality/judge-hybrid-plan.md: the final attempt)
+//   Hybrid screen: ARMS=A,C,D SET=test (A and C are remembered, so only D is paid for)
 //
-//   Stage 1, screen (practice set; A's answers are remembered from D3b, so A is free; B and C get
+//   Stage 1, screen (practice set; A's answers are remembered from D3b, so A is free; B, C and D get
 //   the wrong-reader check on all 30, A keeps D3b's 15):
 //   ARMS=A,B,C SET=test MAX_USD=8 READERS_DATA=/workspaces/goodreads node --env-file=.env.local --import ./tests/support/resolve.mts evals/real-readers/bakeoff.mts
 //   Stage 2, confirm (fresh readers; run sample.mts with RESERVE=1 first):
@@ -32,7 +34,7 @@ process.env.EVAL_CACHE_DIR ||= path.join(dir, "cache");
 const set = process.env.SET ?? "test";
 if (set !== "test" && set !== "reserve") throw new Error("SET must be test or reserve");
 const arms = (process.env.ARMS ?? "A,B,C").split(",").map((a) => a.trim().toUpperCase());
-if (!arms.length || arms.some((a) => !["A", "B", "C"].includes(a))) throw new Error("ARMS must list A, B and/or C");
+if (!arms.length || arms.some((a) => !["A", "B", "C", "D"].includes(a))) throw new Error("ARMS must list A, B, C and/or D");
 const file = path.join(dir, set === "test" ? "real-readers-sample.json" : "real-readers-reserve.json");
 if (!existsSync(file)) throw new Error(`Not found: ${file}${set === "reserve" ? " (run sample.mts with RESERVE=1 first)" : ""}`);
 
@@ -48,18 +50,18 @@ if (!Number.isInteger(nReaders) || nReaders < 1 || nReaders > all.length) throw 
 for (const a of arms) { const w = wrongFor(a); if (!Number.isInteger(w) || w < 0 || w > nReaders || w === 1) throw new Error("WRONG must be 0, or 2 up to READERS"); }
 const readers = all.slice(0, nReaders);
 const NO_CHECKS = { hardRules: [], strong: [], weighed: [], nonObviousRequired: false };
-// Version C's position bias: for each answer with the right profile, did the book shown first win?
-const firstShown: boolean[] = [];
+// Position bias for the pairwise versions (C, D): for each answer with the right profile, did the book shown first win?
+const firstShown: Record<string, boolean[]> = {};
 
 // One reader's pair points under one version and one brief (null = a failed call, unscored).
 async function points(arm: string, reader: Reader, brief: string): Promise<Array<number | null>> {
   const n = Math.min(reader.loved.length, reader.disliked.length);
-  if (arm === "C") {
+  if (arm === "C" || arm === "D") {
     const out: Array<number | null> = [];
     for (let k = 0; k < n; k++) {
       try {
-        const p = await judgePair(brief, reader.loved[k], reader.disliked[k]);
-        if (brief === reader.brief) firstShown.push(...p.firstShownWon);
+        const p = await judgePair(brief, reader.loved[k], reader.disliked[k], arm === "D" ? "dislikes" : "plain");
+        if (brief === reader.brief) (firstShown[arm] ??= []).push(...p.firstShownWon);
         out.push(p.point);
       } catch (err) {
         if (err instanceof StopScoringError) throw err;
@@ -123,10 +125,12 @@ console.log(`\nJudge bake-off · ${set === "test" ? "stage 1, screen (practice s
 const control = arms.includes("A") ? armResult("A") : null;
 for (const arm of arms) {
   const r = armResult(arm);
-  const name = { A: "A today's judge", B: "B sharper grades + dislikes", C: "C pairwise" }[arm];
+  const name = { A: "A today's judge", B: "B sharper grades + dislikes", C: "C pairwise", D: "D pairwise + dislikes (final attempt)" }[arm];
   console.log(`\n${name}${unscored(arm) ? ` · INCOMPLETE: ${unscored(arm)} pairs unscored, rerun before reading` : ""}`);
-  console.log(`  Right reader: ${pct(r.accuracy.score)} (${range(r.accuracy)}) · ${arm === "C" ? "contradictions" : "ties"}: ${pct(r.ties)}`);
-  if (arm === "C" && firstShown.length) console.log(`  Position bias: the book shown first won ${pct(firstShown.filter(Boolean).length / firstShown.length)} of answers (50% = none)`);
+  const pairwise = arm === "C" || arm === "D";
+  console.log(`  Right reader: ${pct(r.accuracy.score)} (${range(r.accuracy)}) · ${pairwise ? "contradictions" : "ties"}: ${pct(r.ties)}`);
+  const fs = firstShown[arm] ?? [];
+  if (pairwise && fs.length) console.log(`  Position bias: the book shown first won ${pct(fs.filter(Boolean).length / fs.length)} of answers (50% = none)`);
   // Reported, not pass/fail (the plan): pairs where both books are lesser-known vs both well-known.
   const split = knownSplit(readers.flatMap((rd, i) => results[arm].right[i].map((p, k) => ({ p, lovedCount: rd.loved[k].ratingsCount, dislikedCount: rd.disliked[k].ratingsCount })).filter((x) => x.p !== null).map((x) => ({ point: x.p!, lovedCount: x.lovedCount, dislikedCount: x.dislikedCount }))));
   console.log(`  Lesser-known pairs ${split.lesserKnown.pairs ? pct(split.lesserKnown.score) : "–"} (${split.lesserKnown.pairs}) · well-known ${split.wellKnown.pairs ? pct(split.wellKnown.score) : "–"} (${split.wellKnown.pairs}) · mixed ${split.mixed.pairs ? pct(split.mixed.score) : "–"} (${split.mixed.pairs})`);
@@ -134,11 +138,11 @@ for (const arm of arms) {
   if (arm !== "A" && unscored(arm)) console.log("  Verdict: can't tell until every pair is scored (rerun; answers are remembered)");
   else if (arm !== "A") {
     if (set === "test") {
-      const v = control ? screenVerdict(r, control.accuracy, arm === "C") : { advances: null, reasons: ["run with A to compare"] };
+      const v = control ? screenVerdict(r, control.accuracy, pairwise) : { advances: null, reasons: ["run with A to compare"] };
       console.log(`  Screen: ${v.advances === null ? "can't tell" : v.advances ? "ADVANCES" : "does not advance"} · ${v.reasons.join(" · ")}`);
     } else {
       if (!control) { console.log("  Confirmation: run with A on the same pairs (amendment 2)"); continue; }
-      const v = confirmVerdict(r, control, arm === "C");
+      const v = confirmVerdict(r, control, pairwise);
       console.log(`  Confirmation: ${v.confirmed === null ? "can't tell" : v.confirmed ? "CONFIRMED" : "NOT CONFIRMED"} · ${v.reasons.join(" · ")}`);
       if (v.controlAlsoPersonalizes) console.log("  Note: today's judge ALSO personalizes on these readers (range above zero): D3b's miss may have been noise; replacing it is Grim's call.");
     }
