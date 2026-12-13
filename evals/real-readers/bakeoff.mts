@@ -5,7 +5,7 @@
 //   D = C plus the dislikes guidance (docs/quality/judge-hybrid-plan.md: the final attempt)
 //   Hybrid screen: ARMS=A,C,D SET=test (A and C are remembered, so only D is paid for)
 //
-//   Stage 1, screen (practice set; A's answers are remembered from D3b, so A is free; B and C get
+//   Stage 1, screen (practice set; A's answers are remembered from D3b, so A is free; B, C and D get
 //   the wrong-reader check on all 30, A keeps D3b's 15):
 //   ARMS=A,B,C SET=test MAX_USD=8 READERS_DATA=/workspaces/goodreads node --env-file=.env.local --import ./tests/support/resolve.mts evals/real-readers/bakeoff.mts
 //   Stage 2, confirm (fresh readers; run sample.mts with RESERVE=1 first):
@@ -50,7 +50,7 @@ if (!Number.isInteger(nReaders) || nReaders < 1 || nReaders > all.length) throw 
 for (const a of arms) { const w = wrongFor(a); if (!Number.isInteger(w) || w < 0 || w > nReaders || w === 1) throw new Error("WRONG must be 0, or 2 up to READERS"); }
 const readers = all.slice(0, nReaders);
 const NO_CHECKS = { hardRules: [], strong: [], weighed: [], nonObviousRequired: false };
-// Version C's position bias: for each answer with the right profile, did the book shown first win?
+// Position bias for the pairwise versions (C, D): for each answer with the right profile, did the book shown first win?
 const firstShown: Record<string, boolean[]> = {};
 
 // One reader's pair points under one version and one brief (null = a failed call, unscored).
