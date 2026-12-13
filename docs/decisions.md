@@ -679,6 +679,17 @@ The full operating principles are in [question-flow-principles.md](./product/que
 **Decision:** The index is built stage by stage, one PR per stage with its own check (full order in the book index design, Part 6). Four gates stop the work for a go, adjust or stop decision against criteria written in advance: are tags worth it (after the tag test), do the numbers hold (after the 500-book pilot and a thin end-to-end run on it), does the index pick well (after the shortlist step's comparison), and did we build what we designed (a conformance checklist from the design doc, before switching over). Every stage has a definition of done (check passed, docs updated, any deviation recorded as a decision), an undo setting for engine changes, data checks in the pipeline, the previous index snapshot kept, and a time box.
 **Why:** Grim wanted checkpoints that keep the build accurate to the design while allowing adjustments based on findings. The cheapest proofs come first, a thin end-to-end run surfaces integration and speed surprises early, and gates make changes deliberate rather than drift. ([book index design, Part 6](./engineering/book-index-design.md); [progress log, Nov 22](./progress-log.md))
 
+### 9.15 The December checkpoint: scope kept, design after the app's structure, monthly checkpoints
+**Decision:** Builds on 9.13. At the first checkpoint (Dec 13):
+- **Scope is kept.** The two engine milestones ran past their 4-session appetites; nothing is cut, and a friend test in February or March 2027 still looks realistic.
+- **The design baseline comes after the engine and the app's structure,** so the design fits what the app actually does.
+- **The image bake-off moves to Next.** The index comes first; Grim sets up the image accounts once the bake-off's contents are settled.
+- **The review process stays as it is.**
+- **The name:** Grim currently favours Jonra; it is noted, not adopted, and the app stays "the book recommender" in the repo (1.13).
+- **Checkpoints are monthly;** the next is mid-January 2027. The `CLAUDE.md` read-through was skipped this time, since the files were rebuilt Nov 30.
+
+**Why:** Grim's calls (Dec 13). Judge work closed the same day (3.24), so the next sessions go to building the index. ([progress log, Dec 13](./progress-log.md))
+
 ---
 
 ## 10. Identity, privacy, and security
@@ -844,7 +855,7 @@ Set up as one small PR at the start of the index build.
 - **Reveal-prompt wording for Fantasy, Superhero, Mystery and Sci-fi.** Every theme's wrapping is decided; only the café's "Tap to unwrap" wording is settled, and the other four are placeholders. ([design §9](./design/design-system.md))
 - **How to keep the question flow fresh:** wording variety (answer formats settled in 13.35, scenes in 13.45; longer-term ideas in [spec §6](./product/spec.md)). The existing first-question template stays. ([design §7](./design/design-system.md))
 - **How rarity tiers are assigned** (Staff pick, First edition, Holy grail). ([design §10](./design/design-system.md))
-- **The final app name.** "The book recommender" is the generic name until branding is final (1.13; "Squirmly", 13.77, is paused); the final name still needs a trademark search, a domain, and the Instagram and TikTok handles.
+- **The final app name.** "The book recommender" is the generic name until branding is final (1.13; "Squirmly", 13.77, is paused). Grim currently favours **Jonra** (Dec 13), not yet adopted; the final name still needs a trademark search, a domain, and the Instagram and TikTok handles.
 
 ---
 

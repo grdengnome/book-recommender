@@ -5,7 +5,7 @@
 ## What v0 is
 **A polished preview of the full Discover experience, shared on a private link with a few friends first.** It tests three things: the engine works, the question flow is enjoyable, and the books fit. It also doubles as a portfolio link.
 
-**No fixed date** ([decision 9.13](../decisions.md)): quality first, with a full review at each checkpoint (the first in early December).
+**No fixed date** ([decision 9.13](../decisions.md)): quality first, with a full review at each checkpoint, monthly from mid-January 2027 ([decision 9.15](../decisions.md)).
 
 ## In v0
 **Question flow**

@@ -1413,3 +1413,12 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Grim merges the `feat/judge-hybrid` PR; republish the plan page.
 2. D3c, the noise check (Grim names the stage 8 margin first), with the Dec 1 sweep's fixes; then test readers v2; then the book index.
 
+
+## December 13, 2026 (later) — December checkpoint
+
+**Conclusion:** a short checkpoint, since the last full review was recent. Since the Nov 12 step-back about 21 sessions went to the index design (~5), process and tooling (~7), safety and reliability (2) and measuring quality (~7); no milestone moved, so the two engine milestones are past their 4-session appetites. Grim kept the scope and the friend-test expectation (February or March 2027). Decision 9.15.
+- **Grim's calls:** judge work stays closed (3.24). The design baseline comes after the engine and the app's structure, so it fits real functionality. The image bake-off moves to Next. Reviews stay as they are. Grim currently favours the name **Jonra**: noted, not adopted; the app stays "the book recommender" in the repo (1.13). A project email will be the contact address. Checkpoints are monthly, next mid-January. No `CLAUDE.md` prune this time (rebuilt Nov 30).
+
+**Next:**
+1. Grim merges the checkpoint PR; republish the plan page.
+2. D3c, the noise check: Grim names the stage 8 margin first (explained at the start of that session).
