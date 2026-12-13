@@ -1,12 +1,12 @@
-# Book Recommender plan
+# Jonra plan
 
-> **Updated:** Dec 13, 2026 · **Next checkpoint:** early December 2026 (includes a full read-through of every `CLAUDE.md`; the first quarterly drift sweep ran with the Dec 1 sweep)
+> **Updated:** Dec 13, 2026 · **Next checkpoint:** mid-January 2027, then monthly (decision 9.15; includes a full read-through of every `CLAUDE.md`)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
 A private preview for a few friends that proves three things: **the engine works, the question flow is enjoyable, and the books fit.**
 
-**Waiting on Grim:** Recraft and fal accounts (for the bake-off) · decide on the app name ("the book recommender" until branding is final)
+**Waiting on Grim (not urgent):** a Jonra email address (contact for Open Library) · Recraft and fal accounts, once the image bake-off's contents are settled · the stage 8 margin, before D3c
 
 ## Now / Next / Later
 
@@ -14,7 +14,7 @@ A private preview for a few friends that proves three things: **the engine works
 |---|---|---|
 | Book index build (next: D3c, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style | More themes (up to 5) |
-| Image bake-off (style, then tool) | Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
+|  | Image bake-off (style, then tool) · Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 
 ## Milestones
 
@@ -22,8 +22,8 @@ A private preview for a few friends that proves three things: **the engine works
 |---|---|---|
 | Engine at the v0 bar | 4 sessions | 🟡 Figuring out |
 | Database and starter book index | 4 sessions | 🟡 Figuring out |
-| Design baseline (bake-off, art direction, key screens, book study) | 6 sessions | ⚪ Not started |
 | App skeleton and trust basics | 3 sessions | ⚪ Not started |
+| Design baseline (bake-off, art direction, key screens, book study; after the engine and app structure, 9.15) | 6 sessions | ⚪ Not started |
 | Café path end to end | 6 sessions | ⚪ Not started |
 | Friend test (3–4 readers) | 2 sessions | ⚪ Not started |
 
@@ -37,6 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Dec 13:** December checkpoint: scope kept, design after the app's structure, the app is named Jonra, monthly checkpoints (decisions 1.15, 9.15)
 - **Dec 13:** the final judge attempt missed its mark, so judge work is closed: today's judge stays, with its strengths and limits written down (decision 3.24)
 - **Dec 12:** judge bake-off, stage 1: neither alternative beat today's judge, which stays (decision 3.23)
 - **Dec 10:** diagnosis: the judge reads the profile but grades by surface resemblance, generously

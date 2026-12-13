@@ -53,7 +53,7 @@ The restructure that set up this layout. What comes next is in the [plan](../pla
 | 4b | Engine moves into `lib/engine/`, one folder per stage (`sources/`, `pool/`, `picks/`, `cards/`, `verify/`) plus `recommend.ts`; `route.ts` becomes a 26-line front door; one eval runner with case sets as data | Done |
 
 ## Other repo decisions (Oct 29)
-- **Name:** stays `book-recommender` until branding is final (decision 1.13); then it may be renamed (GitHub redirects old links).
+- **Name:** stays `book-recommender` for now, though the app is Jonra (decision 1.15); it may be renamed later (GitHub redirects old links).
 - **Licence:** none for now, so all rights are reserved by default.
 - **Prototypes:** kept in the repo for design history.
 - **Never commit:** API keys, cover images, debug traces or real readers' answers.

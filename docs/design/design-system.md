@@ -12,7 +12,7 @@ The design is not locked. Current screens will keep being refined, and more them
 
 ## 1. Brief
 
-- **Product name:** "the book recommender" until branding is final (decision 1.13). "Squirmly" (decision 13.77) is paused, not chosen.
+- **Product name:** Jonra (decision 1.15). "Squirmly" (decision 13.77) was not chosen.
 - **For:** readers first. The book nerd who cares about the whole presentation of a book, not just the story.
 - **Feeling:** Epic, Clean, Colorful.
 - **The idea:** getting a book should feel like an event, in a world built from great book covers.
