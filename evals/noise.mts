@@ -35,7 +35,7 @@ const ok = (b: boolean) => (b ? "✓ includes zero" : "✗ does not include zero
 const dist = [0, 1, 2, 3].map((k) => `${k} same: ${r.overlap.filter((o) => o === k).length}`).join(" · ");
 
 console.log(`\nNoise check (D3c) · ${r.sameVsSame.readers.length} readers · margin ${MARGIN} points`);
-if (missing) console.log(`⚠ ${missing} reader scorings are unscored: rerun those scorings before reading this (their answers so far are remembered).`);
+if (missing) console.log(`⚠ ${missing} reader scorings are unscored. Rerun only the scoring that stopped, with the same command. A or B as usual remembers its answers so far; a NO_CACHE scoring pays again for every reader. Never rescore A after the regrade: the regrade replaces A's remembered grades.`);
 console.log(`\nAre the measurements sound? (pass marks, set before running)`);
 console.log(`  Same engine twice, A vs B: ${compareLine(r.sameVsSame)} · ${ok(r.soundness.sameVsSame)}`);
 console.log(`  Judge alone, A vs regrade: ${compareLine(r.judgeAlone)} · ${ok(r.soundness.judgeAlone)}`);
@@ -48,9 +48,9 @@ console.log(`  The judge gave the same grade twice for ${r.grades.same} of ${r.g
 console.log(`  Books that came back in both runs, per reader: ${dist}.`);
 console.log(`  If every pick were graded twice and averaged: about ${r.neededGradedTwice} readers instead of ${r.total.needed}.`);
 if (r.plain) {
-  console.log(`\nThe plain-Claude rule (beat it by ${MARGIN}+ points)`);
+  console.log(`\nThe plain-Claude rule (context only: the bar reads the lead itself, ≥${MARGIN} points; stage 8 is sized from the drop margin)`);
   console.log(`  Run A: ${compareLine(r.plain.leadA)}`);
   console.log(`  Run B: ${compareLine(r.plain.leadB)}`);
-  console.log(`  Readers needed to show a ${MARGIN}-point lead clearly: about ${r.plain.needed} (a reader's lead spreads by about ${n(r.plain.sd)} points).`);
+  console.log(`  Readers needed for a true ${MARGIN}-point lead's range to clear zero: about ${r.plain.needed} (a reader's lead spreads by about ${n(r.plain.sd)} points; a rough figure, no range).`);
 }
 console.log(`\nRead with the plan's limits: identical engines agree more than different ones, so stage 8's real spread may be larger; 21 readers give a rough estimate (about ±30%).\n`);

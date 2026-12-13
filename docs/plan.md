@@ -6,7 +6,7 @@
 ## 🎯 Current target: v0
 A private preview for a few friends that proves three things: **the engine works, the question flow is enjoyable, and the books fit.**
 
-**Waiting on Grim (not urgent):** a project email address (contact for Open Library) · Recraft and fal accounts, once the image bake-off's contents are settled · the stage 8 margin, before D3c
+**Waiting on Grim (not urgent):** a project email address (contact for Open Library) · Recraft and fal accounts, once the image bake-off's contents are settled
 
 ## Now / Next / Later
 

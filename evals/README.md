@@ -106,6 +106,7 @@ Today's engine twice with nothing changed, to size stage 8 (plan: `docs/quality/
    - A with plain Claude: `RUNS=profile-v1-d3c-a.json BASELINE=1 OUT=d3c-a`
    - B, every grade asked afresh: `RUNS=profile-v1-d3c-b.json NO_CACHE=1 OUT=d3c-b`
    - A again, afresh (the judge's luck alone): `RUNS=profile-v1-d3c-a.json NO_CACHE=1 OUT=d3c-a-regrade`
+   - **In this order, and never rescore A after the regrade:** a fresh answer replaces the remembered one, so a later rescore of A would quietly copy the regrade's grades and the judge would look perfectly steady. If a scoring stops partway, rerun only that command (a `NO_CACHE` scoring pays again for every reader).
 5. **The report (free):** `A=d3c-a-scored.json B=d3c-b-scored.json REGRADE=d3c-a-regrade-scored.json node --import ./tests/support/resolve.mts evals/noise.mts`. It prints the two soundness checks (each range must include zero), how much a reader's score moves by luck, the split between engine and judge, and the readers stage 8 needs to catch the 10-point margin, with and without grading every pick twice.
 
 ## Round 1: comparing selection versions (decision 3.13)

@@ -91,7 +91,12 @@ test("soundness flags read whether each range includes zero, and plain Claude is
   const base = run("plain Claude", ids.map((id, i) => reader(id, goods(i % 2 ? 1 : 2))), "baseline");
   const ok = noiseReport(a, same, a, base)!;
   assert.deepEqual(ok.soundness, { sameVsSame: true, judgeAlone: true });
-  assert.ok(ok.plain && ok.plain.needed > 0);
+  // Hand-worked: each run leads plain Claude by 0 for half the readers and by 33⅓ for the other half;
+  // pooled over both runs (24 values) the spread is √(24 × (16⅔)² ÷ 23) ≈ 17.0, so
+  // (2.80 × 17.0 ÷ 10)² ≈ 22.8, rounded up to 23.
+  assert.ok(ok.plain);
+  assert.ok(Math.abs(ok.plain.sd - Math.sqrt((24 * (50 / 3) ** 2) / 23)) < 1e-9);
+  assert.equal(ok.plain.needed, 23);
   // A planted drop in B: the same-vs-same check must fail, so nobody sizes from broken numbers.
   const dropped = run("B", ids.map((id) => reader(id, goods(0))));
   assert.equal(noiseReport(a, dropped, a)!.soundness.sameVsSame, false);

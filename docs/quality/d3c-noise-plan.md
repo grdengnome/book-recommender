@@ -20,6 +20,7 @@ Everything runs the same day, on `main`, with default settings, on all 21 `profi
    - **B** with `NO_CACHE=1`. Every grade is asked afresh, as in a real comparison: a reader who got the same books twice still gets a fresh grade.
    - **A again** with `NO_CACHE=1` (the "regrade"). Same books, fresh grades, so it shows the judge's luck alone.
    - The second judge is off.
+   - **The scorings run in this order, and A is never rescored after the regrade.** A fresh answer replaces the remembered one, so rescoring A afterwards would copy the regrade's grades.
 3. **The report** (`evals/noise.mts`) reads the three scored files. It is free.
 
 ## Pass marks: are the measurements sound?
@@ -32,7 +33,7 @@ If either fails, its numbers are not used for sizing. We look for the cause (a l
 - **Spread:** how far a reader's share of good+ picks moves between A and B (the standard deviation, in points), with a 95% range from resampling readers.
 - **Readers needed** for stage 8 to catch a 10-point drop.
   - Calculated as (2.8 × spread ÷ 10)², which gives 95% confidence and an 80% chance of catching a real drop. It is shown with its range and rounded up.
-  - The plain-Claude rule gets the same calculation, using the spread of each run's lead over plain Claude.
+  - **For context only, the plain-Claude rule:** each run's lead over plain Claude with its range, and the readers needed for the lead's range to clear zero when the true lead is 10 points. The rule itself is unchanged: the readiness bar reads the lead itself (≥10 points), as it did on Nov 7. Note that an engine whose true lead is exactly 10 passes that rule only about half the time, whatever the reader count. Stage 8's reader count comes from the drop margin above.
 - **The split:**
   - The judge's share of the luck is the regrade's spread squared over A vs B's spread squared; the engine's share is the rest.
   - Also reported: how often the judge gave the same grade twice, and how many books each reader got in both runs.
