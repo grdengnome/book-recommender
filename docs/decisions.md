@@ -1170,9 +1170,10 @@ Set up as one small PR at the start of the index build.
 **Decision:** The commission disclosure sits directly under "Find this book", and is hidden when the link falls back to Open Library.
 **Why:** The FTC wants disclosure close to the link, and Bookshop.org requires it. ([progress log, Oct 17](./progress-log.md))
 
-### 13.77 Working app name changes to "Squirmly"
+### 13.77 Working app name changes to "Squirmly" (superseded)
 **Decision:** The working app name changes from "The Worm" to "Squirmly". Backups: Squirmi, Luciole, Matita, Aldus, Smudge. Still open before launch: a proper trademark search, buying a domain, and claiming the handles (§12).
 **Why:** An existing iPhone app called "Worm" (Books category, a social reading app) is a direct conflict. Squirmly is distinctive, spelled the way it sounds, two syllables, and easy to pass on by word of mouth (Beli-style), and it keeps the worm mascot and spine marks. Quick checks on Oct 18: no app named Squirmly on the App Store or Google Play; no trademark filed for SQUIRMLY; live SQUIRMY marks cover audio recordings, toys and infant products, not book apps; squirmly.com is for sale ($2,299) and getsquirmly.com looks available. Instagram and TikTok handles not yet checked. ([progress log, Oct 18](./progress-log.md))
+**Superseded** on December 13 by decision 1.15 (the app is named Jonra).
 
 ### 13.78 Art direction v1 from a full image review
 **Decision:** After reviewing all 67 question-flow drawings (keep 12, fix 23, cut 31) and eight fix batches (37 approved), the shared traits of the keepers became the [art direction](./design/art-direction.md): one clear subject, a real ground, layered depth, physically correct scenes, one quiet motion, subtle accents.
