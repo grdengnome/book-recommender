@@ -338,6 +338,21 @@ The full operating principles are in [question-flow-principles.md](./product/que
 **Why:** every version's gap has a range that includes zero, so B's +8 and D's +3 can't be told from luck, and picking the best of three versions on the same 30 readers overstates it. Lowering the bar after seeing results would undo the point of setting it first. Switching also costs what A has earned: B and D were never calibrated (3.21), B ties more often (coarser grades), and D can't give the graded scores the scorecard needs. Showing a real 3-point gain would take several hundred to about a thousand readers, and the judge would still see only titles. Four versions landing at 62–63% points to the limit being what the judge can see, not how it's instructed (principle 3).
 **Would change it:** friend-test feedback that picks don't feel personal, or richer reader information. Then the leads, in order: start from D (it halved contradictions and pointed the right way); show the judge more about each book or reader; a taste model learned from ratings, for evaluation only (roadmap). (Grim, Dec 13.) ([eval log, Dec 13](./quality/eval-log.md); [progress log, Dec 13](./progress-log.md))
 
+### 3.25 Stage 8's margin is 10 points both ways, every result gets a written read, and D3c sizes the test
+**Decision:** Builds on 3.20.
+- **The margin:**
+  - A drop of 10 or more points in good+ picks is a real loss.
+  - The plain-Claude rule stays at "beat it by 10 points or more".
+- **The bar is the first verdict, and each result also gets a written read:**
+  - which readers and books changed, with the judge's reasons;
+  - whether a drop is concentrated (a doorway, nuanced moods);
+  - the north-star trade-off (less famous picks the judge may rate more cautiously);
+  - the judge's known limits (3.24).
+  - If the read argues against the bar, the reason is written down and the call is Grim's. The bar is never lowered quietly.
+- **D3c, the noise check** (`docs/quality/d3c-noise-plan.md`, frozen first): today's engine runs twice on the 21 `profile-v1` readers, and one run is graded twice with the judge's memory off. It measures how much scores move by luck and where that comes from. From that it sets the number of readers for test readers v2 and stage 8, and whether stage 8 grades each pick twice.
+
+**Why:** Grim's call (Dec 13). A 10-point drop is one most readers would notice: about one reader in three gets a weaker book. It's also testable at a realistic size (roughly 125 readers, against about 500 for 5 points). Both bars use the same "noticeable" size. A written read keeps context in the decision without letting the results move the goalposts. Splitting the luck by source is cheap, because the tooling already re-asks the judge, and it shows whether more readers or repeat grading is the better buy. ([progress log, Dec 13](./progress-log.md))
+
 ---
 
 ## 4. Defining "non-obvious"
