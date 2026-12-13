@@ -1422,3 +1422,13 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Next:**
 1. Grim merges the checkpoint PR; republish the plan page.
 2. D3c, the noise check: Grim names the stage 8 margin first (explained at the start of that session).
+
+## December 13, 2026 (evening) — D3c, the noise check: planned and built
+
+**Conclusion:** Grim set stage 8's margin at 10 points both ways (a drop of 10+ is a real loss; the engine must still beat plain Claude by 10+). Every result also gets a written read with context, but the bar stays the first verdict (decision 3.25). D3c has its own frozen plan (`docs/quality/d3c-noise-plan.md`), committed before anything ran. Today's engine runs twice on the 21 readers, and one run is graded again with the judge's memory off. That shows how much scores move by luck, how much of it is the judge, and how many readers stage 8 needs.
+- **Built:** `evals/judge/noise.ts` and `evals/noise.mts`, a free report that reads three scored files. Its test plants a true 10-point drop at the reader count the formula gives, and our range catches it 81% of the time, against the 80% promised. A saved run couldn't be reused: the engine has changed since Nov 7.
+- **Grim's questions:** what the step crosses off. It sizes stage 8 and test readers v2, shows whether repeat grading or more readers is the better buy, and checks the error bars on real runs. It ends the measuring work.
+
+**Next:**
+1. Review, then Grim runs D3c in his Codespace (about $9.50).
+2. Record the results and the readers needed; then test readers v2.

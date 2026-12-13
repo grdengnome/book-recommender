@@ -95,6 +95,19 @@ Each file in `cases/` is one set:
 **Planned:** sets refreshed from pilot readers. Per-job evals for the AI gateway slots follow when a model swap is first tested.
 
 
+## D3c: the noise check (decision 3.25)
+
+Today's engine twice with nothing changed, to size stage 8 (plan: `docs/quality/d3c-noise-plan.md`). About $9.50 in all.
+
+1. **Start the server** in terminal 1: `ENGINE_TRACE=1 npm run dev`.
+2. **Run A, smoke test first:** in terminal 2, `SET=profile-v1 TAG_PREFIX=d3c-a SMOKE=2 MAX_USD=5 node evals/run.mjs`. Check the two readers' time and cost, then finish it with the same command plus `RESUME=1` and without `SMOKE`.
+3. **Run B, straight after:** `SET=profile-v1 TAG_PREFIX=d3c-b MAX_USD=5 node evals/run.mjs`.
+4. **Score, one at a time** (each `node --env-file=.env.local --import ./tests/support/resolve.mts evals/score.mts`):
+   - A with plain Claude: `RUNS=profile-v1-d3c-a.json BASELINE=1 OUT=d3c-a`
+   - B, every grade asked afresh: `RUNS=profile-v1-d3c-b.json NO_CACHE=1 OUT=d3c-b`
+   - A again, afresh (the judge's luck alone): `RUNS=profile-v1-d3c-a.json NO_CACHE=1 OUT=d3c-a-regrade`
+5. **The report (free):** `A=d3c-a-scored.json B=d3c-b-scored.json REGRADE=d3c-a-regrade-scored.json node --import ./tests/support/resolve.mts evals/noise.mts`. It prints the two soundness checks (each range must include zero), how much a reader's score moves by luck, the split between engine and judge, and the readers stage 8 needs to catch the 10-point margin, with and without grading every pick twice.
+
 ## Round 1: comparing selection versions (decision 3.13)
 
 Versions B and C (decision 6.13) run from the same code, switched by `ENGINE_SELECTION`, and are scored beside the Nov 7 baseline.
