@@ -101,6 +101,12 @@ Dates are 2026. "OL" is Open Library and "HC" is Hardcover, the two book catalog
 **Decision:** The v0 starter set covers adult and young-adult books only, and the question flow hides the "written for children" audience answer in v0 (or shows it as "coming soon"). Children's books return with their own content-safety checks after v0. This is a deliberate change to the frozen v0 scope.
 **Why:** The friend testers are adults, and children's books need extra content-safety checks. Offering an answer the starter set can't serve would always end in "not enough books." ([progress log, Nov 23](./progress-log.md))
 
+---
+
+## 2. Question flow and UX
+
+*2.1–2.9 designed in initial planning; 2.10–2.17 decided in v0 product planning, Sept 29; 2.18–2.19 decided with the question-screen motion prototype, Oct 5. Not yet built.*
+
 ### 2.1 Tap-to-answer, with free text as a fallback
 **Decision:** No question requires typing.
 **Why:** Typing is the biggest drop-off in a quiz, and options give the model cleaner signal. ([checkpoint #1](./archive/checkpoint.md))
