@@ -1401,3 +1401,12 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. Pre-register the hybrid (pairwise + the dislikes step) as its own plan; screen, then confirm on the reserve readers.
 3. If it fails: stop judge work and move to D3c and the book index; consider a non-LLM taste check (see the progress log's alternatives) as a later idea.
 
+## December 13, 2026 — Version D, the final judge attempt: planned and built
+
+**Conclusion:** version D (C's pairwise format plus B's "fit isn't genre; look at dislikes" guidance) has its own frozen plan (`docs/quality/judge-hybrid-plan.md`), committed before it ran, with a hard stop: if it doesn't advance or isn't confirmed, judge work ends and the reserve readers stay untouched for a possible later test. A free check first found dislikes listed in 25 of 30 practice readers' briefs and 23 of 30 reserve readers'. Version C's prompt is unchanged (tested), so D vs C on the same pairs shows what the dislikes step adds.
+- **Grim's questions:** D is a fair comparison between versions (only the instructions change) and a valid test of the skill stage 8 needs (comparing two picks for one reader), read conservatively: title-list profiles are poorer than our real briefs. Pairwise would replace the judge for comparisons only; graded scores stay for pass/fail checks.
+
+**Next:**
+1. Review, then Grim runs the screen (about $4; A and C free).
+2. Stage 2 only if D advances; otherwise the hard stop.
+
