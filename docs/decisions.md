@@ -307,6 +307,7 @@ The full operating principles are in [question-flow-principles.md](./product/que
 ### 3.17 Test readers v2: about 50, built for coverage, tuning and held out
 **Decision:** The test set grows from 21 to about 50 written profiles, built to cover every doorway, every hard rule and edge cases (very specific requests, contradictory answers, avoid lists, loved books). About 20 are tuning readers we study and adjust for; about 30 are held out and only grade, and are never used to build the tag vocabulary or the starter set. Tiers: smoke (1 reader), quick (about 10), full (all held-out readers, for decisions). Each reader runs under both engines being compared. Written by Claude and reviewed by Grim as the first build stage, before the vocabulary and starter set. Friend-test thumbs-downs later become new made-up test readers with similar requests, never their real answers.
 **Why:** About 21 readers only detect big differences. Grading on readers you've tuned for flatters the score (overfitting), so held-out readers must exist before anything is built that they could shape. Writing profiles costs time, not budget. ([book index design, Part 6](./engineering/book-index-design.md); [progress log, Nov 22](./progress-log.md))
+**Sizes and format updated** on December 13 by decision 3.26: about 60 new held-out readers, written as replayable question-flow answers; the 21 `profile-v1` readers are the tuning set.
 
 ### 3.18 Speed is tracked, not gated, until its targets are set from a trace and the pilot
 **Decision:** The readiness bar's speed rows (a median of 20s, 9 in 10 within 30s, the first pick within 10s) move from "Gate" to "Tracked". The scorecard still shows them, but a speed miss alone no longer makes the verdict NOT READY. They become gates again when targets are written from one engine trace and the index pilot, as 6.27 says. This replaces the speed rows of 3.8 only. The rest of 3.8 stands, and quality bars are still set in advance.
@@ -352,6 +353,21 @@ The full operating principles are in [question-flow-principles.md](./product/que
 - **D3c, the noise check** (`docs/quality/d3c-noise-plan.md`, frozen first): today's engine runs twice on the 21 `profile-v1` readers, and one run is graded twice with the judge's memory off. It measures how much scores move by luck and where that comes from. From that it sets the number of readers for test readers v2 and stage 8, and whether stage 8 grades each pick twice.
 
 **Why:** Grim's call (Dec 13). A 10-point drop is one most readers would notice: about one reader in three gets a weaker book. It's also testable at a realistic size (roughly 125 readers, against about 500 for 5 points). Both bars use the same "noticeable" size. A written read keeps context in the decision without letting the results move the goalposts. Splitting the luck by source is cheap, because the tooling already re-asks the judge, and it shows whether more readers or repeat grading is the better buy. ([progress log, Dec 13](./progress-log.md))
+
+### 3.26 Stage 8 uses about 60 new held-out readers, every pick graded twice, written as replayable question-flow answers
+**Decision:** Builds on 3.25 and **replaces 3.17's sizes and format** (its tuning/held-out principle stands). D3c's two soundness checks passed (the judge-alone check after its one planned rerun).
+- **Readers needed:**
+  - to catch a 10-point drop: about 43 graded once (range 13–78);
+  - about 31 if every pick is graded twice (from the passing rerun; the failed first regrade gave 36 and isn't used);
+  - same-vs-same is a floor, so stage 8 plans on the generous end.
+- **Stage 8 runs on about 60 new held-out readers, and every pick is graded twice and averaged.** The 21 `profile-v1` readers have been studied, so they are tuning readers.
+- **Test readers v2 writes them to mirror the question flow:**
+  - each reader is stored as raw answers plus the question-flow version it answered;
+  - answers are turned into a brief the same way the app does;
+  - a changed flow means replaying the answers, not rewriting the readers;
+  - the set is spread across every doorway and hard rule.
+
+**Why:** a stage 8 too small to catch the margin would waste the run it exists for, and readers are cheap insurance. Grading twice is cheap (about $2 per 21 readers) and the judge's luck is about half or more of the total (59% in the passing rerun): about one pick in six flips on a second reading. Inputs shaped like production give results that carry over (Grim). Replayable answers keep the set usable as the questions change (Grim). D3c also found that today's engine's lead over plain Claude was at least 10 in both runs (+14 and +11, both ranges above zero; the bar reads the lead itself), and that the 95% range can be too narrow when only a few readers change, so a guard follows. (Grim, Dec 13.) ([eval log, Dec 13](./quality/eval-log.md))
 
 ---
 

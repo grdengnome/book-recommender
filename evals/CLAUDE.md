@@ -14,7 +14,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
   - Read the per-reader split (better / worse / same) and the 95% range next to the totals: a difference whose range crosses zero is "can't tell yet", not a win or a loss (3.20).
   - Stage 8's margin is 10 points both ways (3.25): a drop of 10+ is a real loss, and the engine must beat plain Claude by 10+. The bar is the first verdict; every result also gets a written read (which readers and books changed and why, where a drop concentrates, the trade-off with less famous picks, the judge's limits). Arguing against the bar takes a written reason and Grim's call.
   - The scorecard's "real drop" or "real gain" only means the range clears zero. A loss in the 3.25 sense needs a drop of 10 or more: a "real drop" of 4 points is real but under the margin.
-  - How many readers that needs comes from the noise check (D3c, `docs/quality/d3c-noise-plan.md`, `noise.mts`).
+  - How many readers that needs comes from the noise check (D3c, `docs/quality/d3c-noise-plan.md`, `noise.mts`): about 60 new held-out readers, every pick graded twice (3.26). One run's relevance moves by several points on luck alone, so never read a single run's score as a trend.
 - **Held-out readers stay held out (3.17).** Tuning readers are studied; held-out readers only grade. Never use held-out readers to shape the vocabulary, the starter set or a prompt.
 - **The judge is independent:**
   - It is a stronger model than the picker, calibrated against planted picks, with pass marks of 9 of 10 clear cases and 13 of 15 close calls, graded twice (3.21).

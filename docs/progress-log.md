@@ -1429,6 +1429,13 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Built:** `evals/judge/noise.ts` and `evals/noise.mts`, a free report that reads three scored files. Its test plants a true 10-point drop at the reader count the formula gives, and our range catches it 81% of the time, against the 80% promised. A saved run couldn't be reused: the engine has changed since Nov 7.
 - **Grim's questions:** what the step crosses off. It sizes stage 8 and test readers v2, shows whether repeat grading or more readers is the better buy, and checks the error bars on real runs. It ends the measuring work.
 
+- **Ran ($13.64; PR #77 merged first):**
+  - The smoke readers cost $0.30 each, so the estimate briefly looked like $15; the rest ran about $0.10.
+  - One upstream engine error was rerun. The judge-alone check failed once (4 changes, all down, no leak) and passed on the plan's one rerun.
+  - Results are in the eval log (Dec 13).
+- **Grim's calls:** about 60 new held-out readers, graded twice. Readers are written to mirror the question flow, as replayable answers (decision 3.26). He also asked for a shorter summary; "a reader changed" means their count of good+ picks differed between runs.
+
 **Next:**
-1. Review, then Grim runs D3c in his Codespace (about $9.50).
-2. Record the results and the readers needed; then test readers v2.
+1. Grim merges the results PR; republish the plan page.
+2. Plan test readers v2: replayable question-flow answers, coverage across doorways and hard rules, held-out enforcement (S1), drafting with a blind check. Options before code.
+3. Fold in the small-change guard on the 95% range (say "too few changes to tell" when only a handful of readers move).
