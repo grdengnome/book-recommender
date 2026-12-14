@@ -343,7 +343,7 @@ A before-and-after eval proves the index picks at least as well as today's engin
 - **Cheaper after the switch:** the index is a frozen snapshot and evals use a fixed seed, so later versions compare against a saved run instead of a same-day control.
 - **A cheaper judge** if it matches real readers' ratings (decision 3.19) as well as today's.
 - **$25 a month is a ceiling, not a target.** Each paid run gets a cost estimate first, and a one-reader smoke test runs before it.
-- **Test readers grow to about 50, built for coverage:** every doorway, every hard rule, and edge cases. About 20 are tuning readers (we study their failures) and about 30 are held out (they only grade, and are never used to build the tag vocabulary or the starter set). Tiers: smoke (1 reader), quick (about 10), full (all held-out readers). Each reader runs under both engines.
+- **Test readers grow to about 80, built for coverage:** every doorway, every hard rule, and edge cases. The 21 `profile-v1` readers are tuning readers (we study their failures), and about 60 new ones are held out (they only grade, and are never used to build the tag vocabulary or the starter set); D3c sized that so stage 8 can catch a 10-point drop with every pick graded twice ([3.26](../decisions.md)). New readers are written as replayable question-flow answers (raw answers plus the flow version, turned into a brief the way the app does). Tiers: smoke (1 reader), quick (about 10), full (all held-out readers). Each reader runs under both engines.
 - **The pass mark is set before looking:** hard rules 100%; pick quality no worse than today's, within a margin Grim sets before stage 8 (the smallest drop a reader would notice), with enough readers to detect it ([3.20](../decisions.md)); a clear win on quality, speed or cost; fame and variety no worse.
 - **Honest scoring:** every score carries the reader-set and judge versions, and scores from different versions are never compared directly. Results are reported as ranges, not single numbers.
 - **Learning from failures:** past failures become a permanent "never break" set. Friend-test thumbs-downs become new made-up test readers with similar requests (never their real answers).
@@ -357,7 +357,7 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 |---|---|---|
 | 0 | Docs: Parts 6 and 7 recorded | Grim's review |
 | 0b | Review and safety tooling (decision 11.11): scanners; the reviewer as one versioned file (Anthropic's code-review plugin plus our checklist and output format); `/security-review`; review on every code PR; the escaped-bug log; a baseline review of existing code | Tools running; baseline findings triaged with Grim |
-| 1 | Test readers v2 (about 50, versioned, split) | Grim's review; every profile valid |
+| 1 | Test readers v2 (about 60 new held-out readers as replayable question-flow answers, versioned, split; 3.26) | Grim's review; every profile valid |
 | 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 50–100 book tag test against Hardcover moods, plus Grim's blind read |
 | **Gate 1** | **Are tags worth it?** | Pass threshold set in the stage 2 PR; if it fails, fix the vocabulary or prompt before building infrastructure |
 | 3 | Database foundation: Neon, the books and reader-data contracts with test stand-ins, setup scripts, read-only and no-delete logins | Offline contract tests; the "can't delete" test; wake-up and query times from Vercel |

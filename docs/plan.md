@@ -12,7 +12,7 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (next: D3c, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md)), then test readers v2) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
+| Book index build (next: test readers v2, about 60 new held-out readers as replayable question-flow answers, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style (after the design baseline, 9.15) | More themes (up to 5) |
 |  | Image bake-off (style, then tool) · Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 
@@ -37,6 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Dec 13:** D3c, the noise check: stage 8 needs about 60 new held-out readers, graded twice; today's engine beat plain Claude in both runs (decisions 3.25, 3.26)
 - **Dec 13:** December checkpoint: scope kept, design after the app's structure, monthly checkpoints (decision 9.15)
 - **Dec 13:** the final judge attempt missed its mark, so judge work is closed: today's judge stays, with its strengths and limits written down (decision 3.24)
 - **Dec 12:** judge bake-off, stage 1: neither alternative beat today's judge, which stays (decision 3.23)

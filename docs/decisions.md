@@ -353,6 +353,21 @@ The full operating principles are in [question-flow-principles.md](./product/que
 
 **Why:** Grim's call (Dec 13). A 10-point drop is one most readers would notice: about one reader in three gets a weaker book. It's also testable at a realistic size (roughly 125 readers, against about 500 for 5 points). Both bars use the same "noticeable" size. A written read keeps context in the decision without letting the results move the goalposts. Splitting the luck by source is cheap, because the tooling already re-asks the judge, and it shows whether more readers or repeat grading is the better buy. ([progress log, Dec 13](./progress-log.md))
 
+### 3.26 Stage 8 uses about 60 new held-out readers, every pick graded twice, written as replayable question-flow answers
+**Decision:** Builds on 3.17 and 3.25. D3c's two soundness checks passed (the judge-alone check after its one planned rerun).
+- **Readers needed:**
+  - to catch a 10-point drop: about 43 graded once (range 13–78);
+  - about 31 if every pick is graded twice;
+  - same-vs-same is a floor, so stage 8 plans on the generous end.
+- **Stage 8 runs on about 60 new held-out readers, and every pick is graded twice and averaged.** The 21 `profile-v1` readers have been studied, so they are tuning readers.
+- **Test readers v2 writes them to mirror the question flow:**
+  - each reader is stored as raw answers plus the question-flow version it answered;
+  - answers are turned into a brief the same way the app does;
+  - a changed flow means replaying the answers, not rewriting the readers;
+  - the set is spread across every doorway and hard rule.
+
+**Why:** a stage 8 too small to catch the margin would waste the run it exists for, and readers are cheap insurance. Grading twice is cheap (about $2 per 21 readers) and the judge's luck is a third to a half of the total: about one pick in six flips on a second reading. Inputs shaped like production give results that carry over (Grim). Replayable answers keep the set usable as the questions change (Grim). D3c also found that today's engine beat plain Claude in both runs (+14 and +11, both ranges above zero), and that the 95% range can be too narrow when only a few readers change, so a guard follows. (Grim, Dec 13.) ([eval log, Dec 13](./quality/eval-log.md))
+
 ---
 
 ## 4. Defining "non-obvious"

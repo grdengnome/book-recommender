@@ -6,6 +6,28 @@ Running log of quality findings, known limitations, and decisions made while eva
 
 ---
 
+## 2026-12-13 — D3c, the noise check: about 60 held-out readers, graded twice
+
+**Setup:** `docs/quality/d3c-noise-plan.md` (frozen first). Today's engine ran twice on the 21 `profile-v1` readers the same day (A $2.67, B $2.43). Three scorings: A ($3.03, plain Claude graded fresh); B afresh ($1.81); A afresh twice ($1.88, then $1.82 for the plan's one rerun). **$13.64 in all.**
+
+- **Soundness:**
+  - A vs B: −3 (−13 to +6) ✓.
+  - Judge alone, first regrade: −6 (−13 to −2) ✗. 4 readers changed, all down. There was no leak: the judge's inputs (title, author, reason line, saved facts) were identical.
+  - Per the plan, the regrade ran once more: −3 (−11 to +5) ✓, so the first was chance. That is also a real weakness found: with only a handful of readers changing, the resampled range can come out too narrow (it can't produce a move it never saw). A guard follows.
+- **Luck:**
+  - A reader's good+ share moves about 23 points between identical runs (13–31).
+  - Readers needed to catch 10 points: about 43 (13–78); about 31 with every pick graded twice.
+- **Where it comes from:**
+  - The judge accounts for 33% and 59% in the two regrades, so a third to a half. It gave the same grade twice for 81–84% of picks.
+  - The engine varies too: 7 of 21 readers got the same 3 books, and 2 got 3 different ones.
+- **Plain Claude:** today's engine leads by **+14 (+5 to +24)** and **+11 (+2 to +21)**, passing the 10-point rule in both runs. In November it was +9.5.
+- **Reliability and speed:** 1 engine error in 42 requests (upstream, clean error body), recovered on rerun but took 219s. Median about 31–33s; the smoke readers prof-01 and prof-02 cost about $0.30 each, the rest about $0.10.
+- **Read:**
+  - Stage 8 is sized at about 60 new held-out readers, graded twice (decision 3.26).
+  - Relevance moved 78–84% across four gradings of essentially the same engine, so single-run scores move by several points on luck alone.
+
+---
+
 ## 2026-12-13 — Version D, the final judge attempt: does not advance (hard stop)
 
 **Setup:** `docs/quality/judge-hybrid-plan.md` (frozen before the run). The same 30 practice readers and 90 pairs; the wrong-reader check on all 30. A and C remembered (free). $4.67 (one run, resumed after the API credit ran out).
