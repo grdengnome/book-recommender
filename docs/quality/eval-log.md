@@ -16,11 +16,11 @@ Running log of quality findings, known limitations, and decisions made while eva
   - Per the plan, the regrade ran once more: −3 (−11 to +5) ✓, so the first was chance. That is also a real weakness found: with only a handful of readers changing, the resampled range can come out too narrow (it can't produce a move it never saw). A guard follows.
 - **Luck:**
   - A reader's good+ share moves about 23 points between identical runs (13–31).
-  - Readers needed to catch 10 points: about 43 (13–78); about 31 with every pick graded twice.
+  - Readers needed to catch 10 points: about 43 (13–78), from A vs B, which passed. About 31 with every pick graded twice, from the passing rerun (the failed regrade's 36 isn't used).
 - **Where it comes from:**
-  - The judge accounts for 33% and 59% in the two regrades, so a third to a half. It gave the same grade twice for 81–84% of picks.
+  - The judge accounts for **59%** (the passing rerun; the failed first regrade's 33% isn't used), so about half or more. It gave the same grade twice for 81% of picks (84% in the failed regrade).
   - The engine varies too: 7 of 21 readers got the same 3 books, and 2 got 3 different ones.
-- **Plain Claude:** today's engine leads by **+14 (+5 to +24)** and **+11 (+2 to +21)**, passing the 10-point rule in both runs. In November it was +9.5.
+- **Plain Claude:** today's engine leads by **+14 (+5 to +24)** and **+11 (+2 to +21)**, so the lead itself is 10+ in both runs (B's range dips below 10). In November it was +9.5.
 - **Reliability and speed:** 1 engine error in 42 requests (upstream, clean error body), recovered on rerun but took 219s. Median about 31–33s; the smoke readers prof-01 and prof-02 cost about $0.30 each, the rest about $0.10.
 - **Read:**
   - Stage 8 is sized at about 60 new held-out readers, graded twice (decision 3.26).

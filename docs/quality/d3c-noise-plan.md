@@ -55,5 +55,5 @@ About $9.50: two engine runs at about $3.20 each, and three scorings at about $1
 
 ## Result (Dec 13, added after the run)
 - **Soundness:** A vs B passed. The judge-alone check failed on the first regrade (4 readers changed, all down; no leak found). Per the rule above, it ran once more and passed.
-- **Sizing:** about 43 readers graded once, about 31 graded twice. The judge's share of the luck is a third to a half.
+- **Sizing:** about 43 readers graded once, about 31 graded twice (from the passing rerun; the failed regrade's numbers aren't used). The judge's share of the luck is about half or more (59%).
 - **Decided:** about 60 new held-out readers, every pick graded twice (decision 3.26). Full numbers are in the eval log (Dec 13). The whole check cost $13.64, over the $9.50 estimate: the smoke readers were the costliest, plain Claude was graded fresh, and the regrade ran twice.

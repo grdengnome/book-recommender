@@ -37,7 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
-- **Dec 13:** D3c, the noise check: stage 8 needs about 60 new held-out readers, graded twice; today's engine beat plain Claude in both runs (decisions 3.25, 3.26)
+- **Dec 13:** D3c, the noise check: stage 8 needs about 60 new held-out readers, graded twice; today's engine led plain Claude by 10+ in both runs (decisions 3.25, 3.26)
 - **Dec 13:** December checkpoint: scope kept, design after the app's structure, monthly checkpoints (decision 9.15)
 - **Dec 13:** the final judge attempt missed its mark, so judge work is closed: today's judge stays, with its strengths and limits written down (decision 3.24)
 - **Dec 12:** judge bake-off, stage 1: neither alternative beat today's judge, which stays (decision 3.23)
