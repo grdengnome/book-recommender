@@ -15,7 +15,8 @@
 // - a luck check on the readers who changed (decision 3.27): if nothing really changed, each
 //   changed reader was as likely to move up as down, so how often would luck alone give a split
 //   this lopsided (sizes included)? When the range says "real" but this check says luck could do
-//   it 1 time in 20 or more, the verdict stays and is marked fragile: rerun before acting.
+//   it 1 time in 20 or more, the verdict stays and is marked fragile: read it as not yet clear, and regrade once only if a
+//   decision depends on it (Grim, Dec 14: no reruns by reflex).
 //   The resampled range can come out too narrow when only a handful of readers change (it never
 //   draws a move it didn't see: D3c, Dec 13). The flag doesn't change the verdict, because in
 //   simulation that caught 34% of planted drops on 21-reader tests instead of 47%.
@@ -194,7 +195,7 @@ const rangeText = (c: Comparison) =>
 // "about 1 time in 8"
 const oneIn = (p: number) => `about 1 time in ${Math.max(1, Math.round(1 / p))}`;
 const fragileText = (c: Comparison) =>
-  c.fragile ? ` (fragile: only ${c.changed} readers changed, and luck gives a split like this ${oneIn(c.luck)}; rerun before acting)` : "";
+  c.fragile ? ` (fragile: only ${c.changed} readers changed, and luck gives a split like this ${oneIn(c.luck)}; not yet clear: regrade only if a decision depends on it)` : "";
 
 // One line for the "Compared with" row.
 export function compareLine(c: Comparison): string {
@@ -217,7 +218,7 @@ export function plainSummary(c: Comparison, nameA: string, nameB: string): strin
   // Careful wording: when nothing changed, about 1 comparison in 20 still shows a "probably real"
   // gap by chance, so the label says how often, rather than claiming certainty (PR #68 review).
   const meaning = c.fragile
-    ? `Fragile: the 95% range clears zero, but only ${c.changed} of ${n} readers changed (${c.better} better, ${c.worse} worse), and luck alone gives a split like that ${oneIn(c.luck)}. Rerun before acting on it.`
+    ? `Fragile: the 95% range clears zero, but only ${c.changed} of ${n} readers changed (${c.better} better, ${c.worse} worse), and luck alone gives a split like that ${oneIn(c.luck)}. Count it as not yet clear; regrade once only if a decision depends on it.`
     : c.verdict === "too few readers to tell"
       ? `Too few readers to tell: only ${n} were scored in both, and at least ${MIN_READERS} are needed for a fair read.`
       : c.verdict === "real gain"

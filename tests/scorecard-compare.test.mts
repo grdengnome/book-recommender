@@ -194,10 +194,10 @@ test("D3c's false alarm: 4 readers down one pick each is a real drop, flagged fr
   assert.equal(c.changed, 4);
   assert.equal(c.luck, 1 / 8);
   assert.equal(c.fragile, true);
-  assert.match(compareLine(c), /real drop \(fragile: only 4 readers changed, and luck gives a split like this about 1 time in 8; rerun before acting\)$/);
+  assert.match(compareLine(c), /real drop \(fragile: only 4 readers changed, and luck gives a split like this about 1 time in 8; not yet clear: regrade only if a decision depends on it\)$/);
   assert.match(splitAndRange(c), / · fragile$/);
   const line = plainSummary(c, "A", "regrade")[3];
-  assert.match(line, /Fragile: the 95% range clears zero, but only 4 of 21 readers changed \(0 better, 4 worse\).*about 1 time in 8\. Rerun before acting on it\.$/);
+  assert.match(line, /Fragile: the 95% range clears zero, but only 4 of 21 readers changed \(0 better, 4 worse\).*about 1 time in 8\. Count it as not yet clear; regrade once only if a decision depends on it\.$/);
   assert.doesNotMatch(line, /Probably real/, "a fragile result mustn't also claim 'less than 1 time in 20'");
 });
 
