@@ -15,10 +15,13 @@
 // - a luck check on the readers who changed (decision 3.27): if nothing really changed, each
 //   changed reader was as likely to move up as down, so how often would luck alone give a split
 //   this lopsided (sizes included)? When the range says "real" but this check says luck could do
-//   it more than 1 time in 20, the verdict stays and is marked fragile: rerun before acting.
+//   it 1 time in 20 or more, the verdict stays and is marked fragile: rerun before acting.
 //   The resampled range can come out too narrow when only a handful of readers change (it never
 //   draws a move it didn't see: D3c, Dec 13). The flag doesn't change the verdict, because in
-//   simulation that would miss about a third more real changes on 21-reader tests.
+//   simulation that caught 34% of planted drops on 21-reader tests instead of 47%.
+//   The check sums each reader's change in share, unweighted, while the range uses the pooled
+//   share of picks; they agree when every reader has the same number of picks, and can differ a
+//   little when a run returned fewer picks for someone (rare).
 //
 // The range is reported, not judged: whether a difference is "good enough" (stage 8's margin, the
 // plain-Claude rule) is Grim's call before stage 8; a noise check sets how many readers that needs
@@ -36,7 +39,7 @@ export const HIGH_Q = 0.975;
 // shared readers, no range or verdict is given (PR #68 review).
 export const MIN_READERS = 10;
 
-// Below this, luck produces the split at least 1 time in 20, so a "real" verdict is marked fragile.
+// At or above this (luck gives the split 1 time in 20 or more), a "real" verdict is marked fragile.
 export const LUCK_LEVEL = 0.05;
 // Up to this many changed readers, every up/down pattern is counted exactly (2^20 ≈ 1M); above it,
 // a fixed-seed sample of DRAWS patterns is used.
@@ -213,22 +216,20 @@ export function plainSummary(c: Comparison, nameA: string, nameB: string): strin
   const drops = c.readers.filter((r) => r.goodB < r.goodA).sort((x, y) => x.goodB - x.goodA - (y.goodB - y.goodA));
   // Careful wording: when nothing changed, about 1 comparison in 20 still shows a "probably real"
   // gap by chance, so the label says how often, rather than claiming certainty (PR #68 review).
-  const meaning =
-    c.verdict === "too few readers to tell"
+  const meaning = c.fragile
+    ? `Fragile: the 95% range clears zero, but only ${c.changed} of ${n} readers changed (${c.better} better, ${c.worse} worse), and luck alone gives a split like that ${oneIn(c.luck)}. Rerun before acting on it.`
+    : c.verdict === "too few readers to tell"
       ? `Too few readers to tell: only ${n} were scored in both, and at least ${MIN_READERS} are needed for a fair read.`
       : c.verdict === "real gain"
         ? `Probably real: a gap this size in ${nameB}'s favour would show up by chance less than 1 time in 20 when nothing changed.`
         : c.verdict === "real drop"
           ? `Probably real: a drop this size for ${nameB} would show up by chance less than 1 time in 20 when nothing changed.`
           : `Not yet clear: a different group of ${n} readers would most likely land somewhere between ${sign(c.low)} and ${sign(c.high)} points.`;
-  const caution = c.fragile
-    ? ` But it's fragile: only ${c.changed} of ${n} readers changed (${c.better} better, ${c.worse} worse), and luck alone gives a split like that ${oneIn(c.luck)}. Rerun before acting on it.`
-    : "";
   return [
     `${nameA} vs ${nameB} · ${n} readers`,
     `- ${nameB} did better for ${c.better} readers, worse for ${c.worse}, and the same for ${c.same}.`,
     `- Good picks overall: ${nameB} ${Math.round(c.pctB)}% · ${nameA} ${Math.round(c.pctA)}% (${sign(c.diff)} points).`,
-    `- Is that a real difference? ${meaning}${caution}`,
+    `- Is that a real difference? ${meaning}`,
     `- Biggest gains: ${gains.length ? list(gains, 3) : "none"}.`,
     `- Worth a look: ${drops.length ? list(drops, 5) : "no reader got worse"}.`,
   ];

@@ -1442,7 +1442,7 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 
 ## December 14, 2026 — Test readers v2 planned; the fragile flag
 
-**Conclusion:** test readers v2 is planned in outline (the plan doc is next), and comparisons now flag a "real" result as fragile when only a few readers changed (decision 3.27). A simulation showed the range's problem was real but small: it called luck "real" 5–7% of the time instead of 5%. Turning those results into "can't tell yet" would have missed about a third more real changes on small tests, so the verdict stays and gets a flag with "rerun before acting".
+**Conclusion:** test readers v2 is planned in outline (the plan doc is next), and comparisons now flag a "real" result as fragile when only a few readers changed (decision 3.27). A simulation showed the range's problem was real but small: it called luck "real" 5–7% of the time instead of 5%. Turning those results into "can't tell yet" would have caught 34% of real drops on small tests instead of 47%, so the verdict stays and gets a flag with "rerun before acting".
 - **Grim's calls on test readers v2:**
   - Each reader is stored in three layers: a fixed "who they are" card (what they want, true hard rules, where scoring checks come from), their answers tagged to the flow version, and the derived profile. A changed question gets its answer rewritten from the card, blind-checked. The app's answers-to-profile step doesn't exist yet and plugs in later.
   - Claude sees held-out results only as totals, never reader by reader.
