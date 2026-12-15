@@ -1439,3 +1439,18 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Grim merges the results PR; republish the plan page.
 2. Plan test readers v2: replayable question-flow answers, coverage across doorways and hard rules, held-out enforcement (S1), drafting with a blind check. Options before code.
 3. Fold in the small-change guard on the 95% range (say "too few changes to tell" when only a handful of readers move).
+
+## December 14, 2026 — Test readers v2 planned; the fragile flag
+
+**Conclusion:** test readers v2 is planned in outline (the plan doc is next), and comparisons now flag a "real" result as fragile when only a few readers changed (decision 3.27). A simulation showed the range's problem was real but small: it called luck "real" 5–7% of the time instead of 5%. Turning those results into "can't tell yet" would have caught 34% of real drops on small tests instead of 47%, so the verdict stays and gets a flag: a fragile result counts as not yet clear, and is regraded once only if a decision depends on it (Grim: no reruns by reflex).
+- **Grim's calls on test readers v2:**
+  - Each reader is stored in three layers: a fixed "who they are" card (what they want, true hard rules, where scoring checks come from), their answers tagged to the flow version, and the derived profile. A changed question gets its answer rewritten from the card, blind-checked. The app's answers-to-profile step doesn't exist yet and plugs in later.
+  - Claude sees held-out results only as totals, never reader by reader.
+  - The pilot of 10 is mechanical only (runs, hard rules possible, errors), with no grades, so the held-out set isn't tuned.
+  - Draft with varied personas and models, tag readers (ordinary or hard, doorway) to read results in slices, and set the bar for the set before drafting.
+  - Grim won't write readers himself.
+- **Stage 8's bill:** about $40–50 as things stand, over the monthly ceiling. Levers to apply when it's planned: stop early after 30 readers unless borderline, batch-discounted grading, grade plain Claude once, cached grades for shared picks.
+
+**Next:**
+1. Grim merges the fragile-flag PR; republish the plan page.
+2. Write and freeze the test readers v2 plan (coverage grid, the bar for the set, sealing S1, drafting and blind check, pilot), then build.

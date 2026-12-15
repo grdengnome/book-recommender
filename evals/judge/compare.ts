@@ -12,6 +12,18 @@
 //   one brief and rise or fall together. A fixed seed means the same grades always give the same
 //   range.
 //
+// - a luck check on the readers who changed (decision 3.27): if nothing really changed, each
+//   changed reader was as likely to move up as down, so how often would luck alone give a split
+//   this lopsided (sizes included)? When the range says "real" but this check says luck could do
+//   it 1 time in 20 or more, the verdict stays and is marked fragile: read it as not yet clear, and regrade once only if a
+//   decision depends on it (Grim, Dec 14: no reruns by reflex).
+//   The resampled range can come out too narrow when only a handful of readers change (it never
+//   draws a move it didn't see: D3c, Dec 13). The flag doesn't change the verdict, because in
+//   simulation that caught 34% of planted drops on 21-reader tests instead of 47%.
+//   The check sums each reader's change in share, unweighted, while the range uses the pooled
+//   share of picks; they agree when every reader has the same number of picks, and can differ a
+//   little when a run returned fewer picks for someone (rare).
+//
 // The range is reported, not judged: whether a difference is "good enough" (stage 8's margin, the
 // plain-Claude rule) is Grim's call before stage 8; a noise check sets how many readers that needs
 // (decision 3.20).
@@ -27,6 +39,12 @@ export const HIGH_Q = 0.975;
 // narrow (3 readers held zero far less often than the stated level in simulation). Below this many
 // shared readers, no range or verdict is given (PR #68 review).
 export const MIN_READERS = 10;
+
+// At or above this (luck gives the split 1 time in 20 or more), a "real" verdict is marked fragile.
+export const LUCK_LEVEL = 0.05;
+// Up to this many changed readers, every up/down pattern is counted exactly (2^20 ≈ 1M); above it,
+// a fixed-seed sample of DRAWS patterns is used.
+export const EXACT_UP_TO = 20;
 
 export interface ReaderResult {
   id: string;
@@ -50,6 +68,9 @@ export interface Comparison {
   low: number; // the 95% range for diff
   high: number;
   verdict: Verdict;
+  changed: number; // readers whose share of good picks moved
+  luck: number; // how often luck alone gives a split this lopsided, 0–1 (1 when nobody changed)
+  fragile: boolean; // the verdict says "real" but luck could do it more than 1 time in 20
 }
 
 const isGood = (g: Grade) => GOOD_OR_BETTER.includes(g);
@@ -91,6 +112,34 @@ export function rangeOf(readers: ReaderResult[], draws = DRAWS, seed = SEED): { 
   return { low: cut(diffs, LOW_Q), high: cut(diffs, HIGH_Q) };
 }
 
+// How often luck alone gives a split at least this lopsided: each reader who changed is given a
+// fair coin for whether their move went up or down (keeping its size), and we count how often the
+// total lands at least as far from zero as the real one. Readers who didn't change add nothing.
+// Exported for the tests.
+export function luckOf(diffs: number[], draws = DRAWS, seed = SEED): number {
+  const sizes = diffs.filter((d) => Math.abs(d) > 1e-9).map(Math.abs);
+  const m = sizes.length;
+  if (!m) return 1;
+  const observed = Math.abs(diffs.reduce((a, d) => a + d, 0)) - 1e-9;
+  const total = sizes.reduce((a, d) => a + d, 0);
+  let hits = 0;
+  if (m <= EXACT_UP_TO) {
+    for (let mask = 0; mask < 1 << m; mask++) {
+      let up = 0;
+      for (let i = 0; i < m; i++) if (mask & (1 << i)) up += sizes[i];
+      if (Math.abs(2 * up - total) >= observed) hits++;
+    }
+    return hits / (1 << m);
+  }
+  const random = seeded(seed);
+  for (let d = 0; d < draws; d++) {
+    let sum = 0;
+    for (let i = 0; i < m; i++) sum += random() < 0.5 ? sizes[i] : -sizes[i];
+    if (Math.abs(sum) >= observed) hits++;
+  }
+  return (hits + 1) / (draws + 1); // never 0 from a sample
+}
+
 // The value at share q of a sorted list (q = 0.025: 2.5% of the values are below it).
 export function cut(sorted: ArrayLike<number>, q: number): number {
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
@@ -115,6 +164,9 @@ export function compareRuns(a: ScoredRun, b: ScoredRun, draws = DRAWS, seed = SE
     const d = (r.picksB ? r.goodB / r.picksB : 0) - (r.picksA ? r.goodA / r.picksA : 0);
     return Math.abs(d) < 1e-9 ? 0 : d;
   };
+  const verdict: Verdict = readers.length < MIN_READERS ? "too few readers to tell" : low > 0 ? "real gain" : high < 0 ? "real drop" : "can't tell yet";
+  const diffs = readers.map(delta);
+  const luck = luckOf(diffs, draws, seed);
   return {
     readers,
     better: readers.filter((r) => delta(r) > 0).length,
@@ -125,7 +177,10 @@ export function compareRuns(a: ScoredRun, b: ScoredRun, draws = DRAWS, seed = SE
     diff: pctB - pctA,
     low,
     high,
-    verdict: readers.length < MIN_READERS ? "too few readers to tell" : low > 0 ? "real gain" : high < 0 ? "real drop" : "can't tell yet",
+    verdict,
+    changed: diffs.filter((d) => d !== 0).length,
+    luck,
+    fragile: (verdict === "real gain" || verdict === "real drop") && luck >= LUCK_LEVEL,
   };
 }
 
@@ -137,14 +192,19 @@ const sign = (n: number) => {
 const rangeText = (c: Comparison) =>
   c.verdict === "too few readers to tell" ? `${c.readers.length} readers, under ${MIN_READERS}: no range` : `95% range ${sign(c.low)} to ${sign(c.high)}`;
 
+// "about 1 time in 8"
+const oneIn = (p: number) => `about 1 time in ${Math.max(1, Math.round(1 / p))}`;
+const fragileText = (c: Comparison) =>
+  c.fragile ? ` (fragile: only ${c.changed} readers changed, and luck gives a split like this ${oneIn(c.luck)}; not yet clear: regrade only if a decision depends on it)` : "";
+
 // One line for the "Compared with" row.
 export function compareLine(c: Comparison): string {
-  return `${c.better} better · ${c.worse} worse · ${c.same} same · ${sign(c.diff)} points (${rangeText(c)}) · ${c.verdict}`;
+  return `${c.better} better · ${c.worse} worse · ${c.same} same · ${sign(c.diff)} points (${rangeText(c)}) · ${c.verdict}${fragileText(c)}`;
 }
 
 // The split and range alone, for the plain-Claude row, which prints its own exact difference.
 export function splitAndRange(c: Comparison): string {
-  return `${c.better} better, ${c.worse} worse, ${c.same} same · ${rangeText(c)}`;
+  return `${c.better} better, ${c.worse} worse, ${c.same} same · ${rangeText(c)}${c.fragile ? " · fragile" : ""}`;
 }
 
 // The plain-words summary that opens the terminal printout and the review page, so a result can be
@@ -157,8 +217,9 @@ export function plainSummary(c: Comparison, nameA: string, nameB: string): strin
   const drops = c.readers.filter((r) => r.goodB < r.goodA).sort((x, y) => x.goodB - x.goodA - (y.goodB - y.goodA));
   // Careful wording: when nothing changed, about 1 comparison in 20 still shows a "probably real"
   // gap by chance, so the label says how often, rather than claiming certainty (PR #68 review).
-  const meaning =
-    c.verdict === "too few readers to tell"
+  const meaning = c.fragile
+    ? `Fragile: the 95% range clears zero, but only ${c.changed} of ${n} readers changed (${c.better} better, ${c.worse} worse), and luck alone gives a split like that ${oneIn(c.luck)}. Count it as not yet clear; regrade once only if a decision depends on it.`
+    : c.verdict === "too few readers to tell"
       ? `Too few readers to tell: only ${n} were scored in both, and at least ${MIN_READERS} are needed for a fair read.`
       : c.verdict === "real gain"
         ? `Probably real: a gap this size in ${nameB}'s favour would show up by chance less than 1 time in 20 when nothing changed.`
