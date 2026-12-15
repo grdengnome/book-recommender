@@ -8,7 +8,7 @@
 // - Grim's Dec 5 replay (79% vs 81%, one regraded pick) must read as "can't tell yet".
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compareLine, compareRuns, comparisonSummaries, cut, HIGH_Q, LOW_Q, plainSummary, rangeOf, seeded, type ReaderResult } from "../evals/judge/compare";
+import { compareLine, compareRuns, comparisonSummaries, cut, HIGH_Q, LOW_Q, luckOf, plainSummary, rangeOf, seeded, splitAndRange, type ReaderResult } from "../evals/judge/compare";
 import { scorecard, type ScoredCase, type ScoredRun } from "../evals/judge/scorecard";
 import type { Grade, PickScore } from "../evals/judge/judge";
 
@@ -160,4 +160,71 @@ test("summaries: each later run against the first, and each run against plain Cl
   const heads = comparisonSummaries([a, b], plain).map((s) => s[0]);
   assert.deepEqual(heads, ["run1 vs run2 · 21 readers", "plain Claude vs run1 · 21 readers", "plain Claude vs run2 · 21 readers"]);
   assert.deepEqual(comparisonSummaries([a]), []);
+});
+
+// The luck check and the fragile flag (decision 3.27). D3c's first regrade (Dec 13): the same
+// books regraded, 4 readers moved down one pick each and nobody moved up, and the resampled range
+// called it a real drop. It was luck (the planned rerun read −3, range −11 to +5). The verdict
+// stays as the range says, but it must be flagged fragile.
+
+const ups = (n: number, size = 1 / 3) => Array.from({ length: n }, () => size);
+const downs = (n: number, size = 1 / 3) => Array.from({ length: n }, () => -size);
+
+test("luck: hand-worked coin-flip odds for the splits in the plan", () => {
+  assert.equal(luckOf([]), 1);
+  assert.equal(luckOf([0, 0, 0]), 1);
+  assert.equal(luckOf(downs(4)), 2 / 16); // D3c: about 1 time in 8
+  assert.equal(luckOf(downs(5)), 2 / 32); // still above 1 in 20
+  assert.equal(luckOf(downs(6)), 2 / 64); // the first all-one-way split under 1 in 20
+  assert.equal(luckOf([...ups(8), ...downs(1)]), 20 / 512);
+  assert.equal(luckOf([...ups(10), ...downs(2)]), (2 * (66 + 12 + 1)) / 4096);
+  assert.equal(luckOf([...ups(12), ...downs(6)]), (2 * 31180) / 262144); // about 1 in 4: not clear
+  // Size counts: one reader up by all 3 picks against three down by one is a perfect tie.
+  assert.equal(luckOf([1, ...downs(3)]), 1);
+  // Above 20 changed readers it samples; 30 against 10 is about 0.2% exactly.
+  const sampled = luckOf([...ups(30), ...downs(10)]);
+  assert.ok(sampled > 0 && sampled < 0.01, `sampled ${sampled}`);
+  assert.ok(Math.abs(luckOf([...ups(14), ...downs(14)]) - 1) < 0.02, "an even split is luck's favourite");
+});
+
+test("D3c's false alarm: 4 readers down one pick each is a real drop, flagged fragile", () => {
+  const after = BEFORE.map((g, i) => (i < 4 ? g - 1 : g));
+  const c = compareRuns(run(BEFORE, "A"), run(after, "regrade"))!;
+  assert.equal(c.verdict, "real drop", compareLine(c)); // the range alone, as on Dec 13
+  assert.equal(c.changed, 4);
+  assert.equal(c.luck, 1 / 8);
+  assert.equal(c.fragile, true);
+  assert.match(compareLine(c), /real drop \(fragile: only 4 readers changed, and luck gives a split like this about 1 time in 8; rerun before acting\)$/);
+  assert.match(splitAndRange(c), / · fragile$/);
+  assert.match(plainSummary(c, "A", "regrade")[3], /Probably real.*But it's fragile: only 4 of 21 readers changed \(0 better, 4 worse\).*about 1 time in 8\. Rerun before acting on it\.$/);
+});
+
+test("a clear change isn't fragile, and neither is a can't-tell", () => {
+  const plus15 = shift(BEFORE, 12, 2);
+  const big = compareRuns(run(BEFORE, "old"), run(plus15, "new"))!;
+  assert.equal(big.verdict, "real gain");
+  assert.equal(big.fragile, false, compareLine(big));
+  assert.doesNotMatch(compareLine(big), /fragile/);
+  const small = compareRuns(run(BEFORE, "old"), run(shift(BEFORE, 6, 4), "new"))!;
+  assert.equal(small.verdict, "can't tell yet");
+  assert.equal(small.fragile, false);
+});
+
+test("nothing changed, few readers moving: unflagged false alarms stay rare (outside check)", () => {
+  // 1,200 simulated pairs where nothing changed: 21 readers whose picks are good with chance 0.8,
+  // each grade flipping with chance 0.05 on either reading, so only a handful of readers move: the
+  // case where the resampled range runs narrow. In the Dec 14 simulation the range alone called
+  // about 7% of these "real"; with the flag, about 1% were real and unflagged. If the flag broke,
+  // the unflagged rate would be the range's ~7% and this would fail.
+  const random = seeded(31);
+  const pairs = 1_200;
+  let unflagged = 0;
+  for (let p = 0; p < pairs; p++) {
+    const truth = Array.from({ length: 21 }, () => [0, 1, 2].map(() => random() < 0.8));
+    const read = () => truth.map((picks) => picks.filter((g) => (random() < 0.05 ? !g : g)).length);
+    const c = compareRuns(run(read(), "a"), run(read(), "b"), 1_000, 1 + p)!;
+    if ((c.verdict === "real gain" || c.verdict === "real drop") && !c.fragile) unflagged++;
+  }
+  const rate = unflagged / pairs;
+  assert.ok(rate <= 0.035, `${(100 * rate).toFixed(1)}% of nothing-changed pairs were called real without a flag`);
 });

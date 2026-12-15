@@ -2,7 +2,7 @@
 
 > **Status:** Living · Every product and architecture decision, and the paths rejected.
 
-*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, the input-limit follow-ups, how comparisons are read, the judge's close-call and second-judge checks, the real-reader check, and the judge bake-off (December 12, 2026). Further decisions are added as they're made.*
+*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, the input-limit follow-ups, how comparisons are read, the judge's close-call and second-judge checks, the real-reader check, the judge bake-off, stage 8's margin and size, and the fragile flag on comparisons (December 14, 2026). Further decisions are added as they're made.*
 
 The product and architecture decisions behind this recommender, and the paths I rejected. The [progress log](./progress-log.md) is the session-by-session diary; this file is the story told by decision. Each entry gives the decision and why, with a link to the full detail.
 
@@ -367,7 +367,19 @@ The full operating principles are in [question-flow-principles.md](./product/que
   - a changed flow means replaying the answers, not rewriting the readers;
   - the set is spread across every doorway and hard rule.
 
-**Why:** a stage 8 too small to catch the margin would waste the run it exists for, and readers are cheap insurance. Grading twice is cheap (about $2 per 21 readers) and the judge's luck is about half or more of the total (59% in the passing rerun): about one pick in six flips on a second reading. Inputs shaped like production give results that carry over (Grim). Replayable answers keep the set usable as the questions change (Grim). D3c also found that today's engine's lead over plain Claude was at least 10 in both runs (+14 and +11, both ranges above zero; the bar reads the lead itself), and that the 95% range can be too narrow when only a few readers change, so a guard follows. (Grim, Dec 13.) ([eval log, Dec 13](./quality/eval-log.md))
+**Why:** a stage 8 too small to catch the margin would waste the run it exists for, and readers are cheap insurance. Grading twice is cheap (about $2 per 21 readers) and the judge's luck is about half or more of the total (59% in the passing rerun): about one pick in six flips on a second reading. Inputs shaped like production give results that carry over (Grim). Replayable answers keep the set usable as the questions change (Grim). D3c also found that today's engine's lead over plain Claude was at least 10 in both runs (+14 and +11, both ranges above zero; the bar reads the lead itself), and that the 95% range can be too narrow when only a few readers change, so a guard follows (3.27). (Grim, Dec 13.) ([eval log, Dec 13](./quality/eval-log.md))
+
+---
+
+### 3.27 A "real" comparison verdict is flagged fragile when few readers changed
+**Decision:** Builds on 3.20. Every comparison also runs a luck check on the readers who changed: if nothing really changed, each of them was as likely to move up as down (keeping the size of their move), so how often would luck alone give a split this lopsided? When the 95% range says "real gain" or "real drop" but luck gives the split 1 time in 20 or more, the verdict **stays** and is marked **fragile**, with "rerun before acting" (`evals/judge/compare.ts`). With 5 or fewer readers changed, every "real" verdict is fragile; above that, it depends on how lopsided the split is (12 better against 6 worse is still about 1 time in 4).
+- **Rejected:** turning fragile results into "can't tell yet". In simulation it missed about a third more real changes on 21-reader tests (catching 34% of planted drops instead of 47%), for little gain at stage 8's size. Also rejected: a fixed minimum number of changed readers, which ignores direction and size.
+- **Weaknesses (documented):**
+  - the flag is advice: an unflagged "real" verdict is still the range's, so false alarms overall stay at the range's 5–7% in simulation; acting only on unflagged verdicts (or rerunning fragile ones) brings it to about 1–3%;
+  - the luck check is cautious with small groups, so on a small test a genuine change will often show as fragile: rerun or add readers rather than reading it as noise;
+  - the simulations assume each grade flips independently; real runs move together more, which is why whole readers are resampled.
+
+**Why:** in D3c's first regrade, 4 readers moved down one pick each and nobody moved up; the range called it a real drop, and the planned rerun showed it was luck (3.26). The resampled range can come out too narrow when only a handful of readers change, because it never draws a move it didn't see. In a Dec 14 simulation of nothing-changed comparisons, the range alone called 5–7% of them real against the 5% promised; with the flag, about 1–3% were real and unflagged, and catching real drops barely changed at stage 8's size (60 readers: 60% vs 57%; about 97 readers: 83% vs 80%). A top pro keeps the measuring stick as sharp as it is and says plainly when a result is fragile. (Grim, Dec 14.) ([progress log, Dec 14](./progress-log.md))
 
 ---
 
