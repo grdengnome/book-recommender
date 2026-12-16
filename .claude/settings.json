@@ -3,7 +3,8 @@
     "deny": [
       "Read(/evals/cases/heldout-*)",
       "Edit(/evals/cases/heldout-*)",
-      "Read(/evals/results/heldout-*)"
+      "Read(/evals/results/heldout-*)",
+      "Read(/.local/traces/*heldout-*)"
     ]
   }
 }

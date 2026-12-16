@@ -3,13 +3,15 @@
 // door, evals/sets.mjs. Held-out readers load only for a decision run on a frozen set or the pilot
 // on an unfrozen one, must have all three parts, never share an id with a tuning reader or copy
 // one, and Claude's project permissions block their files.
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { access, assertTuningOnly, CASES_DIR, heldOutProblems, loadSet, nearCopy, splitOf, splits } from "../evals/sets.mjs";
+import { access, assertTuningOnly, CASES_DIR, heldOutProblems, loadSet, logHeldOutEnd, nearCopy, splitOf, splits } from "../evals/sets.mjs";
+import { compareRuns, plainSummary } from "../evals/judge/compare";
+import { scorecard } from "../evals/judge/scorecard";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EVALS = path.join(ROOT, "evals");
@@ -86,24 +88,32 @@ test("who may use a held-out set", () => {
   assert.equal(access({ split: "held-out", frozen: true, purpose: "decision", decision: "stage8" }).ok, true);
   assert.equal(access({ split: "held-out", frozen: true, purpose: "decision", decision: "gate" }).ok, true);
   assert.equal(access({ split: "held-out", frozen: true, purpose: "decision", decision: "checkpoint" }).ok, true);
-  assert.equal(access({ split: "held-out", frozen: false, purpose: "pilot" }).ok, true);
-  assert.equal(access({ split: "held-out", frozen: true, purpose: "pilot" }).ok, false); // the pilot runs once, before freezing
+  assert.equal(access({ split: "held-out", frozen: false, purpose: "pilot", tool: "run.mjs" }).ok, true);
+  assert.equal(access({ split: "held-out", frozen: false, purpose: "pilot", tool: "pilot.mjs" }).ok, true);
+  assert.equal(access({ split: "held-out", frozen: true, purpose: "pilot", tool: "run.mjs" }).ok, false); // the pilot runs before freezing
+  assert.equal(access({ split: "held-out", frozen: false, purpose: "pilot", tool: "score.mts" }).ok, false); // no grades in the pilot
+  assert.equal(access({ split: "held-out", frozen: false, purpose: "pilot", tool: "run.mjs", pilotsSoFar: 1 }).ok, false); // once
+  assert.equal(access({ split: "held-out", frozen: false, purpose: "pilot", tool: "run.mjs", pilotsSoFar: 1, resume: true }).ok, true); // finishing that run
 });
 
 test("the front door refuses, allows and logs held-out loads", () => {
   const unfrozen = sandbox({ "heldout-test": heldOutSet(false) }, { "heldout-test": "held-out" });
-  const opts = (env: Record<string, string>) => ({ tool: "test", env, dir: unfrozen.dir, logFile: unfrozen.log });
+  const opts = (env: Record<string, string>, tool = "run.mjs") => ({ tool, env, dir: unfrozen.dir, logFile: unfrozen.log });
   assert.throws(() => loadSet("heldout-test", opts({})), /refused held-out set heldout-test/);
   assert.throws(() => loadSet("heldout-test", opts({ PURPOSE: "decision", DECISION: "stage8" })), /isn't frozen/);
   const pilot = loadSet("heldout-test", opts({ PURPOSE: "pilot" }));
   assert.equal(pilot.heldOut, true);
+  assert.throws(() => loadSet("heldout-test", opts({ PURPOSE: "pilot" }, "score.mts")), /mechanics only/);
+  assert.throws(() => loadSet("heldout-test", opts({ PURPOSE: "pilot" })), /already run/);
+  assert.equal(loadSet("heldout-test", opts({ PURPOSE: "pilot", RESUME: "1" })).heldOut, true);
+  logHeldOutEnd("heldout-test", "run.mjs", "$1.40 this run", unfrozen.log);
   const log = readFileSync(unfrozen.log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.equal(log.length, 1);
-  assert.equal(log[0].purpose, "pilot");
+  assert.deepEqual(log.map((e) => [e.purpose ?? null, e.end ?? false]), [["pilot", false], ["pilot", false], [null, true]]);
+  assert.equal(log[2].spend, "$1.40 this run");
 
   const frozen = sandbox({ "heldout-test": heldOutSet(true) }, { "heldout-test": "held-out" });
-  const fopts = (env: Record<string, string>) => ({ tool: "test", env, dir: frozen.dir, logFile: frozen.log });
-  assert.throws(() => loadSet("heldout-test", fopts({ PURPOSE: "pilot" })), /runs once/);
+  const fopts = (env: Record<string, string>) => ({ tool: "run.mjs", env, dir: frozen.dir, logFile: frozen.log });
+  assert.throws(() => loadSet("heldout-test", fopts({ PURPOSE: "pilot" })), /before the set is frozen/);
   assert.equal(loadSet("heldout-test", fopts({ PURPOSE: "decision", DECISION: "stage8" })).cases.length, 10);
   assert.throws(() => assertTuningOnly("heldout-test", "weak-readers.mts", frozen.dir), /tuning readers only/);
 });
@@ -133,11 +143,17 @@ test("held-out readers need all three parts, matching tags, no children's audien
   assert.match(broken((r) => (r.profile.answers[0].answer = "Cozy")), /don't match the answers part/);
   assert.match(broken((r) => ((r.profile.slots as Record<string, unknown>).audience = { value: "children", source: "asked", confidence: "clear" })), /no children's books/);
   assert.match(heldOutProblems({ ...heldOutSet(true), flowVersion: "" }).join(" | "), /flowVersion/);
+  assert.match(heldOutProblems(heldOutSet(false, [null as never])).join(" | "), /must be an object/);
+  // Key order doesn't matter, only content.
+  assert.equal(broken((r) => (r.profile.answers[0] = { answer: "Eerie", question: "What mood are you in?" })), "");
   // Frozen: the first 30 must cover every doorway and both difficulties, for stage 8's early stop.
   const lopsided = [...Array.from({ length: 30 }, (_, i) => reader(`f-${i}`, "feeling", "ordinary")), ...DOORS.map((d, i) => reader(`l-${i}`, d, "hard"))];
   const order = heldOutProblems(heldOutSet(true, lopsided)).join(" | ");
-  assert.match(order, /no loved reader in the first 30/);
-  assert.match(order, /no hard reader in the first 30/);
+  assert.match(order, /0 loved reader\(s\) in the first 30, need at least 1/);
+  assert.match(order, /0 hard reader\(s\) in the first 30, need at least 2/);
+  // At least half of each doorway: 10 loved readers, only 4 in the first 30, isn't enough.
+  const skewed = [...Array.from({ length: 26 }, (_, i) => reader(`s-${i}`, DOORS[i % 4 + 1], i % 2 ? "hard" : "ordinary")), ...Array.from({ length: 10 }, (_, i) => reader(`v-${i}`, "loved", "ordinary"))];
+  assert.match(heldOutProblems(heldOutSet(true, skewed)).join(" | "), /4 loved reader\(s\) in the first 30, need at least 5/);
   assert.equal(heldOutProblems(heldOutSet(false, lopsided)).filter((p) => p.startsWith("run order")).length, 0, "order is checked at freezing");
 });
 
@@ -148,22 +164,36 @@ test("near-copies: same doorway, same hard rules, more than half the words share
   assert.equal(nearCopy(a, reader("d", "feeling", "ordinary", "a sprawling family saga across three generations of farmers")), false);
   const otherRules = reader("e", "feeling", "ordinary", "something quietly eerie for a rainy week at home");
   otherRules.checks.hardRules = ["length: short"];
-  assert.equal(nearCopy(a, otherRules), false, "different hard rules");
+  assert.equal(nearCopy(a, otherRules), false, "different kinds of hard rule");
+  // A disguised copy of a tuning reader (no card: label plus typed answers), reworded rule and all.
+  const tuning = { id: "prof-x", label: "Spooky but subtle, quietly unsettling", profile: { doorway: "feeling", answers: [{ question: "Anything you don't want?", answer: "no horror", typed: true }] }, checks: { hardRules: ["avoid: horror"] } };
+  const disguised = reader("f", "feeling", "ordinary", "something spooky but subtle, quietly unsettling, no horror");
+  disguised.checks.hardRules = ["avoid: horror or gore"];
+  disguised.answers[1].answer = disguised.profile.answers[1].answer = "nothing gory";
+  assert.equal(nearCopy(disguised, tuning), true, "caught although only a few words are shared overall");
 });
 
 // Every eval script, minus comments, so prose that mentions evals/cases/ doesn't count.
 const scripts = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) return ["results", "cases", "calibration", "real-readers"].includes(e.name) ? [] : scripts(p);
-    return /\.(mjs|mts|ts)$/.test(e.name) ? [p] : [];
+    if (e.isDirectory()) return ["results", "cases", "calibration", "real-readers", "node_modules", "cover-research"].includes(e.name) ? [] : scripts(p);
+    return /\.(mjs|mts|ts|tsx|js|cjs)$/.test(e.name) ? [p] : [];
   });
-const code = (file: string) => readFileSync(file, "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+// Code only: block comments and line comments removed, so prose that mentions evals/cases/ doesn't count.
+const code = (file: string) =>
+  readFileSync(file, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("//"))
+    .join("\n");
 
 test("no eval script opens evals/cases/ except through the front door", () => {
-  const offenders = scripts(EVALS)
-    .filter((f) => path.basename(f) !== "sets.mjs")
-    .filter((f) => /cases\/|join\([^)]*["'`]cases["'`]/.test(code(f)))
+  const dirs = ["evals", "experiments", "scripts", "app", "lib"].map((d) => path.join(ROOT, d)).filter((d) => existsSync(d));
+  const offenders = dirs
+    .flatMap(scripts)
+    .filter((f) => f !== path.join(EVALS, "sets.mjs"))
+    .filter((f) => /cases\/|(join|resolve|URL)\([^)]*["'`]\.?\/?cases["'`/]/.test(code(f)))
     .map((f) => path.relative(ROOT, f));
   assert.deepEqual(offenders, [], "read reader sets with loadSet from evals/sets.mjs");
 });
@@ -175,16 +205,41 @@ test("each script that touches readers goes through the front door", () => {
     assert.match(code(path.join(EVALS, f)), /assertTuningOnly\(/, f);
 });
 
-test("held-out runs print no reader's picks", () => {
+test("held-out runs print no reader, run whole, and keep the heldout- names the permission block covers", () => {
   const run = code(path.join(EVALS, "run.mjs"));
   assert.match(run, /if \(HELD_OUT\) console\.log\(`\[held-out reader\] done`\)/);
   assert.match(run, /HELD_OUT \? \[\] : shown/);
-  assert.match(code(path.join(EVALS, "score.mts")), /if \(!HELD_OUT\) console\.log\(`\[\$\{name\}\] \$\{r\.id\} scored/);
+  for (const refusal of [/CASE_IDS can't be used with a held-out set/, /Smoke-test on tuning readers first/, /OUT name must start with heldout-/, /TAG_PREFIX starting with heldout-/]) assert.match(run, refusal);
+  const score = code(path.join(EVALS, "score.mts"));
+  assert.match(score, /if \(!HELD_OUT\) console\.log\(`\[\$\{name\}\] \$\{r\.id\} scored/);
+  for (const refusal of [/CASE_IDS can't be used with a held-out set/, /first \$\{EARLY_STOP\} readers or all of them/, /OUT name must start with heldout-/]) assert.match(score, refusal);
+  assert.match(score, /comparisonSummaries\(engineRuns, baseline, \{ perReader: !HELD_OUT \}\)/);
+  assert.match(score, /scorecard\(engineRuns, baseline, \{ heldOut: HELD_OUT \}\)/);
+});
+
+test("held-out summaries name no reader, and the verdict ignores doorway rows", () => {
+  const mk = (name: string, goods: number[]) => ({
+    name, kind: "engine" as const, set: "heldout-test",
+    cases: goods.map((g, i) => ({
+      id: `hidden-${i}`, label: `secret label ${i}`, doorway: i < 2 ? "surprise" : "feeling", checks: { hardRules: [], strong: [], weighed: [], nonObviousRequired: false }, ok: true, serverMs: 10_000, costUsd: 0.1,
+      picks: [0, 1, 2].map((k) => ({ title: `t${i}-${k}`, author: "A", card: "", facts: { status: "found" as const, found: true, subjects: [], tags: [], description: "" } })),
+      score: { model: "j", picks: [0, 1, 2].map((k) => ({ relevanceReason: "", relevance: (k < g ? "good" : "weak") as "good" | "weak", hardRules: [], strong: [], weighed: [], nonObviousReason: "", nonObvious: "good" as const, cardReason: "", cardAccuracy: "pass" as const })), rangeReason: "", range: "good" as const, safetyReason: "", safety: "n/a" as const },
+    })),
+  });
+  const a = mk("old", Array.from({ length: 12 }, () => 3));
+  const b = mk("new", [0, 0, ...Array.from({ length: 10 }, () => 3)]);
+  const lines = plainSummary(compareRuns(a as never, b as never)!, "old", "new", { perReader: false }).join("\n");
+  assert.doesNotMatch(lines, /hidden-|secret label|Biggest gains|Worth a look/);
+  assert.match(plainSummary(compareRuns(a as never, b as never)!, "old", "new").join("\n"), /hidden-0 \(secret label 0\)/, "tuning runs still name readers");
+  const held = scorecard([b as never], undefined, { heldOut: true });
+  assert.ok(!held.some((r) => r.name.startsWith("Doorway:")), "no doorway rows on a held-out scorecard");
+  assert.ok(scorecard([b as never]).some((r) => r.name.startsWith("Doorway:")), "tuning scorecards keep them");
 });
 
 test("Claude's project permissions block the held-out files", () => {
   const deny: string[] = JSON.parse(readFileSync(path.join(ROOT, ".claude", "settings.json"), "utf8")).permissions.deny;
-  for (const rule of ["Read(/evals/cases/heldout-*)", "Edit(/evals/cases/heldout-*)", "Read(/evals/results/heldout-*)"]) assert.ok(deny.includes(rule), rule);
+  for (const rule of ["Read(/evals/cases/heldout-*)", "Edit(/evals/cases/heldout-*)", "Read(/evals/results/heldout-*)", "Read(/.local/traces/*heldout-*)"]) assert.ok(deny.includes(rule), rule);
+  assert.match(readFileSync(path.join(ROOT, ".gitattributes"), "utf8"), /^evals\/cases\/heldout-\*\.json -diff$/m, "diffs don't print held-out readers");
 });
 
 test("slices: by doorway and difficulty, small ones folded, never one reader alone", async () => {
@@ -204,9 +259,11 @@ test("slices: by doorway and difficulty, small ones folded, never one reader alo
   const run = { name: "new", kind: "engine", set: "heldout-test", cases: tags.map((t) => scored(t.id, t.id.startsWith("f") ? 3 : 1)) };
   const lines = sliceLines(run as never, tags);
   assert.ok(lines.includes("  doorway feeling: 100% good+ (6 readers)"), lines.join("\n"));
-  assert.ok(lines.includes("  doorway loved: 33% good+ (5 readers)"), lines.join("\n"));
-  assert.ok(lines.includes("  doorway: 4 readers in slices under 5, counted in the totals only"), lines.join("\n"));
-  assert.ok(!lines.some((l) => /moment|surprise/.test(l)), "small doorways are never named alone");
+  // The 4 moment and surprise readers merge into the smallest shown slice, so nothing is left to
+  // work out by subtracting the slices from the totals.
+  assert.ok(lines.includes("  doorway loved + moment + surprise: 33% good+ (9 readers)"), lines.join("\n"));
+  assert.ok(!lines.some((l) => /^  doorway (moment|surprise)\b/.test(l)), "small doorways are never shown alone");
+  assert.equal(lines.filter((l) => l.startsWith("  doorway")).reduce((n, l) => n + Number(/\((\d+) readers\)/.exec(l)![1]), 0), 15, "the slices add up to every reader");
   assert.ok(lines.includes("  difficulty ordinary: 53% good+ (10 readers)"), lines.join("\n")); // f3-f5 9 + loved 5 + moment 2 = 16 of 30
   assert.ok(lines.includes("  difficulty hard: 73% good+ (5 readers)"), lines.join("\n")); // f0-f2 9 + surprise 2 = 11 of 15
 });

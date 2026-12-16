@@ -16,16 +16,24 @@ function sliceBy(run: ScoredRun, tagOf: (id: string) => string | undefined, labe
     const k = tagOf(c.id) ?? "untagged";
     groups.set(k, [...(groups.get(k) ?? []), c]);
   }
+  // Groups of 5+ are shown. Smaller groups are merged together and, if that's still under 5, into the
+  // smallest shown group too, so nothing can be worked out by subtracting from the totals. With no
+  // group of 5+, the dimension isn't sliced at all.
   const big = [...groups.entries()].filter(([, cs]) => cs.length >= SLICE_MIN).sort(([a], [b]) => a.localeCompare(b));
-  const small = [...groups.values()].filter((cs) => cs.length < SLICE_MIN).flat();
+  const smallNames = [...groups.keys()].filter((k) => groups.get(k)!.length < SLICE_MIN).sort();
+  const small = smallNames.flatMap((k) => groups.get(k)!);
   const line = (name: string, cs: ScoredRun["cases"]) => {
     const s = runStats({ ...run, cases: cs });
     return `  ${label} ${name}: ${pct(s.relGood, s.picks)}% good+ (${cs.length} readers)`;
   };
+  if (!big.length) return [`  ${label}: no group has ${SLICE_MIN}+ readers, so not sliced`];
+  if (small.length && small.length < SLICE_MIN) {
+    const smallest = big.reduce((m, g) => (g[1].length < m[1].length ? g : m));
+    smallest[0] = `${smallest[0]} + ${smallNames.join(" + ")}`;
+    smallest[1] = [...smallest[1], ...small];
+  }
   const out = big.map(([k, cs]) => line(k, cs));
-  // Folded together; if even the fold is under the minimum, it isn't shown on its own.
-  if (small.length >= SLICE_MIN) out.push(line("smaller slices together", small));
-  else if (small.length) out.push(`  ${label}: ${small.length} readers in slices under ${SLICE_MIN}, counted in the totals only`);
+  if (small.length >= SLICE_MIN) out.push(line(smallNames.join(" + "), small));
   return out;
 }
 

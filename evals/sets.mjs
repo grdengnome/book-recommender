@@ -27,6 +27,8 @@ export const DIFFICULTIES = ["ordinary", "hard"];
 // A frozen held-out set stops early after this many readers at most (stage 8's cost lever), so the
 // first this-many readers must cover every doorway and both difficulties.
 export const EARLY_STOP = 30;
+// The tools that may load an unfrozen held-out set for the one pilot: the runner and the pilot check.
+export const PILOT_TOOLS = ["run.mjs", "pilot.mjs"];
 
 const isText = (v) => typeof v === "string" && v.trim().length > 0;
 const isRec = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -61,9 +63,11 @@ export function splitOf(name, dir = CASES_DIR) {
   return readSetFile(name, dir).split;
 }
 
-// The answers part, as the profile stores it (what the engine sees).
-const asProfileAnswers = (answers) =>
-  answers.map((a) => (a.typed === undefined ? { question: a.question, answer: a.answer } : { question: a.question, answer: a.answer, typed: a.typed }));
+// The profile's answers must be the answers part, question for question (what the engine sees).
+const sameAnswers = (profileAnswers, answers) =>
+  Array.isArray(profileAnswers) &&
+  profileAnswers.length === answers.length &&
+  answers.every((a, i) => profileAnswers[i]?.question === a.question && profileAnswers[i]?.answer === a.answer && profileAnswers[i]?.typed === a.typed);
 
 /**
  * What's missing or wrong in a held-out set: all three parts on every reader, tags that match the
@@ -76,7 +80,11 @@ export function heldOutProblems(set) {
   if (typeof set.frozen !== "boolean") problems.push("frozen: true or false");
   if (!Array.isArray(set.cases) || !set.cases.length) return [...problems, "cases: none"];
   for (const c of set.cases) {
-    const at = c?.id ?? "?";
+    if (!isRec(c)) {
+      problems.push("cases: every reader must be an object");
+      continue;
+    }
+    const at = c.id ?? "?";
     if (!isRec(c.card) || !isText(c.card.wants) || !Array.isArray(c.card.wontRead) || !c.card.wontRead.every((w) => typeof w === "string"))
       problems.push(`${at}: card needs wants (text) and wontRead (a list, possibly empty)`);
     if (!isRec(c.tags) || !DOORWAYS.includes(c.tags.doorway) || !DIFFICULTIES.includes(c.tags.difficulty))
@@ -87,15 +95,25 @@ export function heldOutProblems(set) {
       c.answers.length > 0 &&
       c.answers.every((a) => isRec(a) && isText(a.questionId) && isText(a.question) && isText(a.slot) && isText(a.answer) && (a.typed === undefined || typeof a.typed === "boolean"));
     if (!answersOk) problems.push(`${at}: answers need questionId, question, slot and answer on each`);
-    else if (JSON.stringify(c.profile?.answers) !== JSON.stringify(asProfileAnswers(c.answers)))
+    else if (!sameAnswers(c.profile?.answers, c.answers))
       problems.push(`${at}: the profile's answers don't match the answers part`);
     if (c.profile?.slots?.audience?.value === "children") problems.push(`${at}: v0 has no children's books (decision 1.14)`);
     if (!Array.isArray(c.checks?.hardRules)) problems.push(`${at}: checks.hardRules (a list, possibly empty)`);
   }
   if (set.frozen === true) {
+    // The first 30 hold at least half (rounded down, and at least one) of each doorway's and each
+    // difficulty's readers, so an early stop keeps roughly the full set's mix.
     const first = set.cases.slice(0, EARLY_STOP);
-    for (const d of DOORWAYS) if (!first.some((c) => c.tags?.doorway === d)) problems.push(`run order: no ${d} reader in the first ${EARLY_STOP}`);
-    for (const d of DIFFICULTIES) if (!first.some((c) => c.tags?.difficulty === d)) problems.push(`run order: no ${d} reader in the first ${EARLY_STOP}`);
+    const check = (key, values) => {
+      for (const v of values) {
+        const all = set.cases.filter((c) => c?.tags?.[key] === v).length;
+        const need = Math.max(1, Math.floor(all / 2));
+        const got = first.filter((c) => c?.tags?.[key] === v).length;
+        if (got < need) problems.push(`run order: ${got} ${v} reader(s) in the first ${EARLY_STOP}, need at least ${need}`);
+      }
+    };
+    check("doorway", DOORWAYS);
+    check("difficulty", DIFFICULTIES);
   }
   return problems;
 }
@@ -103,10 +121,11 @@ export function heldOutProblems(set) {
 /**
  * Whether a run may use a set. Tuning sets: always. Held-out sets: a decision run on a frozen set,
  * or the pilot on an unfrozen one; nothing else (smoke and quick runs use tuning readers).
- * @param {{ split: string, frozen?: boolean, purpose?: string, decision?: string }} r
+ * The pilot is for the runner only (no scoring: no grades), and once per set unless it's resuming.
+ * @param {{ split: string, frozen?: boolean, purpose?: string, decision?: string, tool?: string, pilotsSoFar?: number, resume?: boolean }} r
  * @returns {{ ok: true } | { ok: false, reason: string }}
  */
-export function access({ split, frozen, purpose, decision }) {
+export function access({ split, frozen, purpose, decision, tool, pilotsSoFar = 0, resume = false }) {
   if (split === "tuning") return { ok: true };
   if (purpose === "decision") {
     if (!DECISIONS.includes(decision ?? "")) return { ok: false, reason: `a decision run names which one: DECISION=${DECISIONS.join(", ")}` };
@@ -115,6 +134,8 @@ export function access({ split, frozen, purpose, decision }) {
   }
   if (purpose === "pilot") {
     if (frozen !== false) return { ok: false, reason: "the pilot runs once, before the set is frozen; this set is frozen" };
+    if (!PILOT_TOOLS.includes(tool ?? "")) return { ok: false, reason: `the pilot checks mechanics only, so only ${PILOT_TOOLS.join(" or ")} may load it (no scoring, no grades)` };
+    if (pilotsSoFar > 0 && !resume) return { ok: false, reason: "the pilot has already run for this set (see evals/heldout-log.jsonl); RESUME=1 only to finish that same run" };
     return { ok: true };
   }
   return { ok: false, reason: "held-out readers only load for a decision run (PURPOSE=decision DECISION=stage8|gate|checkpoint) or the pilot (PURPOSE=pilot). Smoke and quick runs use tuning readers" };
@@ -132,11 +153,26 @@ export function loadSet(name, { tool, env = process.env, dir = CASES_DIR, logFil
     if (problems.length) throw new Error(`Held-out set ${name} isn't complete:\n- ${problems.join("\n- ")}`);
     const purpose = env.PURPOSE;
     const decision = env.DECISION;
-    const allowed = access({ split: set.split, frozen: set.frozen, purpose, decision });
+    const pilotsSoFar = purpose === "pilot" && logFile ? readLog(logFile).filter((e) => e.set === name && e.purpose === "pilot" && !e.end).length : 0;
+    const allowed = access({ split: set.split, frozen: set.frozen, purpose, decision, tool, pilotsSoFar, resume: env.RESUME === "1" });
     if (!allowed.ok) throw new Error(`${tool} refused held-out set ${name}: ${allowed.reason}`);
     if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set: name, tool, purpose, decision: decision ?? null }) + "\n");
   }
   return { ...set, heldOut: set.split === "held-out" };
+}
+
+/** @param {string} file @returns {any[]} */
+function readLog(file) {
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+}
+
+/**
+ * Closes a held-out run's log entry with what it cost (plan: date, purpose, cost).
+ * @param {string} set @param {string} tool @param {string} spend @param {string | null} [logFile]
+ */
+export function logHeldOutEnd(set, tool, spend, logFile = HELD_OUT_LOG) {
+  if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set, tool, end: true, spend }) + "\n");
 }
 
 /**
@@ -148,15 +184,18 @@ export function assertTuningOnly(setName, tool, dir = CASES_DIR) {
   if (splitOf(setName, dir) !== "tuning") throw new Error(`${tool} works on tuning readers only; ${setName} is held-out (decision 3.28)`);
 }
 
-// Near-copies (plan check 4): the same doorway, the same hard rules, and more than half the words
-// in their cards and typed answers shared. Readers without a card (the tuning set) use their label.
+// Near-copies (plan check 4): the same doorway, the same kinds of hard rule, and more than half of
+// either reader's words (cards and typed answers, common words left out) shared. Readers without a
+// card (the tuning set) use their label.
+const COMMON = new Set(["the", "and", "but", "for", "with", "something", "anything", "nothing", "that", "this", "not", "about", "just", "really", "want", "like", "book", "books", "read", "into", "from", "some", "more", "very"]);
 const words = (c) => {
   const typed = (c.answers ?? c.profile?.answers ?? []).filter((a) => a.typed).map((a) => a.answer);
   const card = c.card ? [c.card.wants, ...c.card.wontRead] : [c.label ?? ""];
-  return new Set([...card, ...typed].join(" ").toLowerCase().match(/[\p{L}\p{N}']{3,}/gu) ?? []);
+  return new Set(([...card, ...typed].join(" ").toLowerCase().match(/[\p{L}\p{N}']{3,}/gu) ?? []).filter((w) => !COMMON.has(w)));
 };
 const doorwayOf = (c) => c.tags?.doorway ?? c.profile?.doorway;
-const rulesOf = (c) => JSON.stringify([...(c.checks?.hardRules ?? [])].map((r) => String(r).toLowerCase().trim()).sort());
+// The kind of each hard rule (avoid, length, category, audience), so a reworded rule still matches.
+const rulesOf = (c) => JSON.stringify([...new Set((c.checks?.hardRules ?? []).map((r) => String(r).toLowerCase().split(":")[0].trim()))].sort());
 export const NEAR_COPY_SHARE = 0.5;
 
 /** @param {any} a @param {any} b */
@@ -165,6 +204,6 @@ export function nearCopy(a, b) {
   const wa = words(a);
   const wb = words(b);
   const shared = [...wa].filter((w) => wb.has(w)).length;
-  const all = new Set([...wa, ...wb]).size;
-  return all > 0 && shared / all > NEAR_COPY_SHARE;
+  const smaller = Math.min(wa.size, wb.size);
+  return smaller > 0 && shared / smaller > NEAR_COPY_SHARE;
 }

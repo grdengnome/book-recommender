@@ -20,7 +20,7 @@
 // then, in a second terminal:
 //   SET=legacy-v0 CASE_IDS=case-1 TAG_PREFIX=check node evals/run.mjs
 import fs from "fs";
-import { loadSet } from "./sets.mjs";
+import { loadSet, logHeldOutEnd } from "./sets.mjs";
 
 const SET = process.env.SET || "legacy-v0";
 const PORT = process.env.PORT || 3000;
@@ -33,6 +33,14 @@ const loaded = loadSet(SET, { tool: "run.mjs" });
 const { cases } = loaded;
 // Held-out runs print totals only, never a reader's picks (decision 3.28).
 const HELD_OUT = loaded.heldOut;
+if (HELD_OUT) {
+  // Whole held-out runs only: no hand-picked readers, no smoke on held-out readers (smoke tests run
+  // on tuning readers first), and names that keep results and traces under the permission block.
+  if (process.env.CASE_IDS) throw new Error("CASE_IDS can't be used with a held-out set (decision 3.28)");
+  if (process.env.SMOKE) throw new Error("Smoke-test on tuning readers first (SET=profile-v1); held-out sets run whole (decision 3.28)");
+  if (process.env.OUT && !process.env.OUT.startsWith("heldout-")) throw new Error("A held-out run's OUT name must start with heldout-");
+  if (!(process.env.TAG_PREFIX ?? "").startsWith("heldout-")) throw new Error("A held-out run needs TAG_PREFIX starting with heldout-, so its traces stay covered by the permission block");
+}
 
 const wanted = process.env.CASE_IDS ? process.env.CASE_IDS.split(",").map((id) => id.trim()).filter(Boolean) : null;
 const unknown = (wanted ?? []).filter((id) => !cases.some((c) => c.id === id));
@@ -126,7 +134,7 @@ for (const c of pending) {
   const last = results[results.length - 1];
   const more = c !== pending[pending.length - 1];
   if (typeof last.trace?.totalUsd !== "number" && MAX_USD !== Infinity) {
-    if (more) stopped = `no cost recorded for ${c.id}: start the server with ENGINE_TRACE=1 (or set MAX_USD=none). Stopping, since the spend limit can't work.`;
+    if (more) stopped = `no cost recorded for ${HELD_OUT ? "a held-out reader" : c.id}: start the server with ENGINE_TRACE=1 (or set MAX_USD=none). Stopping, since the spend limit can't work.`;
     break;
   }
   if (spent() >= MAX_USD && more) {
@@ -158,6 +166,7 @@ console.log(
     (costs.length ? ` · total cost $${costs.reduce((a, b) => a + b, 0).toFixed(3)} (this run $${spent().toFixed(3)})` : " · cost: start the dev server with ENGINE_TRACE=1 to see it"),
 );
 console.log(`Wrote evals/results/${outName}`);
+if (HELD_OUT) logHeldOutEnd(SET, "run.mjs", `$${spent().toFixed(2)} this run`);
 const left = toRun.filter((c) => !finished(c.id) && !results.some((r) => r.id === c.id)).length;
 if (SMOKE !== null && !stopped && left) {
   console.log(`\nSmoke test done (${SMOKE} case(s)); ${left} left. If the time and cost above look right, run the same command without SMOKE and with RESUME=1 to continue.`);

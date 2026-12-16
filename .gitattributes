@@ -1,0 +1,2 @@
+# Held-out readers stay sealed (decision 3.28): diffs and reviews show "binary files differ", not the readers.
+evals/cases/heldout-*.json -diff

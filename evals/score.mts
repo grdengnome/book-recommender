@@ -41,7 +41,7 @@ import { StopScoringError } from "./judge/errors";
 import { scoringLimit, spendSummary } from "./judge/spend";
 import { pool } from "./judge/pool";
 import { comparisonSummaries } from "./judge/compare";
-import { loadSet } from "./sets.mjs";
+import { EARLY_STOP, loadSet, logHeldOutEnd } from "./sets.mjs";
 import { sliceLines } from "./judge/slices";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -114,10 +114,20 @@ const runsRaw = runFiles.map(loadRun);
 if (onlyIds.length) runsRaw.forEach((r, i) => { const missing = onlyIds.filter((id) => !r.results.some((x) => x.id === id)); if (missing.length) console.warn(`${runFiles[i]}: no result for ${missing.join(", ")}`); });
 const setName = runsRaw[0].set;
 if (runsRaw.some((r) => r.set !== setName)) throw new Error("All RUNS must be from the same case set");
-// The front door (decision 3.28): held-out readers load only for a decision run.
+// The front door (decision 3.28): held-out readers load only for a decision run on a frozen set.
 const loaded = loadSet(setName, { tool: "score.mts" });
 const cases = loaded.cases as CaseDef[];
 const HELD_OUT = loaded.heldOut;
+if (HELD_OUT) {
+  // A held-out scoring covers the first 30 readers (stage 8's early stop) or all of them, never a
+  // hand-picked few, so a "total" can't be one reader's result; and its files keep the heldout-
+  // name the permission block covers.
+  if (onlyIds.length) throw new Error("CASE_IDS can't be used with a held-out set: it would turn the totals into a few readers' results");
+  const scoredIds = (rs: RunResult[]) => JSON.stringify(rs.map((r) => r.id).sort());
+  const allowed = [cases.slice(0, EARLY_STOP), cases].map((cs) => JSON.stringify(cs.map((c) => c.id).sort()));
+  for (const r of runsRaw) if (!allowed.includes(scoredIds(r.results))) throw new Error(`A held-out scoring covers the first ${EARLY_STOP} readers or all of them; these results cover ${r.results.length}`);
+  if (!out.startsWith("heldout-")) throw new Error("A held-out scoring's OUT name must start with heldout-, so its files stay covered by the permission block");
+}
 const byId = new Map(cases.map((c) => [c.id, c]));
 const briefOf = (c: CaseDef) => (c.profile ? renderBrief(c.profile) : c.tasteDescription ?? "");
 const briefs = Object.fromEntries(cases.map((c) => [c.id, briefOf(c)]));
@@ -125,7 +135,7 @@ const briefs = Object.fromEntries(cases.map((c) => [c.id, briefOf(c)]));
 async function scoreEngineRun(name: string, results: RunResult[]): Promise<ScoredRun> {
   const known = results.filter((r) => {
     if (byId.has(r.id)) return true;
-    console.warn(`[${name}] skipping ${r.id}: not in case set ${setName} (an older results file?)`);
+    console.warn(`[${name}] skipping ${HELD_OUT ? "a reader" : r.id}: not in case set ${setName} (an older results file?)`);
     return false;
   });
   // The second judge's readers: a seeded random sample of the readers with picks (sweep S11), the
@@ -168,7 +178,7 @@ async function scoreEngineRun(name: string, results: RunResult[]): Promise<Score
     } catch (err) {
       if (err instanceof StopScoringError) throw err;
       base.judgeError = errText(err);
-      console.error(`[${name}] ${r.id} NOT scored: ${base.judgeError}`);
+      console.error(`[${name}] ${HELD_OUT ? "a held-out reader" : r.id} NOT scored: ${base.judgeError}`);
     }
     return base;
   });
@@ -190,7 +200,7 @@ async function scoreBaseline(ids: Set<string>): Promise<ScoredRun> {
     } catch (err) {
       if (err instanceof StopScoringError) throw err;
       base.judgeError = errText(err);
-      console.error(`[plain Claude] ${def.id} NOT scored: ${base.judgeError}`);
+      console.error(`[plain Claude] ${HELD_OUT ? "a held-out reader" : def.id} NOT scored: ${base.judgeError}`);
     }
     return base;
   });
@@ -210,7 +220,7 @@ const calibration = [
 const engineRuns: ScoredRun[] = [];
 let baseline: ScoredRun | undefined;
 function save() {
-  const rows = scorecard(engineRuns, baseline);
+  const rows = scorecard(engineRuns, baseline, { heldOut: HELD_OUT });
   const agreement = agreementLine(judgeAgreement(engineRuns), modelFor("evalSecondJudge"));
   writeFileSync(path.join(RESULTS, `${out}-scored.json`), JSON.stringify({ engineRuns, baseline, rows, calibration, agreement }, null, 2));
   writeFileSync(path.join(RESULTS, `${out}-review.html`), reviewPage({ title: `Readiness: ${setName}`, rows, engineRuns, baseline, briefs, calibration, agreement, summaries: comparisonSummaries(engineRuns, baseline) }));
@@ -237,16 +247,16 @@ const { rows, agreement } = save();
 
 // Scorecard summary: no reader data, safe to paste into a PR or chat.
 // The plain-words comparisons come first, so the result reads without the table (D2).
-for (const summary of comparisonSummaries(engineRuns, baseline)) console.log(`\n${summary.join("\n")}`);
+for (const summary of comparisonSummaries(engineRuns, baseline, { perReader: !HELD_OUT })) console.log(`\n${summary.join("\n")}`);
 console.log(`\nScorecard (${setName}; ${engineRuns.map((r) => r.name).join(", ")})`);
 console.log(calibration);
 console.log(agreement);
-// Held-out runs show doorways only as slices of 5+ readers (below), never one small doorway alone.
-for (const r of HELD_OUT ? rows.filter((x) => !x.name.startsWith("Doorway:")) : rows) {
+for (const r of rows) {
   const marks = r.pass.map((p) => (p === null ? "–" : p ? "PASS" : "MISS")).join(" / ");
   console.log(`${r.group.padEnd(8)} ${r.name.padEnd(34)} ${marks.padEnd(12)} ${r.values.join(" | ")}`);
 }
 // Held-out runs also show slices by tag (5+ readers each); the verdict comes from the totals alone.
 if (HELD_OUT) for (const run of engineRuns) console.log(`\n${sliceLines(run, cases).join("\n")}`);
 console.log(`Spend: ${spendSummary()}`);
+if (HELD_OUT) logHeldOutEnd(setName, "score.mts", spendSummary());
 console.log(`\nWrote evals/results/${out}-scored.json and ${out}-review.html`);

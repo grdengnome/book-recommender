@@ -1,6 +1,6 @@
 # evals/
 
-> **Status:** Living · How recommendation quality is measured. Last updated Dec 7, 2026.
+> **Status:** Living · How recommendation quality is measured. Last updated Dec 15, 2026 (held-out readers sealed, 3.28).
 
 Every change to prompts, models or recommendation logic is checked against the eval set before it ships ([`evals/CLAUDE.md`](./CLAUDE.md); decision 14.3 for model changes).
 
@@ -22,6 +22,7 @@ SET=legacy-v0 CASE_IDS=case-1,case-5 TAG_PREFIX=mytest node evals/run.mjs   # te
 | `CASE_IDS` | Run only these cases, in this order (default: the whole set) |
 | `TAG_PREFIX` | Tags each request, so its logs and traces are easy to find later |
 | `OUT` | Results file name in `evals/results/` (default `<set>-<tag prefix>.json`) |
+| `PURPOSE`, `DECISION` | Only for a held-out set (3.28): `PURPOSE=decision DECISION=stage8` (or `gate`, `checkpoint`) on the frozen set, or `PURPOSE=pilot` once before freezing (runner only). Also set on `score.mts` for a decision run |
 
 The summary shows, per case: picks returned, server and driver time, and (with tracing on) cost and which models ran. It holds no reader data, so it can be pasted into a PR. Attempts, pick sources and pool sizes are in each request's debug trace in `.local/traces/`.
 
@@ -94,14 +95,17 @@ Each file in `cases/` is one set:
 
 ### Tuning and held-out readers (decision 3.28)
 
-Every set is marked `tuning` or `held-out` in `evals/splits.json`. Tuning readers are studied and tuned against. Held-out readers only grade, so stage 8's verdict is honest (3.17; plan in [`docs/quality/test-readers-v2-plan.md`](../docs/quality/test-readers-v2-plan.md)).
+Every set is marked `tuning` or `held-out` in `evals/splits.json` (a registry, so frozen sets are never edited to add the mark; a held-out set's own file also says `"split": "held-out"`). Tuning readers are studied and tuned against. Held-out readers only grade, so stage 8's verdict is honest (3.17; plan in [`docs/quality/test-readers-v2-plan.md`](../docs/quality/test-readers-v2-plan.md), with its Dec 15 build notes).
 
-- **One front door.** Every script reads a set through `evals/sets.mjs` (`loadSet`), and tools that study single readers (`weak-readers`, `check-lookups`, `noise`, `compare-cards`, the calibration scripts) refuse held-out sets (`assertTuningOnly`). `tests/eval-split.test.mts` fails if a script opens `cases/` any other way.
-- **When held-out readers load:** a decision run on a frozen set, `PURPOSE=decision DECISION=stage8` (or `gate`, `checkpoint`), or the one pilot on an unfrozen set, `PURPOSE=pilot`. Smoke and quick runs use tuning readers. Every held-out load is logged in `evals/heldout-log.jsonl`.
-- **Totals only.** Held-out runs print no reader's picks or ids; the scorecard shows totals and slices of 5 or more readers by doorway and difficulty (smaller ones are folded). The verdict comes from the totals alone; slices feed the written read. The review page is still written for Grim.
-- **Names and permissions.** Held-out set names, and only those, start with `heldout-`; Claude's project permissions (`.claude/settings.json`) block reading or editing `cases/heldout-*` and reading `results/heldout-*`. It's a speed bump against accidental reads, not a vault: the repo is public, and a script can still open the file.
-- **Three parts per held-out reader**, all required: `card` (`wants`, `wontRead`: who they are; the checks come from it), `answers` (each with `questionId`, `question`, `slot`, `answer`, optional `typed`: tied to the question-flow version in the set's `flowVersion`), and `profile` (what the engine reads; its `answers` must equal the answers part). Plus `tags` (`doorway`, `difficulty`: `ordinary` or `hard`). Set fields: `split: "held-out"`, `flowVersion`, `frozen`. No children's audience (1.14). Once frozen, the first 30 readers cover every doorway and both difficulties, so stage 8 can stop early.
-- The 21 `profile-v1` readers are the tuning set and keep their original form (a frozen set is never edited); converting them to three parts waits for the app's question flow, as a new set file.
+- **One front door.** Every script reads a set through `evals/sets.mjs` (`loadSet`), and tools that study single readers (`weak-readers`, `check-lookups`, `noise`, `compare-cards`, the calibration scripts) refuse held-out sets (`assertTuningOnly`). `tests/eval-split.test.mts` fails if code anywhere in the repo opens `evals/cases/` another way.
+- **When held-out readers load:** a decision run on the frozen set (`PURPOSE=decision DECISION=stage8`, `gate` or `checkpoint`), or the one pilot on the unfrozen set (`PURPOSE=pilot`, the runner only: no scoring; `RESUME=1` only to finish that same pilot).
+- **Whole runs only.** `CASE_IDS` and `SMOKE` are refused on held-out sets: smoke-test on tuning readers first. A held-out scoring covers the first 30 readers (stage 8's early stop) or all of them.
+- **Totals only.** Held-out runs print no reader's picks, ids or labels. The scorecard drops the per-doorway rows, so the verdict comes from the totals alone, and adds slices by doorway and difficulty of 5+ readers each (smaller groups are merged into the smallest shown slice, so nothing can be worked out by subtraction). Slices feed the written read. The review page is still written, for Grim.
+- **Names, permissions and diffs.** Held-out set names, and only those, start with `heldout-`, and a held-out run's `OUT` and `TAG_PREFIX` must too. Claude's project permissions (`.claude/settings.json`) block reading or editing `cases/heldout-*` and reading `results/heldout-*` and held-out traces; `.gitattributes` keeps diffs from printing the readers. It's a speed bump against accidental reads, not a vault: the repo is public, git history keeps old versions, the judge cache holds pick reasons, and a script can still open the files.
+- **The log.** `evals/heldout-log.jsonl` gets a line when a held-out set loads (date, set, tool, purpose, decision) and one when the run or scoring ends (with its spend). Commit it with the run's results: it's the audit trail.
+- **Three parts per held-out reader**, all required: `card` (`wants`, `wontRead`: who they are; the checks come from it), `answers` (each with `questionId`, `question`, `slot`, `answer`, optional `typed`: tied to the set's `flowVersion`), and `profile` (what the engine reads; its `answers` must match the answers part). Plus `tags` (`doorway`, `difficulty`: `ordinary` or `hard`). Set fields: `split: "held-out"`, `flowVersion`, `frozen`. No children's audience (1.14). Once frozen, the first 30 readers hold at least half of each doorway's and each difficulty's readers, so stage 8 can stop early.
+- **Drafting.** Readers are drafted and checked in `evals/drafts/` (not `heldout-` named, so the drafting agents can work on them); the next PR's promote step is the only thing that writes `cases/heldout-*`, and the drafts are removed at freezing.
+- The 21 `profile-v1` readers are the tuning set and keep their original form; converting them to three parts waits for the app's question flow, as a new set file.
 
 **Planned:** sets refreshed from pilot readers. Per-job evals for the AI gateway slots follow when a model swap is first tested.
 
