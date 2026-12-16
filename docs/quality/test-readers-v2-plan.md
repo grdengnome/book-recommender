@@ -1,37 +1,41 @@
 # Test readers v2 plan
 
-> Status: Frozen once Grim merges it (Dec 2026), before any reader is written. The bar and the rules below don't change after drafting starts. A change needs a new dated section at the end.
+> Status: Frozen · Written and approved by Grim on Dec 15, 2026, before any reader is written (decisions 3.17, 3.26, 3.27; sweep finding S1). The bar and the rules below don't change after drafting starts. A change needs a new dated section at the end.
 
 ## Purpose
 
-Stage 8 compares the new book-index engine with today's engine. It needs about 60 readers the engine has never been tuned on, every pick graded twice (decision 3.26). This plan says how those readers are made, how we know the set is good, and how they stay unseen.
+Stage 8 compares the new book-index engine with today's engine. It needs about 60 readers the engine has never been tuned on, every pick graded twice (3.26). This plan says how those readers are made, how we know the set is good, and how they stay unseen.
 
 It doesn't run stage 8, grade anything, or build the app's question flow.
 
-## Decisions already made (Grim, Dec 13–14)
+## Decisions already made (Grim, Dec 13–15)
 
 1. About 60 new held-out readers. The 21 existing readers become the tuning set.
-2. Each reader is stored in three layers, so the set survives changes to the questions.
+2. Each reader is stored in three parts, so the set survives changes to the questions.
 3. Claude sees held-out results only as totals and slices, never reader by reader.
-4. The pilot checks mechanics only. No grades.
+4. The pilot checks mechanics only. No grades, no picks read.
 5. Readers are drafted with varied personas and models, so they don't share one voice.
 6. Every reader is tagged, so results can be read by doorway and by difficulty.
-7. Grim doesn't write readers.
-8. Time budget: 2 sessions for this plan, the build and the pilot. If it runs over, cut scope rather than extend.
+7. Grim doesn't write readers. He reviews the grid and a sample.
+
+Time budget: 2 sessions for this plan, the build and the pilot (proposed Dec 14). If it runs over, cut scope rather than extend.
 
 ## The set
 
 60 readers, spread on purpose rather than at random.
 
-By doorway, following the mix of real requests (Oct 22 audit):
+By doorway, based on the tuning set's mix (itself grounded in the Oct 22 audit of real requests), with a floor so the smaller doorways can still be read on their own:
 - 15 loved (4 of them a show, film or game rather than a book)
 - 13 ingredient
 - 13 feeling
 - 11 moment
 - 8 surprise
 
+This isn't weighted like real traffic, where ingredient requests are the largest group. The written read of a result can reweight by doorway if needed.
+
 Across the set:
-- Each hard rule (category, audience, length, avoid) appears in at least 6 readers. At least 4 readers have two hard rules at once.
+- Each hard rule (category, audience, length, avoid) appears in at least 6 readers, and at least 4 readers have two hard rules at once.
+- Each length band, young-adult and nonfiction each appear at least twice. Audience is adult or young-adult only, since v0 has no children's books (1.14).
 - Every mood intensity from 1 to 5 appears at least 4 times.
 - Familiar, neutral and surprising each appear at least 10 times.
 
@@ -43,29 +47,30 @@ About 45 readers are ordinary: the kind of person likely to try the app. About 1
 - a non-English or accented title
 - a very narrow request that is still possible to meet
 
-Each reader gets two tags: its doorway and "ordinary" or "hard".
+Each reader gets two tags: its doorway and "ordinary" or "hard". Readers are stored in a fixed run order that keeps doorways and tags balanced, so a run stopped after 30 readers still covers every doorway and both tags.
 
 ## How each reader is stored
 
-Layer 1, who they are. A short card in plain words: what this person wants to read right now, and what they won't read. It never changes. The scoring checks (hard rules, strong and weighed wishes) come from this card.
+Part 1, who they are. A short card in plain words: what this person wants to read right now, and what they won't read. It never changes. The scoring checks (hard rules, strong and weighed wishes) come from this card.
 
-Layer 2, their answers. What they'd tap or type, each answer tied to the question it answers, the slot that question fills, and the question-flow version (the v2 draft as of this plan).
+Part 2, their answers. What they'd tap or type, each answer tied to its question, the profile slot that question fills, and the question-flow version (the v2 draft as of this plan).
 
-Layer 3, the profile. The taste profile the engine reads, derived from the answers.
+Part 3, the profile. The taste profile the engine reads, derived from the answers.
 
 When the questions change:
-- A reworded question keeps its answer.
-- A removed question drops its answer.
-- A new question gets an answer written from the card, and blind-checked like any new reader.
+- A question reworded with the same options and meaning keeps its answer.
+- A question whose options or meaning change counts as a new question.
+- A removed question drops its answer. A new question gets an answer written from the card and blind-checked like any new reader.
+- Each replay is saved as a new versioned set file. Both engines in a comparison always use the same version.
 
-When the app's real answers-to-profile step exists, layer 3 is rebuilt by it, and these readers become a test of that step too.
+When the app's real answers-to-profile step exists, it rebuilds part 3, and these readers become a test of that step too.
 
 ## How readers are written
 
-1. Fill the coverage grid first, one cell per reader, so nothing is missed or doubled.
-2. Drafting agents write the cards and answers, with varied personas and at least two different models. They work from the audit's patterns (how people phrase things, how often they're vague), never from the engine's past results.
-3. A second agent sees only the answers and writes its own profile, blind. Where it disagrees with ours, the answers are unclear or the profile is wrong, and we fix whichever it is.
-4. Three flawed readers are planted, to prove the checks work: one whose profile contradicts its answers, one disguised copy of a tuning reader, and one with a hard rule missing from its checks. They are removed once caught.
+1. Set the quotas above as a grid, one row per reader, before writing anyone.
+2. Drafting agents write the cards and answers, with varied personas and at least two different models. They work from the audit's patterns, never from the engine's past results.
+3. A second agent, on a different model from the drafter, sees only the answers and writes its own profile, blind. Where it disagrees with ours, the answers are unclear or the profile is wrong, and we fix whichever it is.
+4. A separate agent plants three flawed readers to prove the checks work: one whose profile contradicts its answers, one disguised copy of a tuning reader, and one with a hard rule missing from its checks. The checking agent isn't told how many there are. Planted readers are removed once caught.
 5. A pilot of 10 first (2 per doorway). Then the other 50.
 
 Drafting runs as agents inside our sessions, so it costs nothing from the eval budget.
@@ -73,44 +78,51 @@ Drafting runs as agents inside our sessions, so it costs nothing from the eval b
 ## How we know the set is good
 
 All of these must hold before the set is frozen:
-1. Every grid cell above is filled.
-2. Every profile passes the existing format check and turns into a brief.
-3. The blind reading matches ours exactly on every hard rule and the doorway, and on at least 3 in 4 of the other filled slots across the set. A reader below 3 in 4 on its own is rewritten.
-4. No near-copies, within the set or of the 21 tuning readers, by an automated similarity check.
+1. Every quota above is met.
+2. Every profile passes the existing format check and turns into a brief. The hard rules in each reader's checks match the hard slots in its profile exactly (automated), and every check is backed by an answer.
+3. The blind reading matches ours exactly on the doorway, on which hard rules are present, and on every fixed-choice slot. Free-text slots (ingredients, setting, mood words) must mean the same, judged by a third agent. At least 3 in 4 of all compared slots agree across the set. A reader below 3 in 4 on its own is rewritten.
+4. No near-copies, within the set or of the 21 tuning readers. Two readers count as near-copies if they share a doorway and the same hard rules and more than half the words in their cards and typed answers.
 5. All three planted flaws are caught.
-6. A wording-variety check shows the readers don't share one voice: no phrase of four or more words repeats across more than 3 readers, other than the questions themselves.
-7. Every reader passes the pilot's mechanical checks below.
+6. The readers don't share one voice. Across cards and typed answers (fixed tap options don't count), no phrase of four or more words repeats in more than 3 readers. Typed answers range from a word or two to a full sentence, and at least 1 reader in 3 types short or casual answers.
+7. Every pilot reader passes the reader-side pilot checks below. The other 50 pass checks 1–6.
+8. Grim has reviewed the grid and a sample of 5 readers.
 
 If the drafts fall short, we fix the drafts, not this list.
 
-## Keeping them sealed (sweep finding S1)
+## Keeping them sealed (S1)
 
 - The held-out readers live in their own set file, marked held-out. The 21 existing readers are marked tuning.
-- The eval tools refuse a held-out set unless it's a full decision run (stage 8, a gate, or a checkpoint run). Smoke and quick runs use tuning readers only.
+- The eval tools refuse a held-out set unless it's a decision run (stage 8, a gate or a checkpoint run) or the one-time pilot. Smoke and quick runs use tuning readers only.
 - The tool that lists a reader's failures refuses held-out sets.
 - Every held-out run is logged: date, purpose, cost.
-- Reports on held-out runs show totals, slices by tag, and the better/worse/same counts. A slice with fewer than 5 readers is folded into a larger one, so it can't point to one person.
-- A test fails the build if a reader is in both sets, if a tool reads held-out readers outside a decision run, or if a held-out reader is a near-copy of a tuning reader.
-- The mood list and any other tuning work use tuning readers only. The index design is updated to say so.
+- Reports on held-out runs show totals, slices by tag, the better/worse/same counts and which books changed, never reader by reader. A slice with fewer than 5 readers is folded into a larger one. The verdict comes from the totals alone; slices feed the written read.
+- If a decision ever needs a per-reader read, the readers read that way count as tuning from then on.
+- A test fails the build if a reader is in both sets, if a tool reads held-out readers outside a decision run or the pilot, or if a held-out reader is a near-copy of a tuning reader.
+- The mood list, the index's depth planning and any other tuning work use tuning readers only. The build PR updates the index design to say so (lines 68 and 407), adds a decision entry for the Dec 14 rules, and adds the totals-only rule to `evals/CLAUDE.md`.
+- If Grim agrees, Claude's project permissions also block reading the held-out file outside decision runs, so the rule is enforced rather than trusted.
 
 ## Pilot
 
-The first 10 readers run once through today's engine. Only mechanics are checked: the profile is valid, the brief renders, the engine returns three picks or a correct clean error, and each hard rule leaves enough books to choose from. No judge, no grades, no reading of the picks. Expected cost under $1, run in Grim's Codespace with a spending cap.
+The first 10 readers run once through today's engine. It's the only non-decision run the seal allows. The pilot prints a pass or fail per check, never the picks.
 
-A failed check means the reader is fixed. The engine is never changed because of a held-out reader.
+Reader-side checks: the profile is valid and the brief renders. A failure here is a reader defect, and the reader is fixed.
+
+Engine outcomes: three picks, or a clean 422 or 502 error, and whether the hard rules left at least 3 books. These are recorded and never "fixed". A narrow reader that today's engine can't serve stays as written, because the set must not be shaped around the engine it's testing. The engine is never changed because of a held-out reader.
+
+Expected cost about $1.50, run in Grim's Codespace with a $2 spending cap.
 
 ## Cost
 
 - Drafting and checks: no eval spend.
-- Pilot: under $1.
+- Pilot: about $1.50.
 - Stage 8 itself is planned separately, with the cost levers already agreed (stop early, discounted bulk grading, grade plain Claude once, reuse cached grades).
 
 ## Limits
 
 - These are made-up readers. They are the best stand-in we have until the friend test, which stays the real check. Friend-test misses become new readers later.
-- Layer 3 is our own derivation until the app's answers-to-profile step is built.
+- Part 3 is our own derivation until the app's answers-to-profile step is built.
 - Answers rewritten after a question change can drift from the card. The blind check catches most of this, not all.
-- Claude drafts the readers and also works on the engine. The seal makes peeking visible and blocks it in the tools, but it relies on Claude keeping to the totals-only rule.
+- Claude drafts the readers and also works on the engine. The seal blocks peeking in the tools. Unless file permissions are added, it still relies on Claude keeping to the totals-only rule.
 
 ## Not in this plan
 
