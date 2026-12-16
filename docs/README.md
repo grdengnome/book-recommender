@@ -57,6 +57,7 @@ Each doc starts with a status line:
 | [Expert panel log](./quality/expert-panel-log.md) | Each expert's track record, one row per review | Living |
 | [Baseline review, Nov 2026](./quality/baseline-review-2026-11.md) | The first review of existing code: findings and their status | Living until closed |
 | [Expert sweep, Dec 2026](./quality/sweep-2026-12.md) | The first full-app expert sweep: 29 findings, their urgency, destination, and Grim's decisions | Living until closed |
+| [Test readers v2 plan](./quality/test-readers-v2-plan.md) | How the ~60 held-out readers for stage 8 are made, checked and sealed; written before any reader | Frozen |
 | [D3c plan](./quality/d3c-noise-plan.md) | The noise check: today's engine run twice, to size stage 8; written before it was run | Frozen |
 | [Judge hybrid plan](./quality/judge-hybrid-plan.md) | Version D (pairwise plus the dislikes step), the final judge attempt, with a hard stop; written before it was run. Did not advance (Dec 13) | Frozen |
 | [Judge bake-off plan](./quality/judge-bakeoff-plan.md) | Three versions of the judge, screened then confirmed on fresh readers, written before any was run | Frozen |
