@@ -129,3 +129,19 @@ Expected cost about $1.50, run in Grim's Codespace with a $2 spending cap.
 ## Not in this plan
 
 Running stage 8. Grading the readers. Building the app's question flow or its answers-to-profile step. Changing the 21 tuning readers, apart from marking them tuning.
+
+## Build notes, Dec 15
+
+Written after the three reviews of the seal, before any reader is drafted. Each item tightens or clarifies the plan; none loosens it.
+
+- The tuning or held-out mark lives in a registry, `evals/splits.json`, because a frozen set is never edited. A held-out set's own file also carries the mark, and held-out set names start with `heldout-`.
+- Decision runs are named with `PURPOSE=decision DECISION=stage8` (or gate, checkpoint), in place of the sweep's `FULL=1`.
+- The pilot loads only for the runner and the pilot check, never for scoring, and runs once per set (a `RESUME` only finishes that same run).
+- Held-out sets run whole: no hand-picked readers, no smoke runs on them (smoke-test on tuning readers first). A held-out scoring covers the first 30 readers or all of them.
+- The log records each run's start and its end with the spend, rather than one line per run.
+- The held-out scorecard drops its per-doorway rows, so the verdict comes from the totals alone. Doorways are read as slices, and small slices are merged into the smallest shown one so none can be worked out by subtraction.
+- Check 4, near-copies, reads "more than half the words" as more than half of either reader's words, leaves common words out, and compares the kinds of hard rule (avoid, length, category, audience) rather than their exact wording. That catches a disguised copy of a tuning reader, who has no card to compare.
+- The balanced run order is stricter: the first 30 hold at least half of each doorway's and each difficulty's readers.
+- The permission block also covers held-out results and traces, and the run's file names must start with `heldout-` so it applies. Diffs show "binary files differ" for held-out sets.
+- Drafting happens in `evals/drafts/`, which the block doesn't cover, so the drafting agents can write and check the readers. The next PR's promote step is the only thing that writes the held-out set, and the drafts are removed at freezing. Git history keeps them, which the limits already allow for.
+

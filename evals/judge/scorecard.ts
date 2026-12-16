@@ -226,7 +226,9 @@ export function withEvidence(s: Pick<RunStats, "hardcoverErrors" | "lookedUp">, 
 
 const relevancePasses = (s: RunStats) => atLeast(s.relGood, s.picks, 80) && s.relFail === 0 && s.casesWith2Good === s.totalCases;
 
-export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] {
+// heldOut: no per-doorway rows (a small doorway could point to a few readers), so the verdict comes
+// from the totals alone (decision 3.28); doorways are read as slices of 5+ readers instead.
+export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun, { heldOut = false }: { heldOut?: boolean } = {}): Row[] {
   const stats = engineRuns.map(runStats);
   const row = (group: Row["group"], name: string, mark: string, f: (s: RunStats, i: number) => [string, boolean | null]): Row => {
     const out = stats.map(f);
@@ -310,7 +312,7 @@ export function scorecard(engineRuns: ScoredRun[], baseline?: ScoredRun): Row[] 
 
   // Each doorway must meet the whole relevance bar, not just the average.
   const doorways = [...new Set(engineRuns.flatMap((r) => r.cases.map((c) => c.doorway)))].sort();
-  for (const d of doorways) {
+  for (const d of heldOut ? [] : doorways) {
     const sub = engineRuns.map((r) => runStats({ ...r, cases: r.cases.filter((c) => c.doorway === d) }));
     rows.push({
       group: "Compared",

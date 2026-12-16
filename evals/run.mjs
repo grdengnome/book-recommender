@@ -20,6 +20,7 @@
 // then, in a second terminal:
 //   SET=legacy-v0 CASE_IDS=case-1 TAG_PREFIX=check node evals/run.mjs
 import fs from "fs";
+import { loadSet, logHeldOutEnd } from "./sets.mjs";
 
 const SET = process.env.SET || "legacy-v0";
 const PORT = process.env.PORT || 3000;
@@ -27,12 +28,19 @@ const API_URL = `http://localhost:${PORT}/api/recommend`;
 const TAG_PREFIX = process.env.TAG_PREFIX ? `${process.env.TAG_PREFIX}-` : "";
 const TRACE_DIR = new URL("../.local/traces/", import.meta.url);
 
-const setPath = new URL(`./cases/${SET}.json`, import.meta.url);
-if (!fs.existsSync(setPath)) {
-  const sets = fs.readdirSync(new URL("./cases/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
-  throw new Error(`No case set "${SET}". Available: ${sets.join(", ")}`);
+// The front door (decision 3.28): held-out readers load only for a decision run or the pilot.
+const loaded = loadSet(SET, { tool: "run.mjs" });
+const { cases } = loaded;
+// Held-out runs print totals only, never a reader's picks (decision 3.28).
+const HELD_OUT = loaded.heldOut;
+if (HELD_OUT) {
+  // Whole held-out runs only: no hand-picked readers, no smoke on held-out readers (smoke tests run
+  // on tuning readers first), and names that keep results and traces under the permission block.
+  if (process.env.CASE_IDS) throw new Error("CASE_IDS can't be used with a held-out set (decision 3.28)");
+  if (process.env.SMOKE) throw new Error("Smoke-test on tuning readers first (SET=profile-v1); held-out sets run whole (decision 3.28)");
+  if (process.env.OUT && !process.env.OUT.startsWith("heldout-")) throw new Error("A held-out run's OUT name must start with heldout-");
+  if (!(process.env.TAG_PREFIX ?? "").startsWith("heldout-")) throw new Error("A held-out run needs TAG_PREFIX starting with heldout-, so its traces stay covered by the permission block");
 }
-const { cases } = JSON.parse(fs.readFileSync(setPath, "utf8"));
 
 const wanted = process.env.CASE_IDS ? process.env.CASE_IDS.split(",").map((id) => id.trim()).filter(Boolean) : null;
 const unknown = (wanted ?? []).filter((id) => !cases.some((c) => c.id === id));
@@ -75,10 +83,12 @@ async function runCase(c) {
   const driverMs = Math.round(performance.now() - start);
   const trace = readTrace(evalTag, startedAt);
   if (!res.ok) {
-    console.error(`[${c.id}] ERROR`, data);
+    if (HELD_OUT) console.error(`[held-out reader] ERROR ${res.status}`);
+    else console.error(`[${c.id}] ERROR`, data);
     return { id: c.id, label: c.label, error: data, driverMs, trace };
   }
-  console.log(`[${c.id}] done — ${data.picks.map((p) => p.title).join(" | ")}`);
+  if (HELD_OUT) console.log(`[held-out reader] done`);
+  else console.log(`[${c.id}] done — ${data.picks.map((p) => p.title).join(" | ")}`);
   return { id: c.id, label: c.label, picks: data.picks, driverMs, trace };
 }
 
@@ -124,7 +134,7 @@ for (const c of pending) {
   const last = results[results.length - 1];
   const more = c !== pending[pending.length - 1];
   if (typeof last.trace?.totalUsd !== "number" && MAX_USD !== Infinity) {
-    if (more) stopped = `no cost recorded for ${c.id}: start the server with ENGINE_TRACE=1 (or set MAX_USD=none). Stopping, since the spend limit can't work.`;
+    if (more) stopped = `no cost recorded for ${HELD_OUT ? "a held-out reader" : c.id}: start the server with ENGINE_TRACE=1 (or set MAX_USD=none). Stopping, since the spend limit can't work.`;
     break;
   }
   if (spent() >= MAX_USD && more) {
@@ -139,8 +149,8 @@ const secs = (ms) => (typeof ms === "number" ? `${(ms / 1000).toFixed(1)}s` : "�
 // The summary covers this list's readers, including ones kept from a resumed file.
 const shown = toRun.map((c) => results.find((r) => r.id === c.id) ?? kept.find((r) => r.id === c.id)).filter(Boolean);
 console.log(`\nSummary (set ${SET})`);
-console.log("case      | status | picks | server time | driver time | cost   | models");
-for (const r of shown) {
+if (!HELD_OUT) console.log("case      | status | picks | server time | driver time | cost   | models");
+for (const r of HELD_OUT ? [] : shown) {
   const status = r.error ? "ERROR" : "ok";
   const picks = r.picks ? r.picks.length : 0;
   const cost = typeof r.trace?.totalUsd === "number" ? `$${r.trace.totalUsd.toFixed(3)}` : "–";
@@ -156,6 +166,7 @@ console.log(
     (costs.length ? ` · total cost $${costs.reduce((a, b) => a + b, 0).toFixed(3)} (this run $${spent().toFixed(3)})` : " · cost: start the dev server with ENGINE_TRACE=1 to see it"),
 );
 console.log(`Wrote evals/results/${outName}`);
+if (HELD_OUT) logHeldOutEnd(SET, "run.mjs", `$${spent().toFixed(2)} this run`);
 const left = toRun.filter((c) => !finished(c.id) && !results.some((r) => r.id === c.id)).length;
 if (SMOKE !== null && !stopped && left) {
   console.log(`\nSmoke test done (${SMOKE} case(s)); ${left} left. If the time and cost above look right, run the same command without SMOKE and with RESUME=1 to continue.`);

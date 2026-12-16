@@ -26,6 +26,7 @@ import { CATALOG_VERSION, lookupFacts, type CatalogFacts } from "./judge/catalog
 import { lookupHardcoverBySearch } from "@/lib/engine/verify/lookupPickMetadata";
 import { checkCards, type CardFields, type CardVerdict } from "./judge/cardCheck";
 import { callFailed, StopScoringError } from "./judge/errors";
+import { assertTuningOnly, loadSet } from "./sets.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS = path.join(HERE, "results");
@@ -38,7 +39,8 @@ const only = new Set((process.env.ONLY ?? "").split(",").map((s) => s.trim()).fi
 
 interface RunPick { title: string; author: string; hook: string; why: string; angleHeading: string; angleText: string; mood: string; pages?: number | null }
 const run = JSON.parse(readFileSync(path.join(RESULTS, runFile), "utf8")) as { set: string; results: Array<{ id: string; picks?: RunPick[] }> };
-const { cases } = JSON.parse(readFileSync(path.join(HERE, "cases", `${run.set}.json`), "utf8")) as { cases: Array<{ id: string; profile?: TasteProfile; tasteDescription?: string }> };
+assertTuningOnly(run.set, "compare-cards.mts");
+const { cases } = loadSet(run.set, { tool: "compare-cards.mts" }) as { cases: Array<{ id: string; profile?: TasteProfile; tasteDescription?: string }> };
 const avoidOf = (id: string) => cases.find((x) => x.id === id)?.profile?.slots.avoid?.value ?? [];
 const briefOf = (id: string) => {
   const c = cases.find((x) => x.id === id);

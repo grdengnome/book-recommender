@@ -209,7 +209,8 @@ export function splitAndRange(c: Comparison): string {
 
 // The plain-words summary that opens the terminal printout and the review page, so a result can be
 // read without the table. `nameA`/`nameB` are how the two sides are called ("run 1", "plain Claude").
-export function plainSummary(c: Comparison, nameA: string, nameB: string): string[] {
+// Held-out runs pass perReader: false: the counts and totals stay, the named readers go (3.28).
+export function plainSummary(c: Comparison, nameA: string, nameB: string, { perReader = true }: { perReader?: boolean } = {}): string[] {
   const n = c.readers.length;
   const who = (r: ReaderResult) => `${r.id} (${r.label}): ${r.goodA} → ${r.goodB} good picks`;
   const list = (rs: ReaderResult[], max: number) => rs.slice(0, max).map(who).join("; ") + (rs.length > max ? `; and ${rs.length - max} more` : "");
@@ -231,24 +232,25 @@ export function plainSummary(c: Comparison, nameA: string, nameB: string): strin
     `- ${nameB} did better for ${c.better} readers, worse for ${c.worse}, and the same for ${c.same}.`,
     `- Good picks overall: ${nameB} ${Math.round(c.pctB)}% · ${nameA} ${Math.round(c.pctA)}% (${sign(c.diff)} points).`,
     `- Is that a real difference? ${meaning}`,
-    `- Biggest gains: ${gains.length ? list(gains, 3) : "none"}.`,
-    `- Worth a look: ${drops.length ? list(drops, 5) : "no reader got worse"}.`,
+    ...(perReader
+      ? [`- Biggest gains: ${gains.length ? list(gains, 3) : "none"}.`, `- Worth a look: ${drops.length ? list(drops, 5) : "no reader got worse"}.`]
+      : []),
   ];
 }
 
 // Every plain-words summary for a scoring: each later run against the first, and each run against
 // plain Claude when it was scored too.
-export function comparisonSummaries(engineRuns: ScoredRun[], baseline?: ScoredRun): string[][] {
+export function comparisonSummaries(engineRuns: ScoredRun[], baseline?: ScoredRun, opts: { perReader?: boolean } = {}): string[][] {
   const out: string[][] = [];
   const first = engineRuns[0];
   for (const run of engineRuns.slice(1)) {
     const c = compareRuns(first, run);
-    if (c) out.push(plainSummary(c, first.name, run.name));
+    if (c) out.push(plainSummary(c, first.name, run.name, opts));
   }
   if (baseline) {
     for (const run of engineRuns) {
       const c = compareRuns(baseline, run);
-      if (c) out.push(plainSummary(c, "plain Claude", run.name));
+      if (c) out.push(plainSummary(c, "plain Claude", run.name, opts));
     }
   }
   return out;

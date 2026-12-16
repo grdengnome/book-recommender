@@ -5,6 +5,7 @@
 //   SCORED=profile-v1-run1-rescored2-scored.json LIMIT=10 CONTROLS=3 node --import ./tests/support/resolve.mts evals/weak-readers.mts
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { assertTuningOnly } from "./sets.mjs";
 
 const file = process.env.SCORED;
 if (!file) throw new Error("Set SCORED to a scored file in evals/results/");
@@ -12,6 +13,7 @@ const raw = JSON.parse(readFileSync(path.join("evals/results", file), "utf8"));
 // Scored files hold { engineRuns, baseline, ... }; the first engine run is the one read.
 const engine = raw.engineRuns?.[0];
 if (!engine) throw new Error(`${file} has no engine run`);
+assertTuningOnly(engine.set, "weak-readers.mts");
 const controls = Number(process.env.CONTROLS ?? 3);
 // Most readers miss at least one preference, so the test takes the weakest LIMIT of them.
 const limit = Number(process.env.LIMIT ?? 10);

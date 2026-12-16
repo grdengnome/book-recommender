@@ -1454,3 +1454,19 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Next:**
 1. Grim merges the fragile-flag PR; republish the plan page.
 2. Write and freeze the test readers v2 plan (coverage grid, the bar for the set, sealing S1, drafting and blind check, pilot), then build.
+
+## December 15, 2026 — Test readers v2: plan frozen, held-out readers sealed
+
+**Conclusion:** session 1 of 3 for test readers v2. The plan (`docs/quality/test-readers-v2-plan.md`, #81) is frozen, and the seal is built (decision 3.28, sweep finding S1). Every eval script now reads reader sets through one front door, held-out readers load only for a decision run or the one pilot, their results print as totals and slices only, and Claude's project permissions block their files.
+- **Grim's calls:**
+  - Readers read one by one become tuning.
+  - Claude's permissions block the held-out files (a speed bump, not a vault).
+  - Budget: 3 sessions, cutting polish before the 60 readers or the seal.
+  - The 21 existing readers stay untouched (marked in a registry), converted later once the question flow exists; held-out readers need all three parts.
+- **Reviews:** three on the plan's first draft and three on the build (code and security, Eval methods, Docs). They found several ways individual readers could still show in held-out mode: named readers in the summary, doorway rows driving the verdict, single-reader runs, file names outside the block, subtraction from slices. All are fixed and tested. The plan has a dated build-notes section for the changes.
+
+**Next:**
+1. Grim merges the seal PR; republish the plan page.
+2. Session 2: the drafting kit (quota, checks-match-answers, near-copy, voice and blind-check comparisons; the promote step; the pilot check), then draft and check the pilot 10; Grim runs the pilot (about $1.50).
+3. Session 3: the other 50, all 8 checks, Grim's sample review, freeze.
+

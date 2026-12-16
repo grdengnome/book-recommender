@@ -9,15 +9,17 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { lookupFacts, type CatalogFacts } from "./judge/catalog";
+import { assertTuningOnly } from "./sets.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const file = process.env.SCORED;
 if (!file) throw new Error("Set SCORED to a scored file in evals/results/, e.g. SCORED=profile-v1-run1-rescored2-scored.json");
 
 interface Pick { title: string; author: string; facts: CatalogFacts }
-interface Run { cases: Array<{ picks: Pick[] }> }
+interface Run { set: string; cases: Array<{ picks: Pick[] }> }
 const data = JSON.parse(readFileSync(path.join(HERE, "results", file), "utf8")) as { engineRuns: Run[]; baseline?: Run };
 const runs = [...data.engineRuns, ...(data.baseline ? [data.baseline] : [])];
+for (const r of runs) assertTuningOnly(r.set, "check-lookups.mts");
 
 const picks = new Map<string, Pick>();
 for (const r of runs) for (const c of r.cases) for (const p of c.picks) picks.set(`${p.title}|${p.author}`.toLowerCase(), p);

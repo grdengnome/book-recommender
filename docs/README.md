@@ -75,6 +75,7 @@ Docs that live beside what they describe, so the PR that changes the code change
 | [`lib/ai/CLAUDE.md`](../lib/ai/CLAUDE.md) | The AI gateway and model slots | Living |
 | [`evals/CLAUDE.md`](../evals/CLAUDE.md) | Eval principles and spending rules | Living |
 | [`evals/README.md`](../evals/README.md) | How to run and score evals, and every eval setting | Living |
+| [`evals/drafts/README.md`](../evals/drafts/README.md) | Where new held-out readers are drafted and checked before they're sealed (3.28) | Living |
 | [`tests/README.md`](../tests/README.md) | What each automatic test protects | Living |
 | [`scripts/README.md`](../scripts/README.md) | Maintenance tools | Living |
 | [`experiments/README.md`](../experiments/README.md) | One-off investigations and the evidence behind decisions | Reference |

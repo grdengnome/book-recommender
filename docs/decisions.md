@@ -2,7 +2,7 @@
 
 > **Status:** Living · Every product and architecture decision, and the paths rejected.
 
-*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, the input-limit follow-ups, how comparisons are read, the judge's close-call and second-judge checks, the real-reader check, the judge bake-off, stage 8's margin and size, and the fragile flag on comparisons (December 14, 2026). Further decisions are added as they're made.*
+*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, the input-limit follow-ups, how comparisons are read, the judge's close-call and second-judge checks, the real-reader check, the judge bake-off, stage 8's margin and size, the fragile flag on comparisons, and sealing held-out readers (December 15, 2026). Further decisions are added as they're made.*
 
 The product and architecture decisions behind this recommender, and the paths I rejected. The [progress log](./progress-log.md) is the session-by-session diary; this file is the story told by decision. Each entry gives the decision and why, with a link to the full detail.
 
@@ -307,7 +307,7 @@ The full operating principles are in [question-flow-principles.md](./product/que
 ### 3.17 Test readers v2: about 50, built for coverage, tuning and held out
 **Decision:** The test set grows from 21 to about 50 written profiles, built to cover every doorway, every hard rule and edge cases (very specific requests, contradictory answers, avoid lists, loved books). About 20 are tuning readers we study and adjust for; about 30 are held out and only grade, and are never used to build the tag vocabulary or the starter set. Tiers: smoke (1 reader), quick (about 10), full (all held-out readers, for decisions). Each reader runs under both engines being compared. Written by Claude and reviewed by Grim as the first build stage, before the vocabulary and starter set. Friend-test thumbs-downs later become new made-up test readers with similar requests, never their real answers.
 **Why:** About 21 readers only detect big differences. Grading on readers you've tuned for flatters the score (overfitting), so held-out readers must exist before anything is built that they could shape. Writing profiles costs time, not budget. ([book index design, Part 6](./engineering/book-index-design.md); [progress log, Nov 22](./progress-log.md))
-**Sizes and format updated** on December 13 by decision 3.26: about 60 new held-out readers, written as replayable question-flow answers; the 21 `profile-v1` readers are the tuning set.
+**Sizes and format updated** on December 13 by decision 3.26: about 60 new held-out readers, written as replayable question-flow answers; the 21 `profile-v1` readers are the tuning set. **Enforced in code** on December 15 by decision 3.28.
 
 ### 3.18 Speed is tracked, not gated, until its targets are set from a trace and the pilot
 **Decision:** The readiness bar's speed rows (a median of 20s, 9 in 10 within 30s, the first pick within 10s) move from "Gate" to "Tracked". The scorecard still shows them, but a speed miss alone no longer makes the verdict NOT READY. They become gates again when targets are written from one engine trace and the index pilot, as 6.27 says. This replaces the speed rows of 3.8 only. The rest of 3.8 stands, and quality bars are still set in advance.
@@ -381,6 +381,18 @@ The full operating principles are in [question-flow-principles.md](./product/que
   - the luck check sums each reader's change unweighted while the range pools picks; they differ only when a run returned fewer picks for someone.
 
 **Why:** in D3c's first regrade, 4 readers moved down one pick each and nobody moved up; the range called it a real drop, and the planned rerun showed it was luck (3.26). The resampled range can come out too narrow when only a handful of readers change, because it never draws a move it didn't see. In a Dec 14 simulation of nothing-changed comparisons, the range alone called 5–7% of them real against the 5% promised; with the flag, about 1–3% were real and unflagged, and acting only on unflagged results barely changed how often real drops are caught at stage 8's size (60 readers: range alone 60%, unflagged only 57%; about 97 readers: 83% vs 80%). The Eval methods expert reproduced these rates independently. A top pro keeps the measuring stick as sharp as it is and says plainly when a result is fragile. (Grim, Dec 14.) ([progress log, Dec 14](./progress-log.md))
+
+---
+
+### 3.28 Held-out readers are sealed: one front door, totals only, three parts
+**Decision:** Builds on 3.17 and 3.26 (plan in `docs/quality/test-readers-v2-plan.md`, frozen Dec 15).
+- Every reader set is marked tuning or held-out in `evals/splits.json`; held-out set names start with `heldout-`.
+- Every eval script reads sets through one front door (`evals/sets.mjs`). Held-out readers load only for a decision run on a frozen set (stage 8, a gate, a checkpoint) or the one pilot before freezing (runner only, no grades); they run whole (no hand-picked readers, no smoke on them); tools that study single readers refuse them; every run is logged with its spend; a test blocks any other way in, anywhere in the repo.
+- Held-out results are read as totals and slices of 5+ readers only: no reader is named, the scorecard drops its per-doorway rows so the verdict comes from the totals, and small slices are merged so none can be worked out by subtraction. If a decision needs a per-reader read, those readers become tuning.
+- Claude's project permissions block reading held-out files, results and traces, and diffs don't print them (a speed bump against accidental reads, not a vault). The mark lives in a registry (`evals/splits.json`), so frozen sets are never edited to add it.
+- Each held-out reader has three parts: a card (who they are; the checks come from it), answers tied to the question-flow version, and the profile. The 21 existing readers stay as they are (a frozen set is never edited) and are converted later, as a new set, once the app's question flow exists.
+
+**Why:** without enforcement, held-out readers get studied and scores look better than they are (sweep finding S1). Five scripts read sets their own way, so one guard wasn't enough. Claude both drafts readers and works on the engine, so the rule is enforced in code where it can be. (Grim, Dec 14–15.) ([progress log, Dec 15](./progress-log.md))
 
 ---
 
