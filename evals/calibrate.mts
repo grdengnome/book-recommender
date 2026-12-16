@@ -24,6 +24,7 @@ import { DEFAULT_SET, inBucket, requiredRounds, resultFile, summarize, validSetN
 // A bad MAX_USD or setting stops here, before anything is paid for or any result file is written.
 scoringLimit();
 import { JUDGE_VERSION, judgeCase, type CaseChecks, type Grade } from "./judge/judge";
+import { assertTuningOnly, loadSet } from "./sets.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const setName = process.env.CAL_SET || DEFAULT_SET;
@@ -36,7 +37,8 @@ if (!Number.isInteger(repeat) || repeat < 1 || repeat > 3) throw new Error(`REPE
 if (repeat < requiredRounds(set)) console.warn(`Note: ${setName} needs ${requiredRounds(set)} rounds to pass; with REPEAT=${repeat} it can't.`);
 // Calibration measures the judge itself, so it always asks afresh, never from remembered answers.
 process.env.NO_CACHE = "1";
-const { cases } = JSON.parse(readFileSync(path.join(HERE, "cases", "profile-v1.json"), "utf8")) as {
+assertTuningOnly("profile-v1", "calibrate.mts");
+const { cases } = loadSet("profile-v1", { tool: "calibrate.mts" }) as {
   cases: Array<{ id: string; profile: TasteProfile; checks: CaseChecks }>;
 };
 for (const item of set.items) if (!cases.some((x) => x.id === item.caseId)) throw new Error(`Unknown caseId ${item.caseId}`);

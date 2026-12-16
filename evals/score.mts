@@ -41,6 +41,8 @@ import { StopScoringError } from "./judge/errors";
 import { scoringLimit, spendSummary } from "./judge/spend";
 import { pool } from "./judge/pool";
 import { comparisonSummaries } from "./judge/compare";
+import { loadSet } from "./sets.mjs";
+import { sliceLines } from "./judge/slices";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RESULTS = path.join(HERE, "results");
@@ -112,7 +114,10 @@ const runsRaw = runFiles.map(loadRun);
 if (onlyIds.length) runsRaw.forEach((r, i) => { const missing = onlyIds.filter((id) => !r.results.some((x) => x.id === id)); if (missing.length) console.warn(`${runFiles[i]}: no result for ${missing.join(", ")}`); });
 const setName = runsRaw[0].set;
 if (runsRaw.some((r) => r.set !== setName)) throw new Error("All RUNS must be from the same case set");
-const { cases } = JSON.parse(readFileSync(path.join(HERE, "cases", `${setName}.json`), "utf8")) as { cases: CaseDef[] };
+// The front door (decision 3.28): held-out readers load only for a decision run.
+const loaded = loadSet(setName, { tool: "score.mts" });
+const cases = loaded.cases as CaseDef[];
+const HELD_OUT = loaded.heldOut;
 const byId = new Map(cases.map((c) => [c.id, c]));
 const briefOf = (c: CaseDef) => (c.profile ? renderBrief(c.profile) : c.tasteDescription ?? "");
 const briefs = Object.fromEntries(cases.map((c) => [c.id, briefOf(c)]));
@@ -159,7 +164,7 @@ async function scoreEngineRun(name: string, results: RunResult[]): Promise<Score
           fields: { hook: enginePicks[k].hook ?? "", why: enginePicks[k].why ?? "", angleHeading: enginePicks[k].angleHeading ?? "", angleText: enginePicks[k].angleText ?? "", mood: enginePicks[k].mood ?? "", headsUp: enginePicks[k].headsUp ?? null },
         })));
       }
-      console.log(`[${name}] ${r.id} scored${base.score.reused ? " (remembered)" : ""}`);
+      if (!HELD_OUT) console.log(`[${name}] ${r.id} scored${base.score.reused ? " (remembered)" : ""}`);
     } catch (err) {
       if (err instanceof StopScoringError) throw err;
       base.judgeError = errText(err);
@@ -181,7 +186,7 @@ async function scoreBaseline(ids: Set<string>): Promise<ScoredRun> {
       base.ok = base.picks.length === 3;
       base.serverMs = ms;
       base.score = await judgeCase({ brief: briefOf(def), checks, picks: base.picks });
-      console.log(`[plain Claude] ${def.id} scored${base.score.reused ? " (remembered)" : ""}`);
+      if (!HELD_OUT) console.log(`[plain Claude] ${def.id} scored${base.score.reused ? " (remembered)" : ""}`);
     } catch (err) {
       if (err instanceof StopScoringError) throw err;
       base.judgeError = errText(err);
@@ -236,9 +241,12 @@ for (const summary of comparisonSummaries(engineRuns, baseline)) console.log(`\n
 console.log(`\nScorecard (${setName}; ${engineRuns.map((r) => r.name).join(", ")})`);
 console.log(calibration);
 console.log(agreement);
-for (const r of rows) {
+// Held-out runs show doorways only as slices of 5+ readers (below), never one small doorway alone.
+for (const r of HELD_OUT ? rows.filter((x) => !x.name.startsWith("Doorway:")) : rows) {
   const marks = r.pass.map((p) => (p === null ? "–" : p ? "PASS" : "MISS")).join(" / ");
   console.log(`${r.group.padEnd(8)} ${r.name.padEnd(34)} ${marks.padEnd(12)} ${r.values.join(" | ")}`);
 }
+// Held-out runs also show slices by tag (5+ readers each); the verdict comes from the totals alone.
+if (HELD_OUT) for (const run of engineRuns) console.log(`\n${sliceLines(run, cases).join("\n")}`);
 console.log(`Spend: ${spendSummary()}`);
 console.log(`\nWrote evals/results/${out}-scored.json and ${out}-review.html`);

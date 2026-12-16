@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/evals/cases/heldout-*)",
+      "Edit(/evals/cases/heldout-*)",
+      "Read(/evals/results/heldout-*)"
+    ]
+  }
+}

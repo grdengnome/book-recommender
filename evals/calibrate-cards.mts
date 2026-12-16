@@ -15,6 +15,7 @@ import { lookupFacts } from "./judge/catalog";
 import { CARD_CHECK_VERSION, checkCards, type CardFields } from "./judge/cardCheck";
 import { StopScoringError } from "./judge/errors";
 import { scoringLimit } from "./judge/spend";
+import { assertTuningOnly, loadSet } from "./sets.mjs";
 
 // A bad MAX_USD stops here, before anything is paid for or any result file is written.
 scoringLimit();
@@ -24,7 +25,8 @@ process.env.NO_CACHE = "1";
 const { items } = JSON.parse(readFileSync(path.join(HERE, "calibration", "card-calibration.json"), "utf8")) as {
   items: Array<{ caseId: string; title: string; author: string; expect: "pass" | "fail"; kind: string; why: string; card: CardFields }>;
 };
-const { cases } = JSON.parse(readFileSync(path.join(HERE, "cases", "profile-v1.json"), "utf8")) as { cases: Array<{ id: string; profile: TasteProfile }> };
+assertTuningOnly("profile-v1", "calibrate-cards.mts");
+const { cases } = loadSet("profile-v1", { tool: "calibrate-cards.mts" }) as { cases: Array<{ id: string; profile: TasteProfile }> };
 
 const results = [];
 try {

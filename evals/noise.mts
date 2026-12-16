@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { noiseReport, MARGIN } from "./judge/noise";
 import { compareLine } from "./judge/compare";
 import type { ScoredRun } from "./judge/scorecard";
+import { assertTuningOnly } from "./sets.mjs";
 
 const RESULTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "results");
 const need = (name: string) => {
@@ -24,6 +25,7 @@ const need = (name: string) => {
 const fa = need("A");
 const fb = need("B");
 const fr = need("REGRADE");
+for (const f of [fa, fb, fr]) assertTuningOnly(f.engineRuns[0].set, "noise.mts");
 const r = noiseReport(fa.engineRuns[0], fb.engineRuns[0], fr.engineRuns[0], fa.baseline);
 if (!r) throw new Error("The files share no scored readers");
 

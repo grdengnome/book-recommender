@@ -2,7 +2,7 @@
 
 > **Status:** Living · Every product and architecture decision, and the paths rejected.
 
-*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, the input-limit follow-ups, how comparisons are read, the judge's close-call and second-judge checks, the real-reader check, the judge bake-off, stage 8's margin and size, and the fragile flag on comparisons (December 14, 2026). Further decisions are added as they're made.*
+*Covers decisions through the v0 engine, v0 product planning, the v0 scope, the repo restructure, the book index design, legal, model-call reliability and the expert review panel, and the `CLAUDE.md` structure and docs expert, the speed rows moving from gates to tracked, the judge's check against real readers, the subjects-per-search cap, the input-limit follow-ups, how comparisons are read, the judge's close-call and second-judge checks, the real-reader check, the judge bake-off, stage 8's margin and size, the fragile flag on comparisons, and sealing held-out readers (December 15, 2026). Further decisions are added as they're made.*
 
 The product and architecture decisions behind this recommender, and the paths I rejected. The [progress log](./progress-log.md) is the session-by-session diary; this file is the story told by decision. Each entry gives the decision and why, with a link to the full detail.
 
@@ -381,6 +381,18 @@ The full operating principles are in [question-flow-principles.md](./product/que
   - the luck check sums each reader's change unweighted while the range pools picks; they differ only when a run returned fewer picks for someone.
 
 **Why:** in D3c's first regrade, 4 readers moved down one pick each and nobody moved up; the range called it a real drop, and the planned rerun showed it was luck (3.26). The resampled range can come out too narrow when only a handful of readers change, because it never draws a move it didn't see. In a Dec 14 simulation of nothing-changed comparisons, the range alone called 5–7% of them real against the 5% promised; with the flag, about 1–3% were real and unflagged, and acting only on unflagged results barely changed how often real drops are caught at stage 8's size (60 readers: range alone 60%, unflagged only 57%; about 97 readers: 83% vs 80%). The Eval methods expert reproduced these rates independently. A top pro keeps the measuring stick as sharp as it is and says plainly when a result is fragile. (Grim, Dec 14.) ([progress log, Dec 14](./progress-log.md))
+
+---
+
+### 3.28 Held-out readers are sealed: one front door, totals only, three parts
+**Decision:** Builds on 3.17 and 3.26 (plan in `docs/quality/test-readers-v2-plan.md`, frozen Dec 15).
+- Every reader set is marked tuning or held-out in `evals/splits.json`; held-out set names start with `heldout-`.
+- Every eval script reads sets through one front door (`evals/sets.mjs`). Held-out readers load only for a decision run on a frozen set (stage 8, a gate, a checkpoint) or the one pilot before freezing; tools that study single readers refuse them; every load is logged; a test blocks any other way in.
+- Held-out results are read as totals and slices of 5+ readers only; the verdict comes from the totals. If a decision needs a per-reader read, those readers become tuning.
+- Claude's project permissions block reading held-out files (a speed bump against accidental reads, not a vault).
+- Each held-out reader has three parts: a card (who they are; the checks come from it), answers tied to the question-flow version, and the profile. The 21 existing readers stay as they are (a frozen set is never edited) and are converted later, as a new set, once the app's question flow exists.
+
+**Why:** without enforcement, held-out readers get studied and scores look better than they are (sweep finding S1). Five scripts read sets their own way, so one guard wasn't enough. Claude both drafts readers and works on the engine, so the rule is enforced in code where it can be. (Grim, Dec 14–15.) ([progress log, Dec 15](./progress-log.md))
 
 ---
 

@@ -20,6 +20,7 @@
 // then, in a second terminal:
 //   SET=legacy-v0 CASE_IDS=case-1 TAG_PREFIX=check node evals/run.mjs
 import fs from "fs";
+import { loadSet } from "./sets.mjs";
 
 const SET = process.env.SET || "legacy-v0";
 const PORT = process.env.PORT || 3000;
@@ -27,12 +28,11 @@ const API_URL = `http://localhost:${PORT}/api/recommend`;
 const TAG_PREFIX = process.env.TAG_PREFIX ? `${process.env.TAG_PREFIX}-` : "";
 const TRACE_DIR = new URL("../.local/traces/", import.meta.url);
 
-const setPath = new URL(`./cases/${SET}.json`, import.meta.url);
-if (!fs.existsSync(setPath)) {
-  const sets = fs.readdirSync(new URL("./cases/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
-  throw new Error(`No case set "${SET}". Available: ${sets.join(", ")}`);
-}
-const { cases } = JSON.parse(fs.readFileSync(setPath, "utf8"));
+// The front door (decision 3.28): held-out readers load only for a decision run or the pilot.
+const loaded = loadSet(SET, { tool: "run.mjs" });
+const { cases } = loaded;
+// Held-out runs print totals only, never a reader's picks (decision 3.28).
+const HELD_OUT = loaded.heldOut;
 
 const wanted = process.env.CASE_IDS ? process.env.CASE_IDS.split(",").map((id) => id.trim()).filter(Boolean) : null;
 const unknown = (wanted ?? []).filter((id) => !cases.some((c) => c.id === id));
@@ -75,10 +75,12 @@ async function runCase(c) {
   const driverMs = Math.round(performance.now() - start);
   const trace = readTrace(evalTag, startedAt);
   if (!res.ok) {
-    console.error(`[${c.id}] ERROR`, data);
+    if (HELD_OUT) console.error(`[held-out reader] ERROR ${res.status}`);
+    else console.error(`[${c.id}] ERROR`, data);
     return { id: c.id, label: c.label, error: data, driverMs, trace };
   }
-  console.log(`[${c.id}] done — ${data.picks.map((p) => p.title).join(" | ")}`);
+  if (HELD_OUT) console.log(`[held-out reader] done`);
+  else console.log(`[${c.id}] done — ${data.picks.map((p) => p.title).join(" | ")}`);
   return { id: c.id, label: c.label, picks: data.picks, driverMs, trace };
 }
 
@@ -139,8 +141,8 @@ const secs = (ms) => (typeof ms === "number" ? `${(ms / 1000).toFixed(1)}s` : "�
 // The summary covers this list's readers, including ones kept from a resumed file.
 const shown = toRun.map((c) => results.find((r) => r.id === c.id) ?? kept.find((r) => r.id === c.id)).filter(Boolean);
 console.log(`\nSummary (set ${SET})`);
-console.log("case      | status | picks | server time | driver time | cost   | models");
-for (const r of shown) {
+if (!HELD_OUT) console.log("case      | status | picks | server time | driver time | cost   | models");
+for (const r of HELD_OUT ? [] : shown) {
   const status = r.error ? "ERROR" : "ok";
   const picks = r.picks ? r.picks.length : 0;
   const cost = typeof r.trace?.totalUsd === "number" ? `$${r.trace.totalUsd.toFixed(3)}` : "–";

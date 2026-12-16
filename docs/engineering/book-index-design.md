@@ -65,7 +65,7 @@ The book index is our own database of books: the engine's backbone (decision 6.1
 The question flow and the book tags use the same word list, so a reader's answer matches a book's tag directly. No model has to translate between two vocabularies (the problem with Hardcover's tags).
 
 - **Fixed-choice traits** take their words from the taste profile: pace, people or plot, writing style, think or escape, ending, audience, category, series.
-- **Mood** gets a fuller list (about 30–40 words), built from what readers actually say (question-flow options, the eval readers, the October audit), checked for gaps against established mood lists (Hardcover, StoryGraph, librarians' appeal terms), and extended by testing.
+- **Mood** gets a fuller list (about 30–40 words), built from what readers actually say (question-flow options, the tuning readers only, never held-out ones (3.28), the October audit), checked for gaps against established mood lists (Hardcover, StoryGraph, librarians' appeal terms), and extended by testing.
 - **Setting and ingredients** stay open; subjects and search by meaning handle them.
 - **The list is one data file in the repo.** Every change goes through a pull request. It has a version number, and every tag records the version that made it. An automatic check fails if a question-flow option has no tag, or the reverse.
 
@@ -404,7 +404,7 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 
 **Coverage first:**
 - A grid of category × audience × length band × mood × published (recent, modern, classic), with at least about 30 books in every square.
-- Every square is filled to its minimum first; the remaining space adds depth where readers are likely to ask most. For v0 the test readers' profiles stand in for real demand; friend-test requests reweight it later.
+- Every square is filled to its minimum first; the remaining space adds depth where readers are likely to ask most. For v0 the tuning readers' profiles stand in for real demand (never the held-out ones, 3.28); friend-test requests reweight it later.
 - A coverage report shows any gaps.
 
 **Caps:** at most 5 books per author; for a series, the first book only.
