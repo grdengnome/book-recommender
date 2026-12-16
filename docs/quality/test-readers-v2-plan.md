@@ -18,7 +18,9 @@ It doesn't run stage 8, grade anything, or build the app's question flow.
 6. Every reader is tagged, so results can be read by doorway and by difficulty.
 7. Grim doesn't write readers. He reviews the grid and a sample.
 
-Time budget: 2 sessions for this plan, the build and the pilot (proposed Dec 14). If it runs over, cut scope rather than extend.
+8. Time budget: 3 sessions (this plan and the build; the pilot; the other 50 readers). If it runs over, cut polish such as the extra voice checks, never the 60 readers or the seal.
+9. If a decision ever needs held-out readers read one by one, those readers count as tuning from then on.
+10. Claude's project permissions block reading the held-out file outside decision runs and the pilot, so the seal is enforced rather than trusted.
 
 ## The set
 
@@ -96,10 +98,10 @@ If the drafts fall short, we fix the drafts, not this list.
 - The tool that lists a reader's failures refuses held-out sets.
 - Every held-out run is logged: date, purpose, cost.
 - Reports on held-out runs show totals, slices by tag, the better/worse/same counts and which books changed, never reader by reader. A slice with fewer than 5 readers is folded into a larger one. The verdict comes from the totals alone; slices feed the written read.
-- If a decision ever needs a per-reader read, the readers read that way count as tuning from then on.
+- If a decision ever needs a per-reader read, the readers read that way count as tuning from then on (decision 9 above).
 - A test fails the build if a reader is in both sets, if a tool reads held-out readers outside a decision run or the pilot, or if a held-out reader is a near-copy of a tuning reader.
 - The mood list, the index's depth planning and any other tuning work use tuning readers only. The build PR updates the index design to say so (lines 68 and 407), adds a decision entry for the Dec 14 rules, and adds the totals-only rule to `evals/CLAUDE.md`.
-- If Grim agrees, Claude's project permissions also block reading the held-out file outside decision runs, so the rule is enforced rather than trusted.
+- Claude's project permissions block reading the held-out file outside decision runs and the pilot (decision 10 above). It's a speed bump against accidental reads, not a vault: the repo is public, and a determined workaround is possible. The held-out file is off-limits to tuning, not secret.
 
 ## Pilot
 
@@ -122,7 +124,7 @@ Expected cost about $1.50, run in Grim's Codespace with a $2 spending cap.
 - These are made-up readers. They are the best stand-in we have until the friend test, which stays the real check. Friend-test misses become new readers later.
 - Part 3 is our own derivation until the app's answers-to-profile step is built.
 - Answers rewritten after a question change can drift from the card. The blind check catches most of this, not all.
-- Claude drafts the readers and also works on the engine. The seal blocks peeking in the tools. Unless file permissions are added, it still relies on Claude keeping to the totals-only rule.
+- Claude drafts the readers and also works on the engine. The tools and the file permission block peeking by accident, but the totals-only rule still relies partly on Claude keeping to it.
 
 ## Not in this plan
 
