@@ -352,6 +352,8 @@ const valueOf = (slots: Record<string, unknown>, key: string): unknown => {
 };
 const kindsOf = (slots: Record<string, unknown>) => RULE_KINDS.filter((k) => valueOf(slots, k) !== undefined).join(",");
 
+export const STALE_READING = "the blind reading is of older answers: read this reader again";
+
 export interface BlindResult {
   id: string;
   compared: number;
@@ -370,7 +372,7 @@ export function compareBlind(r: Reader, blind: BlindProfile, verdicts: Verdict[]
   const ours = r.profile.slots as Record<string, unknown>;
   const res: BlindResult = { id: r.id, compared: 0, agreed: 0, mustMatchMisses: [], disagreements: [], freeCompared: 0, freeAgreed: 0, needsVerdict: [] };
   if (blind.answersKey !== answersKey(r)) {
-    res.mustMatchMisses.push("the blind reading is of older answers: read this reader again");
+    res.mustMatchMisses.push(STALE_READING);
     return res;
   }
   const tally = (ok: boolean, what: string, must: boolean) => {
@@ -468,6 +470,16 @@ export function voiceProblems(readers: Reader[]): string[] {
 }
 
 // ---------- Check 5: planted flaws ----------
+
+/** The readers checks 2–4 found a real problem in: a check-2 problem, a near-copy, or a check-3
+ * difference. A verdict still pending, or a blind reading of older answers, isn't a finding. */
+export function flaggedIds(perReader: Map<string, string[]>, blind: BlindResult[], copies: Array<{ ids: string[] }>): Set<string> {
+  return new Set([
+    ...[...perReader].filter(([, p]) => p.length).map(([id]) => id),
+    ...blind.filter((r) => r.mustMatchMisses.some((m) => m !== STALE_READING) || r.disagreements.length > 0).map((r) => r.id),
+    ...copies.flatMap((c) => c.ids),
+  ]);
+}
 
 /** Check 5: every planted reader was flagged by checks 2–4. Returns the ones that weren't. */
 export const plantedMissed = (flagged: Set<string>, plantedIds: string[]) => plantedIds.filter((id) => !flagged.has(id));

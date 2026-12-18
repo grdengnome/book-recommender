@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSet } from "../sets.mjs";
-import { blindInput, blindSummary, compareBlind, gridMismatches, gridProblems, loadQuestions, nearCopies, plantedMissed, readerProblems, voiceProblems, type BlindProfile, type GridRow, type Reader, type Verdict } from "./kit";
+import { blindInput, blindSummary, compareBlind, flaggedIds, gridMismatches, gridProblems, loadQuestions, nearCopies, plantedMissed, readerProblems, voiceProblems, type BlindProfile, type GridRow, type Reader, type Verdict } from "./kit";
 
 const SET = process.env.SET || "heldout-v1";
 const PLANTED = 3; // plan step 4: three planted flaws
@@ -100,18 +100,17 @@ export function checkDrafts(): DraftReport {
   section("4. no near-copies", copies.map((c) => c.message));
 
   // Check 5: every planted reader is caught by checks 2–4. The key is read only now.
-  const failingIds = new Set([
-    ...[...perReader].filter(([, p]) => p.length).map(([id]) => id),
-    ...sum.failing.map((r) => r.id),
-    ...copies.flatMap((c) => c.ids),
-  ]);
+  // A catch is a real problem found, never a pending verdict or a stale reading.
+  const failingIds = flaggedIds(perReader, results, copies);
   // Once caught, the planted readers are removed; planted-caught.json keeps the record (needed to freeze).
   const key = read<{ ids: string[] } | null>("planted-key.json", null);
   const caught = read<{ ids: string[] } | null>("planted-caught.json", null);
   if (planted.length && key) {
     const missed = plantedMissed(failingIds, key.ids);
+    const plantedIds = planted.map((r) => r.id).sort();
+    if (JSON.stringify([...key.ids].sort()) !== JSON.stringify(plantedIds)) missed.push(`only the key's ids: it must name exactly the planted readers (${plantedIds.join(", ")})`);
     if (key.ids.length < PLANTED) missed.push(`only ${key.ids.length} planted; the plan plants ${PLANTED}`);
-    section(`5. planted flaws caught (${key.ids.length - missed.length}/${key.ids.length})`, missed.map((m) => (m.startsWith("only") ? m : `${m} was planted and not caught`)));
+    section(`5. planted flaws caught (${key.ids.length - missed.length}/${key.ids.length})`, missed.map((m) => (m.startsWith("only") ? m.replace(/^only the key's ids: /, "") : `${m} was planted and not caught`)));
     if (!missed.length) writeFileSync(path.join(DIR, "planted-caught.json"), JSON.stringify({ ids: key.ids, at: new Date().toISOString() }, null, 1));
     lines.push(`      (planted readers are expected to fail checks 2–4 above; remove them and planted-key.json once caught)`);
     ok = false;

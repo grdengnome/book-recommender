@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, gridMismatches, gridProblems, loadQuestions, nearCopies,
+  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, gridMismatches, gridProblems, loadQuestions, nearCopies,
   plantedMissed, readerProblems, ruleKind, voiceProblems, type GridRow, type Reader,
 } from "../evals/readers/kit";
-import { access, loadSet, logHeldOutEnd, nearCopy, writeHeldOutSet } from "../evals/sets.mjs";
+import { access, heldOutResumeProblem, loadSet, logHeldOutEnd, nearCopy, writeHeldOutSet } from "../evals/sets.mjs";
 import { pilotReport } from "../evals/pilot.mjs";
 import { freezeProblems, promoteProblems } from "../evals/promote.mjs";
 
@@ -203,6 +203,32 @@ test("check 4: near-copies within the drafts and of a tuning reader", () => {
   const y = { profile: { doorway: "feeling" }, label: "quiet eerie slow evenings", checks: { hardRules: ["long: over 500 pages"] } };
   assert.equal(nearCopy(x, y), true);
   for (const rule of ["fiction only", "nonfiction only", "written for young adults", "avoid: war", "medium: about 300 to 500 pages"]) assert.ok(ruleKind(rule), rule);
+});
+
+test("check 5: only a real finding counts as a catch, never a pending verdict or a stale reading", () => {
+  const r = good("ho-p1");
+  const blind = { id: r.id, answersKey: answersKey(r), doorway: "feeling" as const, slots: { mood: { words: ["eerie"], intensity: 2 }, pace: "slow", avoid: ["graphic violence"], length: "short" } };
+  const clean = new Map([[r.id, [] as string[]]]);
+  const pending = compareBlind(r, blind, []);
+  assert.ok(pending.needsVerdict.length > 0);
+  assert.equal(flaggedIds(clean, [pending], []).has(r.id), false, "a pending verdict isn't a catch");
+  const stale = compareBlind(r, { ...blind, answersKey: "older" }, []);
+  assert.equal(flaggedIds(clean, [stale], []).has(r.id), false, "a stale reading isn't a catch");
+  const differs = compareBlind(r, { ...blind, slots: { ...blind.slots, pace: "steady" } }, []);
+  assert.equal(flaggedIds(clean, [differs], []).has(r.id), true, "a must-match difference is");
+  assert.equal(flaggedIds(new Map([[r.id, ["a problem"]]]), [], []).has(r.id), true, "a check-2 problem is");
+  assert.equal(flaggedIds(clean, [], [{ ids: [r.id] }]).has(r.id), true, "a near-copy is");
+});
+
+test("a held-out run resumes only the run it started", () => {
+  const ids = ["a", "b"];
+  const base = { heldOut: true, resume: true, outExists: true, previousCaseIds: ids, caseIds: ids, outName: "heldout-v1-pilot.json" };
+  assert.equal(heldOutResumeProblem(base), null);
+  assert.match(heldOutResumeProblem({ ...base, outExists: false, previousCaseIds: null })!, /doesn't exist/, "no second pilot under a new OUT name");
+  assert.match(heldOutResumeProblem({ ...base, caseIds: ["a", "b", "c"] })!, /different list of readers/, "no widening to readers it didn't start with");
+  assert.match(heldOutResumeProblem({ ...base, previousCaseIds: undefined })!, /different list of readers/, "a file from before the guard fails safe");
+  assert.equal(heldOutResumeProblem({ ...base, heldOut: false, outExists: false }), null, "tuning runs are unchanged");
+  assert.equal(heldOutResumeProblem({ ...base, resume: false, outExists: false }), null, "a first run needs no file");
 });
 
 test("check 5: planted readers must all be flagged", () => {

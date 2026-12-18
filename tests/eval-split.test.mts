@@ -211,7 +211,7 @@ test("held-out runs print no reader, run whole, and keep the heldout- names the 
   const run = code(path.join(EVALS, "run.mjs"));
   assert.match(run, /if \(HELD_OUT\) console\.log\(`\[held-out reader\] done`\)/);
   assert.match(run, /HELD_OUT \? \[\] : shown/);
-  for (const refusal of [/CASE_IDS can't be used with a held-out set/, /Smoke-test on tuning readers first/, /OUT name must start with heldout-/, /TAG_PREFIX starting with heldout-/, /resumes only the same readers/]) assert.match(run, refusal);
+  for (const refusal of [/CASE_IDS can't be used with a held-out set/, /Smoke-test on tuning readers first/, /OUT name must start with heldout-/, /TAG_PREFIX starting with heldout-/, /heldOutResumeProblem\(/]) assert.match(run, refusal);
   const score = code(path.join(EVALS, "score.mts"));
   assert.match(score, /if \(!HELD_OUT\) console\.log\(`\[\$\{name\}\] \$\{r\.id\} scored/);
   for (const refusal of [/CASE_IDS can't be used with a held-out set/, /first \$\{EARLY_STOP\} readers or all of them/, /OUT name must start with heldout-/]) assert.match(score, refusal);

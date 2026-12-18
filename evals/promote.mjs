@@ -42,7 +42,7 @@ export function freezeProblems(set, env, logFile = HELD_OUT_LOG, caught = null) 
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const refused = promoteProblems(process.env);
+  const refused = promoteProblems({ ...process.env, BATCH });
   if (refused.length) throw new Error(`Not promoted: ${refused.join("; ")}`);
   const { ok, lines, readers } = checkDrafts();
   if (!ok) {
@@ -52,7 +52,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (FREEZE) {
     const caughtFile = new URL(`./drafts/${SET}/planted-caught.json`, import.meta.url);
     const caught = fs.existsSync(caughtFile) ? JSON.parse(fs.readFileSync(caughtFile, "utf8")) : null;
-    const problems = freezeProblems(SET, process.env, HELD_OUT_LOG, caught);
+    const problems = freezeProblems(SET, { ...process.env, BATCH }, HELD_OUT_LOG, caught);
     if (problems.length) throw new Error(`Not frozen:\n- ${problems.join("\n- ")}`);
   }
   // Only the parts the set keeps, in grid (run) order.

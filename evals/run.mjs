@@ -20,7 +20,7 @@
 // then, in a second terminal:
 //   SET=legacy-v0 CASE_IDS=case-1 TAG_PREFIX=check node evals/run.mjs
 import fs from "fs";
-import { loadSet, logHeldOutEnd } from "./sets.mjs";
+import { heldOutResumeProblem, loadSet, logHeldOutEnd } from "./sets.mjs";
 
 const SET = process.env.SET || "legacy-v0";
 const PORT = process.env.PORT || 3000;
@@ -108,12 +108,15 @@ if (SMOKE !== null && !(Number.isInteger(SMOKE) && SMOKE > 0)) throw new Error("
 // finished without an error; their results are replaced only if they're run again.
 let kept = [];
 let ranAt = new Date().toISOString();
+{
+  const outExists = fs.existsSync(outPath);
+  const previousCaseIds = outExists && HELD_OUT && process.env.RESUME ? JSON.parse(fs.readFileSync(outPath, "utf8")).caseIds : null;
+  const refused = heldOutResumeProblem({ heldOut: HELD_OUT, resume: Boolean(process.env.RESUME), outExists, previousCaseIds, caseIds: cases.map((c) => c.id), outName });
+  if (refused) throw new Error(refused);
+}
 if (process.env.RESUME && fs.existsSync(outPath)) {
   const previous = JSON.parse(fs.readFileSync(outPath, "utf8"));
   if (previous.set !== SET) throw new Error(`${outName} is from set ${previous.set}, not ${SET}`);
-  // A held-out run resumes only the same readers it started with, so RESUME can't widen the pilot.
-  if (HELD_OUT && JSON.stringify(previous.caseIds ?? null) !== JSON.stringify(cases.map((c) => c.id)))
-    throw new Error(`${outName} was started on a different list of readers; a held-out run resumes only the same readers (decision 3.28)`);
   kept = previous.results;
   ranAt = previous.ranAt ?? ranAt;
   const done = kept.filter((r) => toRun.some((c) => c.id === r.id) && !r.error).length;

@@ -251,3 +251,18 @@ export function writeHeldOutSet(name, set, { dir = CASES_DIR } = {}) {
   }
   if (!registry[name]) fs.writeFileSync(registryFile, JSON.stringify({ ...registry, [name]: "held-out" }, null, 2) + "\n");
 }
+
+/**
+ * Whether a held-out run may resume (decision 3.28). RESUME only finishes the run it started: the
+ * results file must exist and hold the same list of readers, so a resume can never become a second
+ * pilot under a new OUT name, or run readers the pilot wasn't started on.
+ * @param {{ heldOut: boolean, resume: boolean, outExists: boolean, previousCaseIds?: string[] | null, caseIds: string[], outName: string }} r
+ * @returns {string | null} why it's refused, or null
+ */
+export function heldOutResumeProblem({ heldOut, resume, outExists, previousCaseIds, caseIds, outName }) {
+  if (!heldOut || !resume) return null;
+  if (!outExists) return `RESUME finishes an existing held-out run, but ${outName} doesn't exist; a held-out set isn't run again under a new name (decision 3.28)`;
+  if (JSON.stringify(previousCaseIds ?? null) !== JSON.stringify(caseIds))
+    return `${outName} was started on a different list of readers (or before this guard existed); a held-out run resumes only the same readers (decision 3.28)`;
+  return null;
+}
