@@ -107,6 +107,7 @@ export function heldOutProblems(set) {
     const check = (key, values) => {
       for (const v of values) {
         const all = set.cases.filter((c) => c?.tags?.[key] === v).length;
+        if (all === 0) continue;
         const need = Math.max(1, Math.floor(all / 2));
         const got = first.filter((c) => c?.tags?.[key] === v).length;
         if (got < need) problems.push(`run order: ${got} ${v} reader(s) in the first ${EARLY_STOP}, need at least ${need}`);
@@ -153,7 +154,8 @@ export function loadSet(name, { tool, env = process.env, dir = CASES_DIR, logFil
     if (problems.length) throw new Error(`Held-out set ${name} isn't complete:\n- ${problems.join("\n- ")}`);
     const purpose = env.PURPOSE;
     const decision = env.DECISION;
-    const pilotsSoFar = purpose === "pilot" && logFile ? readLog(logFile).filter((e) => e.set === name && e.purpose === "pilot" && !e.end).length : 0;
+    // Each pilot tool loads the set once: the runner, then the pilot check on the runner's results.
+    const pilotsSoFar = purpose === "pilot" && logFile ? readLog(logFile).filter((e) => e.set === name && e.purpose === "pilot" && e.tool === tool && !e.end).length : 0;
     const allowed = access({ split: set.split, frozen: set.frozen, purpose, decision, tool, pilotsSoFar, resume: env.RESUME === "1" });
     if (!allowed.ok) throw new Error(`${tool} refused held-out set ${name}: ${allowed.reason}`);
     if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set: name, tool, purpose, decision: decision ?? null }) + "\n");
@@ -162,17 +164,18 @@ export function loadSet(name, { tool, env = process.env, dir = CASES_DIR, logFil
 }
 
 /** @param {string} file @returns {any[]} */
-function readLog(file) {
+export function readLog(file) {
   if (!fs.existsSync(file)) return [];
   return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 }
 
 /**
- * Closes a held-out run's log entry with what it cost (plan: date, purpose, cost).
- * @param {string} set @param {string} tool @param {string} spend @param {string | null} [logFile]
+ * Closes a held-out run's log entry with what it cost (plan: date, purpose, cost), plus any totals
+ * the tool reports (the pilot check's pass and outcome counts).
+ * @param {string} set @param {string} tool @param {string} spend @param {string | null} [logFile] @param {Record<string, unknown>} [extra]
  */
-export function logHeldOutEnd(set, tool, spend, logFile = HELD_OUT_LOG) {
-  if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set, tool, end: true, spend }) + "\n");
+export function logHeldOutEnd(set, tool, spend, logFile = HELD_OUT_LOG, extra = {}) {
+  if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set, tool, end: true, spend, ...extra }) + "\n");
 }
 
 /**
@@ -194,8 +197,17 @@ const words = (c) => {
   return new Set(([...card, ...typed].join(" ").toLowerCase().match(/[\p{L}\p{N}']{3,}/gu) ?? []).filter((w) => !COMMON.has(w)));
 };
 const doorwayOf = (c) => c.tags?.doorway ?? c.profile?.doorway;
-// The kind of each hard rule (avoid, length, category, audience), so a reworded rule still matches.
-const rulesOf = (c) => JSON.stringify([...new Set((c.checks?.hardRules ?? []).map((r) => String(r).toLowerCase().split(":")[0].trim()))].sort());
+// The kind of each hard rule (avoid, length, category, audience), so a reworded rule still matches:
+// "short: about 200 to 300 pages" and "quick: up to 200 pages" are both length rules.
+const ruleKind = (r) => {
+  const s = String(r).toLowerCase().trim();
+  if (s.startsWith("avoid:")) return "avoid";
+  if (/^(fiction|nonfiction) only$/.test(s)) return "category";
+  if (s.startsWith("written for ")) return "audience";
+  if (/^(quick|short|medium|long|length):/.test(s)) return "length";
+  return s.split(":")[0].trim();
+};
+const rulesOf = (c) => JSON.stringify([...new Set((c.checks?.hardRules ?? []).map(ruleKind))].sort());
 export const NEAR_COPY_SHARE = 0.5;
 
 /** @param {any} a @param {any} b */
@@ -206,4 +218,24 @@ export function nearCopy(a, b) {
   const shared = [...wa].filter((w) => wb.has(w)).length;
   const smaller = Math.min(wa.size, wb.size);
   return smaller > 0 && shared / smaller > NEAR_COPY_SHARE;
+}
+
+/**
+ * The only writer of a held-out set (promote.mjs, after every drafting check passes): writes
+ * cases/<name>.json and marks it held-out in the registry. Refuses a name that isn't heldout-, a
+ * set that isn't complete, and ever overwriting a frozen set (14.5).
+ * @param {string} name @param {any} set @param {{ dir?: string }} [opts]
+ */
+export function writeHeldOutSet(name, set, { dir = CASES_DIR } = {}) {
+  if (!/^heldout-[a-z0-9-]+$/.test(name)) throw new Error(`Held-out set names start with heldout- (got "${name}")`);
+  if (set.set !== name || set.split !== "held-out") throw new Error(`Set ${name}: its file must say set "${name}" and split "held-out"`);
+  const problems = heldOutProblems(set);
+  if (problems.length) throw new Error(`Held-out set ${name} isn't complete:\n- ${problems.join("\n- ")}`);
+  const file = path.join(dir, `${name}.json`);
+  if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file, "utf8")).frozen === true) throw new Error(`Set ${name} is frozen; never edit a frozen set. Promote a new version instead`);
+  const registryFile = path.join(dir, "..", "splits.json");
+  const registry = splits(registryFile);
+  if (registry[name] && registry[name] !== "held-out") throw new Error(`${name} is in evals/splits.json as ${registry[name]}`);
+  fs.writeFileSync(file, JSON.stringify(set, null, 2) + "\n");
+  if (!registry[name]) fs.writeFileSync(registryFile, JSON.stringify({ ...registry, [name]: "held-out" }, null, 2) + "\n");
 }

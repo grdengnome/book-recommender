@@ -1,0 +1,104 @@
+// Runs the drafting checks on a batch of held-out drafts (plan checks 1–6; docs/quality/test-readers-v2-plan.md).
+// Free: no model calls. The drafts live in evals/drafts/<set>/:
+//   grid.json            the quota grid, one row per reader, in run order (check 1)
+//   readers.json         { readers: [...] }: drafted readers in the three parts (checks 2, 4, 6)
+//   blind/*.json         [{ id, doorway, slots }]: profiles written blind from the answers alone (check 3)
+//   verdicts.json        [{ id, slot, same, why }]: a third agent's reading of free-text slots (check 3)
+//   planted-readers.json { readers: [...] }: readers planted with flaws, mixed in unannounced (check 5)
+//   planted-key.json     { ids: [...] }: which those were, read only after the checks have flagged
+// Settings: SET=heldout-v1 (the drafts folder), BATCH=pilot or all (default pilot).
+//   node --import ./tests/support/resolve.mts evals/readers/check-drafts.mts
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadSet } from "../sets.mjs";
+import { blindSummary, compareBlind, gridMismatches, gridProblems, loadQuestions, nearCopies, plantedMissed, readerProblems, voiceProblems, type BlindProfile, type GridRow, type Reader, type Verdict } from "./kit";
+
+const SET = process.env.SET || "heldout-v1";
+const BATCH = process.env.BATCH || "pilot";
+if (!/^heldout-[a-z0-9-]+$/.test(SET)) throw new Error("SET names a held-out drafts folder, e.g. heldout-v1");
+if (!["pilot", "all"].includes(BATCH)) throw new Error("BATCH is pilot or all");
+const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "drafts", SET);
+const read = <T,>(name: string, fallback: T): T => (existsSync(path.join(DIR, name)) ? JSON.parse(readFileSync(path.join(DIR, name), "utf8")) : fallback);
+
+export interface DraftReport {
+  ok: boolean;
+  lines: string[];
+  readers: Reader[];
+}
+
+export function checkDrafts(): DraftReport {
+  const grid = read<{ flowVersion: string; rows: GridRow[] }>("grid.json", { flowVersion: "", rows: [] });
+  const rows = BATCH === "pilot" ? grid.rows.filter((r) => r.batch === "pilot") : grid.rows;
+  const questions = loadQuestions(grid.flowVersion);
+  const drafted = read<{ readers: Reader[] }>("readers.json", { readers: [] }).readers;
+  const planted = read<{ readers: Reader[] }>("planted-readers.json", { readers: [] }).readers;
+  const all = [...drafted, ...planted];
+  const lines: string[] = [];
+  let ok = true;
+  const section = (title: string, problems: string[]) => {
+    lines.push(`${problems.length ? "FAIL" : "pass"}  ${title}${problems.length ? ` (${problems.length})` : ""}`);
+    for (const p of problems) lines.push(`      - ${p}`);
+    if (problems.length) ok = false;
+  };
+
+  // Check 1: the grid holds every quota, and every reader is what its row promised.
+  section("1. quota grid", gridProblems(grid.rows));
+  const missing = rows.filter((r) => !drafted.some((d) => d.id === r.id)).map((r) => `${r.id} isn't drafted yet`);
+  const extra = drafted.filter((d) => !rows.some((r) => r.id === d.id)).map((d) => `${d.id} isn't in this batch's grid`);
+  section("1. drafts match their grid rows", [...missing, ...extra, ...drafted.flatMap((d) => {
+      const row = rows.find((r) => r.id === d.id);
+      return row ? gridMismatches(d, row) : [];
+    }),
+  ]);
+
+  // Check 2: valid profile, brief renders, answers fit the questions, checks match and are backed.
+  const perReader = new Map(all.map((r) => [r.id, readerProblems(r, questions)]));
+  section("2. profiles, answers and checks agree", [...perReader.values()].flat());
+
+  // Check 3: the blind reading.
+  const blindDir = path.join(DIR, "blind");
+  const blind: BlindProfile[] = existsSync(blindDir) ? readdirSync(blindDir).filter((f) => f.endsWith(".json") && f !== "pairs-to-judge.json").flatMap((f) => JSON.parse(readFileSync(path.join(blindDir, f), "utf8"))) : [];
+  const verdicts = read<Verdict[]>("verdicts.json", []);
+  const results = all.filter((r) => blind.some((b) => b.id === r.id)).map((r) => compareBlind(r, blind.find((b) => b.id === r.id)!, verdicts));
+  const unread = all.filter((r) => !blind.some((b) => b.id === r.id)).map((r) => `${r.id} has no blind reading yet`);
+  const pairs = results.flatMap((r) => r.needsVerdict);
+  if (pairs.length) writeFileSync(path.join(blindDir, "pairs-to-judge.json"), JSON.stringify(pairs, null, 1));
+  const sum = blindSummary(results);
+  const blindFail = [
+    ...unread,
+    ...(pairs.length ? [`${pairs.length} free-text slot(s) need a third agent's verdict (blind/pairs-to-judge.json)`] : []),
+    ...sum.failing.map((r) => `${r.id}: ${r.agreed}/${r.compared} agree${r.mustMatchMisses.length ? `; must match: ${r.mustMatchMisses.join("; ")}` : ""}${r.disagreements.length ? `; differ: ${r.disagreements.join("; ")}` : ""}`),
+    ...(results.length && sum.share < 0.75 ? [`overall ${sum.agreed}/${sum.compared} agree, under 3 in 4`] : []),
+  ];
+  section(`3. blind reading (${sum.agreed}/${sum.compared} slots agree, ${Math.round(sum.share * 100)}%)`, blindFail);
+
+  // Check 4: near-copies within the drafts and of the 21 tuning readers.
+  const tuning = loadSet("profile-v1", { tool: "check-drafts.mts" }).cases;
+  const copies = nearCopies(all, tuning);
+  section("4. no near-copies", copies.map((c) => c.message));
+
+  // Check 5: every planted reader is caught by checks 2–4. The key is read only now.
+  const failingIds = new Set([
+    ...[...perReader].filter(([, p]) => p.length).map(([id]) => id),
+    ...sum.failing.map((r) => r.id),
+    ...copies.flatMap((c) => c.ids),
+  ]);
+  const key = read<{ ids: string[] } | null>("planted-key.json", null);
+  if (key) {
+    const missed = plantedMissed(failingIds, key.ids);
+    section(`5. planted flaws caught (${key.ids.length - missed.length}/${key.ids.length})`, missed.map((id) => `${id} was planted and not caught`));
+    lines.push(`      (planted readers are expected to fail checks 2–4 above; remove them once caught)`);
+  } else lines.push(planted.length ? "      5. planted flaws: no key yet" : "      5. planted flaws: none planted in this batch");
+
+  // Check 6: one shared voice (drafted readers only; planted ones are removed).
+  section("6. readers don't share one voice", voiceProblems(drafted));
+  const plantedLeft = key ? planted.length > 0 : false;
+  return { ok: ok && !plantedLeft && drafted.length > 0, lines, readers: drafted };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { ok, lines } = checkDrafts();
+  console.log(`Drafts ${SET}, batch ${BATCH}\n${lines.join("\n")}\n\n${ok ? "All checks pass." : "Not ready: fix the drafts, not the checks."}`);
+  process.exitCode = ok ? 0 : 1;
+}
