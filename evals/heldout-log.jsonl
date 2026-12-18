@@ -1,0 +1,8 @@
+{"at":"2026-12-18T02:03:13.940Z","set":"heldout-v1","tool":"run.mjs","purpose":"pilot","decision":null}
+{"at":"2026-12-18T02:03:17.516Z","set":"heldout-v1","tool":"run.mjs","end":true,"spend":"$0.00 this run"}
+{"at":"2026-12-18T02:06:45.959Z","set":"heldout-v1","tool":"run.mjs","purpose":"pilot","decision":null}
+{"at":"2026-12-18T02:06:47.816Z","set":"heldout-v1","tool":"run.mjs","end":true,"spend":"$0.00 this run"}
+{"at":"2026-12-18T02:08:10.803Z","set":"heldout-v1","tool":"run.mjs","purpose":"pilot","decision":null}
+{"at":"2026-12-18T02:13:18.589Z","set":"heldout-v1","tool":"run.mjs","end":true,"spend":"$1.00 this run"}
+{"at":"2026-12-18T02:14:03.747Z","set":"heldout-v1","tool":"pilot.mjs","purpose":"pilot","decision":null}
+{"at":"2026-12-18T02:14:03.756Z","set":"heldout-v1","tool":"pilot.mjs","end":true,"spend":"$0 (no model calls)","pass":true,"cleanly":10,"of":10,"engine":"three picks 10"}

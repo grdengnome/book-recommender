@@ -1,0 +1,345 @@
+[
+ {
+  "id": "ho-01",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "In the Woods",
+    "creator": "Tana French",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "twists"
+    ],
+    "twist": "short chapters, readable in 20-minute breaks"
+   }
+  ],
+  "blind": [
+   {
+    "title": "In the Woods",
+    "creator": "Tana French",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "twists"
+    ],
+    "twist": "short chapters"
+   }
+  ],
+  "same": true,
+  "why": "Same book, same hook; short-chapters detail is extra, not a fit change"
+ },
+ {
+  "id": "ho-01",
+  "slot": "mood.words",
+  "ours": [
+   "unsettling"
+  ],
+  "blind": [
+   "unsettling"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-02",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "The Poppy War",
+    "creator": "R. F. Kuang",
+    "medium": "book",
+    "twist": "less bleak"
+   },
+   {
+    "title": "The Fifth Season",
+    "creator": "N. K. Jemisin",
+    "medium": "book"
+   }
+  ],
+  "blind": [
+   {
+    "title": "The Poppy War",
+    "creator": "R.F. Kuang",
+    "medium": "book",
+    "twist": "less bleak"
+   },
+   {
+    "title": "The Fifth Season",
+    "medium": "book",
+    "twist": "less bleak"
+   }
+  ],
+  "same": false,
+  "why": "Fifth Season has a 'less bleak' twist in blind but none in ours"
+ },
+ {
+  "id": "ho-02",
+  "slot": "mood.words",
+  "ours": [
+   "devastating",
+   "cozy"
+  ],
+  "blind": [
+   "devastating",
+   "cozy"
+  ],
+  "same": true,
+  "why": "Identical mood words"
+ },
+ {
+  "id": "ho-03",
+  "slot": "ingredients",
+  "ours": [
+   "an experienced woman detective of about sixty",
+   "a mystery or investigation"
+  ],
+  "blind": [
+   "a detective who is a woman of about sixty, experienced, not a young widow who stumbles into it"
+  ],
+  "same": false,
+  "why": "Blind adds 'not a young widow' rule-out; ours lacks it and mystery item"
+ },
+ {
+  "id": "ho-03",
+  "slot": "setting",
+  "ours": [
+   "Lisbon in the 1950s",
+   "Portugal under Salazar"
+  ],
+  "blind": [
+   "Lisbon, 1950s",
+   "Salazar's Portugal"
+  ],
+  "same": true,
+  "why": "Same place and era, worded differently"
+ },
+ {
+  "id": "ho-04",
+  "slot": "ingredients",
+  "ours": [
+   "a heist or con",
+   "built on real history"
+  ],
+  "blind": [
+   "a heist or con",
+   "built on real history, like an actual forgery or robbery"
+  ],
+  "same": true,
+  "why": "Same heist/con and real-history ingredients; extra example only"
+ },
+ {
+  "id": "ho-04",
+  "slot": "setting",
+  "ours": [
+   "the past"
+  ],
+  "blind": [
+   "the past"
+  ],
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-04",
+  "slot": "mood.words",
+  "ours": [
+   "lively"
+  ],
+  "blind": [
+   "lively"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-04",
+  "slot": "avoid",
+  "ours": [
+   "graphic violence"
+  ],
+  "blind": [
+   "graphic violence"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-06",
+  "slot": "mood.words",
+  "ours": [
+   "devastating"
+  ],
+  "blind": [
+   "gutted"
+  ],
+  "same": true,
+  "why": "'Gutted' and 'devastating' both mean deeply sad"
+ },
+ {
+  "id": "ho-06",
+  "slot": "moment",
+  "ours": "just went through a breakup after six years",
+  "blind": "a breakup after six years together; wants a book that sits with the grief instead of cheering them up",
+  "same": false,
+  "why": "Blind adds wish to sit with grief, not cheer up; changes fit"
+ },
+ {
+  "id": "ho-06",
+  "slot": "avoid",
+  "ours": [
+   "animals dying",
+   "romance as the main plot"
+  ],
+  "blind": [
+   "animals dying",
+   "romance as the main plot",
+   "weddings"
+  ],
+  "same": false,
+  "why": "Blind adds 'weddings' rule-out missing from ours"
+ },
+ {
+  "id": "ho-07",
+  "slot": "moment",
+  "ours": "a 14-hour flight to Tokyo, their first trip to Japan; wants one big book instead of several",
+  "blind": "Flying JFK to Haneda in March, first time in Japan, 14 hours; wants one massive book rather than a stack of paperbacks",
+  "same": true,
+  "why": "Same 14-hour Japan flight, first trip, one big book"
+ },
+ {
+  "id": "ho-08",
+  "slot": "mood.words",
+  "ours": [
+   "warm"
+  ],
+  "blind": [
+   "warm"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-08",
+  "slot": "moment",
+  "ours": "getting back into reading after a long slump, without it feeling like homework",
+  "blind": "getting back into reading after not finishing a book since 2023; wants it not to feel like homework",
+  "same": true,
+  "why": "Same return-to-reading after slump, not homework"
+ },
+ {
+  "id": "ho-09",
+  "slot": "mood.words",
+  "ours": [
+   "lively"
+  ],
+  "blind": [
+   "lively"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-91",
+  "slot": "mood.words",
+  "ours": [
+   "quiet"
+  ],
+  "blind": [
+   "quiet"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-91",
+  "slot": "moment",
+  "ours": "a four-day train trip across Canada, wants one big book to last the whole way",
+  "blind": "Four-day train from Toronto to Vancouver in March, mostly looking out the window; wants one big book to last the whole way",
+  "same": true,
+  "why": "Same four-day Canada train, one big book"
+ },
+ {
+  "id": "ho-92",
+  "slot": "ingredients",
+  "ours": [
+   "a real case solved by detectives and forensic science"
+  ],
+  "blind": [
+   "a real case cracked in the lab",
+   "detectives and forensic people doing the work, how they figured it out"
+  ],
+  "same": true,
+  "why": "Same real case solved by detectives and forensics"
+ },
+ {
+  "id": "ho-92",
+  "slot": "avoid",
+  "ours": [
+   "graphic violence",
+   "lurid detail"
+  ],
+  "blind": [
+   "gore",
+   "wallowing in the lurid stuff"
+  ],
+  "same": true,
+  "why": "Gore matches graphic violence; lurid detail matches lurid stuff"
+ },
+ {
+  "id": "ho-93",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Arcane",
+    "medium": "show",
+    "hooked": [
+     "people",
+     "world"
+    ],
+    "twist": "lighter"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Arcane",
+    "medium": "show",
+    "hooked": [
+     "people",
+     "world"
+    ],
+    "twist": "lighter"
+   }
+  ],
+  "same": true,
+  "why": "Identical work, hook and twist"
+ },
+ {
+  "id": "ho-93",
+  "slot": "avoid",
+  "ours": [
+   "war"
+  ],
+  "blind": [
+   "war"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-06",
+  "slot": "avoid",
+  "ours": [
+   "animals dying",
+   "romance as the main plot",
+   "weddings"
+  ],
+  "blind": [
+   "animals dying",
+   "romance as the main plot",
+   "weddings"
+  ],
+  "same": true,
+  "why": "Identical rule-out lists"
+ }
+]

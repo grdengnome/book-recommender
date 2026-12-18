@@ -12,7 +12,7 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (now: test readers v2, [plan](./quality/test-readers-v2-plan.md) frozen and held-out readers sealed; next the drafting kit and the pilot of 10, then the other 50; 3 sessions, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
+| Book index build (now: test readers v2, [plan](./quality/test-readers-v2-plan.md) frozen, held-out readers sealed, drafting kit built and the pilot 10 passed; next the other 50 and the freeze; 3 sessions, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style (after the design baseline, 9.15) | More themes (up to 5) |
 |  | Image bake-off (style, then tool) · Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 

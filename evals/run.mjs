@@ -20,7 +20,7 @@
 // then, in a second terminal:
 //   SET=legacy-v0 CASE_IDS=case-1 TAG_PREFIX=check node evals/run.mjs
 import fs from "fs";
-import { loadSet, logHeldOutEnd } from "./sets.mjs";
+import { heldOutResumeProblem, loadSet, logHeldOutEnd } from "./sets.mjs";
 
 const SET = process.env.SET || "legacy-v0";
 const PORT = process.env.PORT || 3000;
@@ -108,6 +108,12 @@ if (SMOKE !== null && !(Number.isInteger(SMOKE) && SMOKE > 0)) throw new Error("
 // finished without an error; their results are replaced only if they're run again.
 let kept = [];
 let ranAt = new Date().toISOString();
+{
+  const outExists = fs.existsSync(outPath);
+  const previousCaseIds = outExists && HELD_OUT && process.env.RESUME ? JSON.parse(fs.readFileSync(outPath, "utf8")).caseIds : null;
+  const refused = heldOutResumeProblem({ heldOut: HELD_OUT, resume: Boolean(process.env.RESUME), outExists, previousCaseIds, caseIds: cases.map((c) => c.id), outName });
+  if (refused) throw new Error(refused);
+}
 if (process.env.RESUME && fs.existsSync(outPath)) {
   const previous = JSON.parse(fs.readFileSync(outPath, "utf8"));
   if (previous.set !== SET) throw new Error(`${outName} is from set ${previous.set}, not ${SET}`);
@@ -120,7 +126,7 @@ const finished = (id) => kept.some((r) => r.id === id && !r.error);
 const results = [];
 const save = () => {
   const merged = [...kept.filter((r) => !results.some((x) => x.id === r.id)), ...results];
-  fs.writeFileSync(outPath, JSON.stringify({ set: SET, ranAt, results: merged }, null, 2));
+  fs.writeFileSync(outPath, JSON.stringify({ set: SET, ranAt, ...(HELD_OUT ? { caseIds: cases.map((c) => c.id) } : {}), results: merged }, null, 2));
 };
 const spent = () => results.reduce((sum, r) => sum + (typeof r.trace?.totalUsd === "number" ? r.trace.totalUsd : 0), 0);
 const pending = toRun.filter((c) => !finished(c.id)).slice(0, SMOKE ?? Infinity);

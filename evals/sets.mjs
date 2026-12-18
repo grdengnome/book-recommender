@@ -101,12 +101,18 @@ export function heldOutProblems(set) {
     if (!Array.isArray(c.checks?.hardRules)) problems.push(`${at}: checks.hardRules (a list, possibly empty)`);
   }
   if (set.frozen === true) {
-    // The first 30 hold at least half (rounded down, and at least one) of each doorway's and each
+    // The first 30 hold at least half (rounded down; rounding up for every group at once would need
+    // more than 30 places) of each doorway's and each
     // difficulty's readers, so an early stop keeps roughly the full set's mix.
     const first = set.cases.slice(0, EARLY_STOP);
     const check = (key, values) => {
       for (const v of values) {
         const all = set.cases.filter((c) => c?.tags?.[key] === v).length;
+        // A frozen set has every doorway and both difficulties.
+        if (all === 0) {
+          problems.push(`run order: no ${v} readers at all`);
+          continue;
+        }
         const need = Math.max(1, Math.floor(all / 2));
         const got = first.filter((c) => c?.tags?.[key] === v).length;
         if (got < need) problems.push(`run order: ${got} ${v} reader(s) in the first ${EARLY_STOP}, need at least ${need}`);
@@ -153,7 +159,8 @@ export function loadSet(name, { tool, env = process.env, dir = CASES_DIR, logFil
     if (problems.length) throw new Error(`Held-out set ${name} isn't complete:\n- ${problems.join("\n- ")}`);
     const purpose = env.PURPOSE;
     const decision = env.DECISION;
-    const pilotsSoFar = purpose === "pilot" && logFile ? readLog(logFile).filter((e) => e.set === name && e.purpose === "pilot" && !e.end).length : 0;
+    // Each pilot tool loads the set once: the runner, then the pilot check on the runner's results.
+    const pilotsSoFar = purpose === "pilot" && logFile ? readLog(logFile).filter((e) => e.set === name && e.purpose === "pilot" && e.tool === tool && !e.end).length : 0;
     const allowed = access({ split: set.split, frozen: set.frozen, purpose, decision, tool, pilotsSoFar, resume: env.RESUME === "1" });
     if (!allowed.ok) throw new Error(`${tool} refused held-out set ${name}: ${allowed.reason}`);
     if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set: name, tool, purpose, decision: decision ?? null }) + "\n");
@@ -162,17 +169,18 @@ export function loadSet(name, { tool, env = process.env, dir = CASES_DIR, logFil
 }
 
 /** @param {string} file @returns {any[]} */
-function readLog(file) {
+export function readLog(file) {
   if (!fs.existsSync(file)) return [];
   return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 }
 
 /**
- * Closes a held-out run's log entry with what it cost (plan: date, purpose, cost).
- * @param {string} set @param {string} tool @param {string} spend @param {string | null} [logFile]
+ * Closes a held-out run's log entry with what it cost (plan: date, purpose, cost), plus any totals
+ * the tool reports (the pilot check's pass and outcome counts).
+ * @param {string} set @param {string} tool @param {string} spend @param {string | null} [logFile] @param {Record<string, unknown>} [extra]
  */
-export function logHeldOutEnd(set, tool, spend, logFile = HELD_OUT_LOG) {
-  if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set, tool, end: true, spend }) + "\n");
+export function logHeldOutEnd(set, tool, spend, logFile = HELD_OUT_LOG, extra = {}) {
+  if (logFile) fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), set, tool, end: true, spend, ...extra }) + "\n");
 }
 
 /**
@@ -194,8 +202,17 @@ const words = (c) => {
   return new Set(([...card, ...typed].join(" ").toLowerCase().match(/[\p{L}\p{N}']{3,}/gu) ?? []).filter((w) => !COMMON.has(w)));
 };
 const doorwayOf = (c) => c.tags?.doorway ?? c.profile?.doorway;
-// The kind of each hard rule (avoid, length, category, audience), so a reworded rule still matches.
-const rulesOf = (c) => JSON.stringify([...new Set((c.checks?.hardRules ?? []).map((r) => String(r).toLowerCase().split(":")[0].trim()))].sort());
+// The kind of each hard rule (avoid, length, category, audience), so a reworded rule still matches:
+// "short: about 200 to 300 pages" and "quick: up to 200 pages" are both length rules.
+export const ruleKind = (r) => {
+  const s = String(r).toLowerCase().trim();
+  if (s.startsWith("avoid:")) return "avoid";
+  if (/^(fiction|nonfiction) only$/.test(s)) return "category";
+  if (s.startsWith("written for ")) return "audience";
+  if (/^(quick|short|medium|long|length):/.test(s)) return "length";
+  return s.split(":")[0].trim();
+};
+const rulesOf = (c) => JSON.stringify([...new Set((c.checks?.hardRules ?? []).map(ruleKind))].sort());
 export const NEAR_COPY_SHARE = 0.5;
 
 /** @param {any} a @param {any} b */
@@ -206,4 +223,46 @@ export function nearCopy(a, b) {
   const shared = [...wa].filter((w) => wb.has(w)).length;
   const smaller = Math.min(wa.size, wb.size);
   return smaller > 0 && shared / smaller > NEAR_COPY_SHARE;
+}
+
+/**
+ * The only writer of a held-out set (promote.mjs, after every drafting check passes): writes
+ * cases/<name>.json and marks it held-out in the registry. Refuses a name that isn't heldout-, a
+ * set that isn't complete, and ever overwriting a frozen set (14.5).
+ * @param {string} name @param {any} set @param {{ dir?: string }} [opts]
+ */
+export function writeHeldOutSet(name, set, { dir = CASES_DIR } = {}) {
+  if (!/^heldout-[a-z0-9-]+$/.test(name)) throw new Error(`Held-out set names start with heldout- (got "${name}")`);
+  if (set.set !== name || set.split !== "held-out") throw new Error(`Set ${name}: its file must say set "${name}" and split "held-out"`);
+  const problems = heldOutProblems(set);
+  if (problems.length) throw new Error(`Held-out set ${name} isn't complete:\n- ${problems.join("\n- ")}`);
+  const registryFile = path.join(dir, "..", "splits.json");
+  const registry = splits(registryFile);
+  if (registry[name] && registry[name] !== "held-out") throw new Error(`${name} is in evals/splits.json as ${registry[name]}`);
+  // One open file for the frozen check and the write, so the file can't change between them.
+  const fd = fs.openSync(path.join(dir, `${name}.json`), fs.constants.O_RDWR | fs.constants.O_CREAT);
+  try {
+    const existing = fs.readFileSync(fd, "utf8");
+    if (existing.trim() && JSON.parse(existing).frozen === true) throw new Error(`Set ${name} is frozen; never edit a frozen set. Promote a new version instead`);
+    fs.ftruncateSync(fd, 0);
+    fs.writeSync(fd, JSON.stringify(set, null, 2) + "\n", 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  if (!registry[name]) fs.writeFileSync(registryFile, JSON.stringify({ ...registry, [name]: "held-out" }, null, 2) + "\n");
+}
+
+/**
+ * Whether a held-out run may resume (decision 3.28). RESUME only finishes the run it started: the
+ * results file must exist and hold the same list of readers, so a resume can never become a second
+ * pilot under a new OUT name, or run readers the pilot wasn't started on.
+ * @param {{ heldOut: boolean, resume: boolean, outExists: boolean, previousCaseIds?: string[] | null, caseIds: string[], outName: string }} r
+ * @returns {string | null} why it's refused, or null
+ */
+export function heldOutResumeProblem({ heldOut, resume, outExists, previousCaseIds, caseIds, outName }) {
+  if (!heldOut || !resume) return null;
+  if (!outExists) return `RESUME finishes an existing held-out run, but ${outName} doesn't exist; a held-out set isn't run again under a new name (decision 3.28)`;
+  if (JSON.stringify(previousCaseIds ?? null) !== JSON.stringify(caseIds))
+    return `${outName} was started on a different list of readers (or before this guard existed); a held-out run resumes only the same readers (decision 3.28)`;
+  return null;
 }

@@ -1,8 +1,16 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 13.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 17.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-17 — Test readers v2 pilot: all 10 held-out readers run cleanly
+
+**Setup:** the one pilot (plan `docs/quality/test-readers-v2-plan.md`, "Pilot"): the 10 unfrozen `heldout-v1` readers through today's engine, mechanics only (no judge, no grades, no picks read). A smoke test on one tuning reader first ($0.28).
+**Result:** profile valid 10/10, brief renders 10/10, ran cleanly 10/10, every reader got three picks. Median 31.5s; $1.00 for the pilot (under the $1.50 estimate). The pilot check logged a pass (`evals/heldout-log.jsonl`).
+**Also found:** the first two attempts failed instantly at $0 because the dev workspace's monthly spend limit was reached; Grim raised it and the pilot resumed. And the dev server's console prints every request's pick titles, held-out included: a gap in the seal to close before stage 8 (silence pick logging for `heldout-` eval tags).
 
 ---
 

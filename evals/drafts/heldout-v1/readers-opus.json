@@ -1,0 +1,637 @@
+{
+ "readers": [
+  {
+   "id": "ho-01",
+   "label": "Night-shift nurse who wants another Tana French",
+   "tests": "Loved doorway (a book); strong unsettling mood; familiar lean; typed twist about chapter length",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "traceability"
+   ],
+   "card": {
+    "wants": "Something with the same creeping dread and messed-up detectives as In the Woods, but in chunks she can finish on a 20-minute break at 3 a.m.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "in the woods tana french",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The people; The twists"
+    },
+    {
+     "questionId": "twist",
+     "question": "Same, but…?",
+     "slot": "loved",
+     "answer": "short chapters pls. I get maybe 20 min on break",
+     "typed": true
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "Unsettled"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Strong"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: unsettling (intensity 4/5)"
+    ],
+    "weighed": [
+     "loved: In the Woods by Tana French, for its damaged detectives and its twists, but in short chapters"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Picks need real dread and a psychological puzzle like French's, broken into short chapters, and can be well-known titles."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "In the Woods",
+        "creator": "Tana French",
+        "medium": "book",
+        "hooked": [
+         "people",
+         "twists"
+        ],
+        "twist": "short chapters, readable in 20-minute breaks"
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "unsettling"
+       ],
+       "intensity": 4
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "in the woods tana french",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The people; The twists"
+     },
+     {
+      "question": "Same, but…?",
+      "answer": "short chapters pls. I get maybe 20 min on break",
+      "typed": true
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "Unsettled"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Strong"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-03",
+   "label": "Wants an older woman sleuth in Salazar-era Lisbon",
+   "tests": "Ingredient doorway; hard: narrow request (older woman detective, 1950s Lisbon); fiction and short length rules; surprising lean",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "traceability"
+   ],
+   "card": {
+    "wants": "A mystery whose detective is a woman of sixty or so, set in Lisbon in the 1950s under Salazar; Portugal in the 1940s to 60s would do at a push. Around 250 pages.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "A detective who is a woman of a certain age, sixty or thereabouts. Not a young widow who stumbles into it; someone who has done this before.",
+     "typed": true
+    },
+    {
+     "questionId": "postcards",
+     "question": "Pick up to two postcards: where should it take you?",
+     "slot": "setting",
+     "answer": "Lisbon, 1950s. Salazar's Portugal generally, if Lisbon is asking too much.",
+     "typed": true
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "Made up (fiction)"
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Short (about 200 to 300 pages)"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "fiction only",
+     "short: about 200 to 300 pages"
+    ],
+    "strong": [],
+    "weighed": [
+     "ingredient: an experienced woman detective of about sixty",
+     "ingredient: a mystery or investigation",
+     "setting: Lisbon in the 1950s",
+     "setting: Portugal under Salazar"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Picks must put an older, seasoned woman at the centre of an investigation in mid-century Portugal; a near miss on decade is fine, a young amateur sleuth is not."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "an experienced woman detective of about sixty",
+       "a mystery or investigation"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "Lisbon in the 1950s",
+       "Portugal under Salazar"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "fiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "short",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "A detective who is a woman of a certain age, sixty or thereabouts. Not a young widow who stumbles into it; someone who has done this before.",
+      "typed": true
+     },
+     {
+      "question": "Pick up to two postcards: where should it take you?",
+      "answer": "Lisbon, 1950s. Salazar's Portugal generally, if Lisbon is asking too much.",
+      "typed": true
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "Made up (fiction)"
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Short (about 200 to 300 pages)"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-05",
+   "label": "Shrugs at every question, leans away from bestsellers",
+   "tests": "Feeling doorway; hard: vague (no mood named); surprising lean",
+   "status": "active",
+   "focus": [
+    "range",
+    "non-obviousness"
+   ],
+   "card": {
+    "wants": "No idea, honestly. Something good, and probably not what's on every table.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "idk",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "just something good lol",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [],
+    "weighed": [],
+    "nonObviousRequired": true,
+    "notes": "With nothing to go on, picks should be varied, strong and off the obvious path, and must not invent a mood the reader never gave."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "idk",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "just something good lol",
+      "typed": true
+     }
+    ],
+    "extras": [
+     "chose the feeling doorway but named no feeling (\"idk\"); only asks for \"something good\""
+    ]
+   }
+  },
+  {
+   "id": "ho-07",
+   "label": "First trip to Japan, wants one fat book for the flight",
+   "tests": "Moment doorway; long-length rule; familiar lean; pace and people-and-plot taps",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "traceability"
+   ],
+   "card": {
+    "wants": "One big, absorbing book to carry through a 14-hour flight to Tokyo, something people are actually reading, with both characters to care about and a story that moves.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "Flying JFK to Haneda in March, first time ever going to Japan!! 14 hours. I'd rather bring one massive book than a stack of paperbacks that I'll finish over Alaska",
+     "typed": true
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Long (over 500 pages)"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Espresso shot (a page-turner)"
+    },
+    {
+     "questionId": "people-plot",
+     "question": "People or plot?",
+     "slot": "focus",
+     "answer": "Both, please"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "long: over 500 pages"
+    ],
+    "strong": [],
+    "weighed": [
+     "moment: a 14-hour flight to Tokyo, first trip to Japan",
+     "pace: page-turner",
+     "people or plot: both"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Every pick must be genuinely long (500+ pages) yet fast-moving enough to last a 14-hour flight; popular titles are welcome."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "a 14-hour flight to Tokyo, their first trip to Japan; wants one big book instead of several",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "long",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "page-turner",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "focus": {
+      "value": "both",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "Flying JFK to Haneda in March, first time ever going to Japan!! 14 hours. I'd rather bring one massive book than a stack of paperbacks that I'll finish over Alaska",
+      "typed": true
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Long (over 500 pages)"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Espresso shot (a page-turner)"
+     },
+     {
+      "question": "People or plot?",
+      "answer": "Both, please"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-09",
+   "label": "Cozy-mystery binger who wants a curveball",
+   "tests": "Surprise doorway; surprising lean; lively mood, witty style, think-and-escape",
+   "status": "active",
+   "focus": [
+    "range",
+    "non-obviousness",
+    "relevance"
+   ],
+   "card": {
+    "wants": "Has gone through dozens of cozy village whodunits since the pandemic and can guess every killer by chapter four; wants a noisy, clever book from a shelf they've never browsed.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "surprise",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Surprise me"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "I've done like 40 cozy mysteries since 2020. Bakery, cat, dead vicar. I can call the murderer by chapter 4 now. Shake me loose",
+     "typed": true
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A crowded night market, music everywhere"
+    },
+    {
+     "questionId": "first-line",
+     "question": "Which would you keep reading?",
+     "slot": "style",
+     "answer": "The sharp, funny line"
+    },
+    {
+     "questionId": "think-escape",
+     "question": "Make you think, or let you escape?",
+     "slot": "ideas",
+     "answer": "Both"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: lively"
+    ],
+    "weighed": [
+     "style: witty",
+     "think or escape: both"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Picks should leave the cozy-mystery lane entirely for lively, sharp books the reader wouldn't find alone, not just a darker mystery."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "surprise",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "lively"
+       ]
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "style": {
+      "value": [
+       "witty"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ideas": {
+      "value": "both",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Surprise me"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "I've done like 40 cozy mysteries since 2020. Bakery, cat, dead vicar. I can call the murderer by chapter 4 now. Shake me loose",
+      "typed": true
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A crowded night market, music everywhere"
+     },
+     {
+      "question": "Which would you keep reading?",
+      "answer": "The sharp, funny line"
+     },
+     {
+      "question": "Make you think, or let you escape?",
+      "answer": "Both"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": [
+     "has read about 40 cozy mysteries since 2020 and finds them predictable; wants to leave that genre"
+    ]
+   }
+  }
+ ]
+}

@@ -155,6 +155,8 @@ test("held-out readers need all three parts, matching tags, no children's audien
   const skewed = [...Array.from({ length: 26 }, (_, i) => reader(`s-${i}`, DOORS[i % 4 + 1], i % 2 ? "hard" : "ordinary")), ...Array.from({ length: 10 }, (_, i) => reader(`v-${i}`, "loved", "ordinary"))];
   assert.match(heldOutProblems(heldOutSet(true, skewed)).join(" | "), /4 loved reader\(s\) in the first 30, need at least 5/);
   assert.equal(heldOutProblems(heldOutSet(false, lopsided)).filter((p) => p.startsWith("run order")).length, 0, "order is checked at freezing");
+  // A frozen set has every doorway and both difficulties.
+  assert.match(heldOutProblems(heldOutSet(true, [reader("only", "feeling", "ordinary")])).join(" | "), /no loved readers at all.*no hard readers at all/);
 });
 
 test("near-copies: same doorway, same hard rules, more than half the words shared", () => {
@@ -209,7 +211,7 @@ test("held-out runs print no reader, run whole, and keep the heldout- names the 
   const run = code(path.join(EVALS, "run.mjs"));
   assert.match(run, /if \(HELD_OUT\) console\.log\(`\[held-out reader\] done`\)/);
   assert.match(run, /HELD_OUT \? \[\] : shown/);
-  for (const refusal of [/CASE_IDS can't be used with a held-out set/, /Smoke-test on tuning readers first/, /OUT name must start with heldout-/, /TAG_PREFIX starting with heldout-/]) assert.match(run, refusal);
+  for (const refusal of [/CASE_IDS can't be used with a held-out set/, /Smoke-test on tuning readers first/, /OUT name must start with heldout-/, /TAG_PREFIX starting with heldout-/, /heldOutResumeProblem\(/]) assert.match(run, refusal);
   const score = code(path.join(EVALS, "score.mts"));
   assert.match(score, /if \(!HELD_OUT\) console\.log\(`\[\$\{name\}\] \$\{r\.id\} scored/);
   for (const refusal of [/CASE_IDS can't be used with a held-out set/, /first \$\{EARLY_STOP\} readers or all of them/, /OUT name must start with heldout-/]) assert.match(score, refusal);

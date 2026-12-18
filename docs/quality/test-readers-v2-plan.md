@@ -145,3 +145,18 @@ Written after the three reviews of the seal, before any reader is drafted. Each 
 - The permission block also covers held-out results and traces, and the run's file names must start with `heldout-` so it applies. Diffs show "binary files differ" for held-out sets.
 - Drafting happens in `evals/drafts/`, which the block doesn't cover, so the drafting agents can write and check the readers. The next PR's promote step is the only thing that writes the held-out set, and the drafts are removed at freezing. Git history keeps them, which the limits already allow for.
 
+
+## Build notes, Dec 17
+
+Written while building the drafting kit, before any pilot reader is promoted. Each item tightens or clarifies the plan; none loosens it.
+
+- Readers answer a fixed question list, `evals/readers/flow-v2-draft-2026-12.json` (the set's flow version), drawn from the v2 question formats. It's test scaffolding, not the app's question flow (Grim, Dec 17). Tap options map to slot values, so check 2 also confirms by code that each tap shows in the profile, on top of the blind reading.
+- Check 3's "3 in 4" includes exactly 3 in 4. A free-text slot only one side read counts as a disagreement; "no familiar or surprising lean" reads as neutral on both sides, as the brief reads it.
+- Check 5 counts a planted reader as caught when checks 2, 3 or 4 flag it.
+- Check 6 reads the reader's own voice: cards and typed answers, leaving out typed titles and emoji, which say nothing about how someone writes. "Short or casual" means at least one such answer of three words or fewer, or one that starts in lowercase. "A full sentence" means eight words or more.
+- Check 3's blind reading must come from a model other than the reader's drafter, must be of the reader's current answers, and each free-text verdict counts only for the exact two values it judged. Check 3 also reports free-text agreement on its own, since fixed taps agree almost by construction.
+- Check 2 also refuses an inferred hard rule: a hard rule is a promise, so it must come from an answer.
+- Check 5 counts a catch only from a real finding (a check-2 problem, a near-copy, or a check-3 difference), never from a verdict still pending; the key must name exactly the planted readers. The catch is recorded (`planted-caught.json`) before the planted readers are removed, and freezing needs that record.
+- "At least half" of each doorway and difficulty in the first 30 rounds down: rounding up for every group at once would need more than 30 places (8+7+7+6+4 for doorways, 23+8 for difficulty). A frozen set must also have every doorway and both difficulties.
+- Each pilot tool loads the set once: the runner, then the pilot check on its results. Only the pilot batch is ever promoted unfrozen, and a held-out run resumes only an existing run, on the readers it started with, so the pilot can't be widened beyond its 10 or run a second time under a new name. The pilot check logs whether every check passed, and freezing requires a passing pilot check and Grim's review (check 8), so the set can't be frozen ahead of either.
+- The pilot check reports engine outcomes as totals only, with no count under 5, so no outcome points at one reader. "Whether the hard rules left at least 3 books" is recorded as the clean 422: only the length rule removes books in code before the choice; the other hard rules are the choosing model's to keep, and the graded runs judge them.

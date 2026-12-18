@@ -1470,3 +1470,20 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 2. Session 2: the drafting kit (quota, checks-match-answers, near-copy, voice and blind-check comparisons; the promote step; the pilot check), then draft and check the pilot 10; Grim runs the pilot (about $1.50).
 3. Session 3: the other 50, all 8 checks, Grim's sample review, freeze.
 
+
+## December 17, 2026 — Test readers v2: the drafting kit and the pilot 10
+
+**Conclusion:** session 2 of 3. The drafting kit is built (PR 2) and the 10 pilot readers are written, checked and sealed as the unfrozen held-out set `heldout-v1`, ready for the pilot run.
+- **The kit** (`evals/readers/`): a fixed question list for readers' answers (test scaffolding from the v2 question design, versioned; Grim, Dec 17: fine as long as it's understood the real flow will change), the 60-row quota grid set before writing, `check-drafts` for the plan's checks 1–6, `promote.mjs` (the only writer, refuses unless every check passes, freezes only after a passing pilot check and Grim's review), and `pilot.mjs` (totals per check, never picks).
+- **Drafting:** two models wrote 5 readers each from persona seeds; the other model read each one blind from its answers; a third agent judged free-text slots. 60 of 63 compared slots agreed (95%). The blind reading found two real problems, both fixed: a typed answer that could be read two ways, and a "nothing with a wedding" the profile had missed.
+- **Planted flaws:** a separate agent planted three (a profile contradicting a tap, a disguised copy of a tuning reader, a missing hard rule). All three were caught, then removed.
+- **Reviews** (code and security, Eval methods, Docs): two P1s fixed (an unfrozen "promote everything" followed by a pilot resume could have run 50 unpiloted readers; the voice check counted typed book titles as casual typing), plus stale blind readings and verdicts, the planted-flaw record, inferred hard rules, and pilot counts that could point at one reader. One P1 declined with a reason: rounding "at least half" up for every doorway at once needs 32 places in a stop at 30.
+- **Fixed along the way:** the seal would have refused the pilot check right after the runner's pilot (now each tool loads once), the near-copy check treated different length bands as different rules, and the run-order check asked for a reader from a doorway with none.
+
+- **The pilot passed:** all 10 readers ran cleanly through today's engine with three picks each ($1.00; profile valid and brief renders 10/10). The first tries hit the dev workspace's December spend limit at $0; Grim raised it. A re-review of the review fixes found one more gap (a resume under a new file name could have run a second pilot), fixed before the run.
+- **A gap to close before stage 8:** the dev server prints each request's pick titles, held-out readers included.
+
+**Next:**
+1. Grim merges; republish the plan page.
+2. A small PR: no pick titles in the server log for held-out readers.
+3. Session 3: the other 50, all 8 checks, Grim's review of the grid and 5 readers, freeze.
