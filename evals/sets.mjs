@@ -101,13 +101,18 @@ export function heldOutProblems(set) {
     if (!Array.isArray(c.checks?.hardRules)) problems.push(`${at}: checks.hardRules (a list, possibly empty)`);
   }
   if (set.frozen === true) {
-    // The first 30 hold at least half (rounded down, and at least one) of each doorway's and each
+    // The first 30 hold at least half (rounded down; rounding up for every group at once would need
+    // more than 30 places) of each doorway's and each
     // difficulty's readers, so an early stop keeps roughly the full set's mix.
     const first = set.cases.slice(0, EARLY_STOP);
     const check = (key, values) => {
       for (const v of values) {
         const all = set.cases.filter((c) => c?.tags?.[key] === v).length;
-        if (all === 0) continue;
+        // A frozen set has every doorway and both difficulties.
+        if (all === 0) {
+          problems.push(`run order: no ${v} readers at all`);
+          continue;
+        }
         const need = Math.max(1, Math.floor(all / 2));
         const got = first.filter((c) => c?.tags?.[key] === v).length;
         if (got < need) problems.push(`run order: ${got} ${v} reader(s) in the first ${EARLY_STOP}, need at least ${need}`);
@@ -199,7 +204,7 @@ const words = (c) => {
 const doorwayOf = (c) => c.tags?.doorway ?? c.profile?.doorway;
 // The kind of each hard rule (avoid, length, category, audience), so a reworded rule still matches:
 // "short: about 200 to 300 pages" and "quick: up to 200 pages" are both length rules.
-const ruleKind = (r) => {
+export const ruleKind = (r) => {
   const s = String(r).toLowerCase().trim();
   if (s.startsWith("avoid:")) return "avoid";
   if (/^(fiction|nonfiction) only$/.test(s)) return "category";

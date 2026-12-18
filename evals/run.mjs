@@ -111,6 +111,9 @@ let ranAt = new Date().toISOString();
 if (process.env.RESUME && fs.existsSync(outPath)) {
   const previous = JSON.parse(fs.readFileSync(outPath, "utf8"));
   if (previous.set !== SET) throw new Error(`${outName} is from set ${previous.set}, not ${SET}`);
+  // A held-out run resumes only the same readers it started with, so RESUME can't widen the pilot.
+  if (HELD_OUT && JSON.stringify(previous.caseIds ?? null) !== JSON.stringify(cases.map((c) => c.id)))
+    throw new Error(`${outName} was started on a different list of readers; a held-out run resumes only the same readers (decision 3.28)`);
   kept = previous.results;
   ranAt = previous.ranAt ?? ranAt;
   const done = kept.filter((r) => toRun.some((c) => c.id === r.id) && !r.error).length;
@@ -120,7 +123,7 @@ const finished = (id) => kept.some((r) => r.id === id && !r.error);
 const results = [];
 const save = () => {
   const merged = [...kept.filter((r) => !results.some((x) => x.id === r.id)), ...results];
-  fs.writeFileSync(outPath, JSON.stringify({ set: SET, ranAt, results: merged }, null, 2));
+  fs.writeFileSync(outPath, JSON.stringify({ set: SET, ranAt, ...(HELD_OUT ? { caseIds: cases.map((c) => c.id) } : {}), results: merged }, null, 2));
 };
 const spent = () => results.reduce((sum, r) => sum + (typeof r.trace?.totalUsd === "number" ? r.trace.totalUsd : 0), 0);
 const pending = toRun.filter((c) => !finished(c.id)).slice(0, SMOKE ?? Infinity);

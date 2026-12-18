@@ -1,6 +1,6 @@
 # Docs
 
-> **Status:** Living · The map of every doc in this repo. Last updated Dec 2, 2026.
+> **Status:** Living · The map of every doc in this repo. Last updated Dec 17, 2026.
 
 Each doc starts with a status line:
 - **Living:** current and kept up to date.

@@ -3,6 +3,7 @@
 // reader's answers and profile (check 2), the blind-reading comparison (check 3), near-copies
 // (check 4), planted flaws (check 5) and one shared voice (check 6). check-drafts.mts runs them on
 // the drafts in evals/drafts/; promote.mjs runs them again before it writes the held-out set.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +11,7 @@ import { LENGTH_BANDS, SLOT_SETTINGS } from "@/lib/engine/profile/slots";
 import { validateProfile } from "@/lib/engine/profile/validateProfile";
 import { renderBrief } from "@/lib/engine/profile/renderBrief";
 import type { TasteProfile } from "@/lib/contracts/tasteProfile";
-import { DOORWAYS, nearCopy } from "../sets.mjs";
+import { DOORWAYS, nearCopy, ruleKind as sharedRuleKind } from "../sets.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FLOW_VERSION = "v2-draft-2026-12";
@@ -112,7 +113,7 @@ export function gridProblems(rows: GridRow[]): string[] {
   need(rows.length, QUOTA.size, "readers", true);
   if (new Set(rows.map((r) => r.id)).size !== rows.length) p.push("ids: each row needs its own id");
   for (const d of DOORWAYS as Doorway[]) need(count(rows, (r) => r.doorway === d), QUOTA.doorways[d], `doorway ${d}`, true);
-  need(count(rows, (r) => r.doorway === "loved" && r.lovedMedium !== undefined && r.lovedMedium !== "book"), QUOTA.lovedNotBook, "loved: a show, film or game");
+  need(count(rows, (r) => r.doorway === "loved" && ["show", "film", "game"].includes(r.lovedMedium ?? "")), QUOTA.lovedNotBook, "loved: a show, film or game");
   for (const k of RULE_KINDS) need(count(rows, (r) => r.rules.includes(k)), QUOTA.perRuleKind, `hard rule ${k}`);
   need(count(rows, (r) => new Set(r.rules).size >= 2), QUOTA.twoRuleKinds, "two hard rules at once");
   for (const b of Object.keys(LENGTH_BANDS)) need(count(rows, (r) => r.length === b), QUOTA.perLengthBand, `length ${b}`);
@@ -136,13 +137,15 @@ export function gridProblems(rows: GridRow[]): string[] {
   need(pilot.length, QUOTA.pilot.size, "pilot readers", true);
   for (const d of DOORWAYS as Doorway[]) need(count(pilot, (r) => r.doorway === d), QUOTA.pilot.perDoorway, `pilot doorway ${d}`, true);
   if (rows.slice(0, pilot.length).some((r) => r.batch !== "pilot")) p.push("run order: the pilot readers come first");
-  // Stage 8's early stop (build notes): the first 30 hold at least half of each doorway's and difficulty's readers.
+  // Stage 8's early stop (build notes): the first 30 hold at least half (rounded down) of each doorway's
+  // and difficulty's readers, the same rule evals/sets.mjs applies at freezing. Rounding up for every
+  // group at once is impossible: 8+7+7+6+4 doorway places, or 23+8 difficulty places, is over 30.
   const first = rows.slice(0, 30);
   for (const [key, values] of [["doorway", DOORWAYS], ["difficulty", ["ordinary", "hard"]]] as const)
     for (const v of values) {
-      const all = count(rows, (r) => r[key] === v);
+      const need = Math.max(1, Math.floor(count(rows, (r) => r[key] === v) / 2));
       const got = count(first, (r) => r[key] === v);
-      if (got < Math.max(1, Math.floor(all / 2))) p.push(`run order: ${got} ${v} in the first 30, need at least ${Math.max(1, Math.floor(all / 2))}`);
+      if (got < need) p.push(`run order: ${got} ${v} in the first 30, need at least ${need}`);
     }
   return p;
 }
@@ -160,14 +163,10 @@ export function expectedHardRules(profile: TasteProfile): string[] {
   return out;
 }
 
-/** The kind of a hard-rule check string: avoid, length, category or audience. */
+/** The kind of a hard-rule check string: avoid, length, category or audience (one definition, in evals/sets.mjs). */
 export function ruleKind(rule: string): RuleKind | null {
-  const r = rule.toLowerCase().trim();
-  if (r.startsWith("avoid:")) return "avoid";
-  if (/^(fiction|nonfiction) only$/.test(r)) return "category";
-  if (r.startsWith("written for ")) return "audience";
-  if (/^(quick|short|medium|long|length):/.test(r)) return "length";
-  return null;
+  const k = sharedRuleKind(rule);
+  return (RULE_KINDS as string[]).includes(k) ? (k as RuleKind) : null;
 }
 
 // Which slot a strong or weighed check speaks for (the tuning set's wording).
@@ -270,10 +269,13 @@ export function readerProblems(r: Reader, questions: Question[]): string[] {
     at("the profile's answers don't match the answers part");
 
   // Every slot we read is backed by an answer: one to its own question, or a typed "anything else".
-  // Familiar or surprising may be inferred quietly (v2 design §2); avoid never can (validateProfile).
+  // Appeal factors may be inferred from other answers (v2 design §4, "infer before asking"), but a
+  // hard rule is a promise, so it is never inferred (validateProfile already refuses it for avoid).
   for (const [slot, value] of Object.entries(r.profile.slots)) {
+    const inferred = (value as { source: string }).source === "inferred";
+    if (inferred && (RULE_KINDS as string[]).includes(slot)) at(`${slot} is a hard rule, so it can't be inferred`);
     if (answeredSlots.has(slot) || answeredSlots.has("any")) continue;
-    if ((value as { source: string }).source === "inferred" && r.answers.some((a) => a.typed || a.slot !== "doorway")) continue;
+    if (inferred && r.answers.some((a) => a.typed || a.slot !== "doorway")) continue;
     at(`${slot} isn't backed by any answer`);
   }
 
@@ -314,13 +316,26 @@ export interface BlindProfile {
   id: string;
   doorway: Doorway;
   slots: Record<string, unknown>;
+  // Which answers it read (answersKey), so a reading of answers since edited doesn't count.
+  answersKey?: string;
 }
 export interface Verdict {
   id: string;
   slot: string;
   same: boolean;
   why?: string;
+  // The two values judged, so a verdict on text since rewritten doesn't count.
+  ours?: unknown;
+  blind?: unknown;
 }
+
+/** A fingerprint of a reader's answers: what a blind reading read. */
+export const answersKey = (r: { answers: Answer[] }) =>
+  createHash("sha256").update(JSON.stringify(r.answers.map(({ questionId, answer, typed }) => [questionId, answer, typed ?? false]))).digest("hex").slice(0, 16);
+
+/** The answers-only input a blind reader gets: ids, answers and their fingerprint, nothing else. */
+export const blindInput = (readers: Reader[]) =>
+  readers.map((r) => ({ id: r.id, answersKey: answersKey(r), answers: r.answers.map(({ questionId, question, slot, answer, typed }) => ({ questionId, question, slot, answer, ...(typed ? { typed } : {}) })) }));
 const FIXED = ["pace", "focus", "ideas", "ending", "familiarity", "published", "series", "category", "audience", "length"];
 const FREE = ["loved", "ingredients", "setting", "mood.words", "moment", "avoid"];
 const valueOf = (slots: Record<string, unknown>, key: string): unknown => {
@@ -343,6 +358,8 @@ export interface BlindResult {
   agreed: number;
   mustMatchMisses: string[];
   disagreements: string[];
+  freeCompared: number;
+  freeAgreed: number;
   needsVerdict: Array<{ id: string; slot: string; ours: unknown; blind: unknown }>;
 }
 
@@ -351,7 +368,11 @@ export interface BlindResult {
  * verdict on whether they mean the same. */
 export function compareBlind(r: Reader, blind: BlindProfile, verdicts: Verdict[]): BlindResult {
   const ours = r.profile.slots as Record<string, unknown>;
-  const res: BlindResult = { id: r.id, compared: 0, agreed: 0, mustMatchMisses: [], disagreements: [], needsVerdict: [] };
+  const res: BlindResult = { id: r.id, compared: 0, agreed: 0, mustMatchMisses: [], disagreements: [], freeCompared: 0, freeAgreed: 0, needsVerdict: [] };
+  if (blind.answersKey !== answersKey(r)) {
+    res.mustMatchMisses.push("the blind reading is of older answers: read this reader again");
+    return res;
+  }
   const tally = (ok: boolean, what: string, must: boolean) => {
     res.compared++;
     if (ok) res.agreed++;
@@ -370,14 +391,19 @@ export function compareBlind(r: Reader, blind: BlindProfile, verdicts: Verdict[]
     const b = valueOf(blind.slots, k);
     if (a === undefined && b === undefined) continue;
     if (a === undefined || b === undefined) {
+      res.freeCompared++;
       tally(false, `${k} (only ${a === undefined ? "the blind reading" : "ours"} has it)`, false);
       continue;
     }
-    const v = verdicts.find((x) => x.id === r.id && x.slot === k);
+    // Only a verdict on exactly these two values counts.
+    const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+    const v = verdicts.find((x) => x.id === r.id && x.slot === k && same(x.ours, a) && same(x.blind, b));
     if (!v) {
       res.needsVerdict.push({ id: r.id, slot: k, ours: a, blind: b });
       continue;
     }
+    res.freeCompared++;
+    if (v.same) res.freeAgreed++;
     tally(v.same, `${k} (judged different${v.why ? `: ${v.why}` : ""})`, false);
   }
   return res;
@@ -389,7 +415,10 @@ export function blindSummary(results: BlindResult[]) {
   const agreed = results.reduce((n, r) => n + r.agreed, 0);
   const failing = results.filter((r) => r.mustMatchMisses.length > 0 || r.needsVerdict.length > 0 || (r.compared && r.agreed / r.compared < AGREEMENT_BAR));
   const share = compared ? agreed / compared : 0;
-  return { compared, agreed, share, failing, ok: failing.length === 0 && share >= AGREEMENT_BAR };
+  // Fixed taps agree almost by construction, so free text (mostly read from typed answers) is shown on its own.
+  const freeCompared = results.reduce((n, r) => n + r.freeCompared, 0);
+  const freeAgreed = results.reduce((n, r) => n + r.freeAgreed, 0);
+  return { compared, agreed, share, freeCompared, freeAgreed, failing, ok: failing.length === 0 && share >= AGREEMENT_BAR };
 }
 
 // ---------- Check 4: near-copies ----------
@@ -407,9 +436,13 @@ export function nearCopies(readers: Reader[], tuning: unknown[]): Array<{ ids: s
 // ---------- Check 6: one shared voice ----------
 
 const wordsIn = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
-const readerTexts = (r: Reader) => [r.card.wants, ...r.card.wontRead, ...r.answers.filter((a) => a.typed).map((a) => a.answer)];
-const typedWithWords = (r: Reader) => r.answers.filter((a) => a.typed && wordsIn(a.answer).length > 0);
-/** A reader who types short or casually: a typed answer of three words or fewer, or one not starting with a capital. */
+// The reader's own voice: typed answers except titles and emoji, which say nothing about how someone writes.
+const NOT_VOICE = new Set(["anchor", "emoji"]);
+const voiced = (r: Reader) => r.answers.filter((a) => a.typed && !NOT_VOICE.has(a.questionId));
+const readerTexts = (r: Reader) => [r.card.wants, ...r.card.wontRead, ...voiced(r).map((a) => a.answer)];
+const typedWithWords = (r: Reader) => voiced(r).filter((a) => wordsIn(a.answer).length > 0);
+/** A reader who types short or casually: a typed answer in their own voice (not a title or emoji) of
+ * three words or fewer, or one not starting with a capital. */
 export const typesCasually = (r: Reader) => typedWithWords(r).some((a) => wordsIn(a.answer).length <= 3 || /^[\p{Ll}]/u.test(a.answer.trim()));
 
 /** Check 6: no 4-word phrase in more than 3 readers; typed answers range from a word or two to a

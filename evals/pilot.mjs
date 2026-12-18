@@ -36,21 +36,26 @@ export function pilotReport(cases, run) {
     return "other: not a clean result";
   };
   const outcomes = cases.map((c) => outcome(results.get(c.id)));
-  const tally = (list) => [...list.reduce((m, o) => m.set(o, (m.get(o) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
   const readerSide = {
     "profile valid": valid.filter((v) => v.ok).length,
     "brief renders": valid.filter((v) => v.ok && brief(v.profile)).length,
   };
-  const mechanical = outcomes.filter((o) => o === "three picks" || o.startsWith("clean 422") || o === "clean 502: no grounded picks").length;
-  const pass = Object.values(readerSide).every((n) => n === cases.length) && mechanical === cases.length;
+  const clean = outcomes.filter((o) => o === "three picks" || o.startsWith("clean 422") || o === "clean 502: no grounded picks").length;
+  const serviceFailed = outcomes.some((o) => o.startsWith("clean 502: the model service"));
+  const pass = Object.values(readerSide).every((n) => n === cases.length) && clean === cases.length;
+  // Totals only, and no count small enough to point at one reader: the engine's outcomes are shown as
+  // "three picks" against "a clean 422 or 502", each as a number only when both sides have 5 or more.
+  const three = outcomes.filter((o) => o === "three picks").length;
+  const rest = clean - three;
+  const shown = three >= 5 && rest >= 5 ? `three picks ${three}, a clean 422 or 502 ${rest}` : rest === 0 ? `three picks ${three}` : three >= 5 ? "three picks for most; under 5 a clean 422 or 502" : "a clean 422 or 502 for 5 or more";
   const lines = [
     `Pilot check, set ${run.set} (${cases.length} readers; totals only)`,
     ...Object.entries(readerSide).map(([k, n]) => `  ${n === cases.length ? "pass" : "FAIL"}  ${k}: ${n}/${cases.length}`),
-    `  ${mechanical === cases.length ? "pass" : "FAIL"}  ran cleanly: ${mechanical}/${cases.length}`,
-    ...tally(outcomes).map(([o, n]) => `        ${o}: ${n}`),
+    `  ${clean === cases.length ? "pass" : "FAIL"}  ran cleanly: ${clean}/${cases.length}${clean === cases.length ? ` (${shown})` : ""}`,
+    ...(serviceFailed ? ["        the model service failed on some readers: rerun with RESUME=1 (same command)"] : []),
     pass ? "All pass." : "Not yet: reader-side failures are fixed in the drafts; a service failure is rerun with RESUME=1; engine outcomes are recorded as they are.",
   ];
-  return { pass, lines, outcomes: tally(outcomes) };
+  return { pass, lines, outcomes: { cleanly: clean, of: cases.length, engine: shown } };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -65,5 +70,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (run.set !== SET) throw new Error(`${RUN} is from set ${run.set}, not ${SET}`);
   const { pass, lines, outcomes } = pilotReport(set.cases, run);
   console.log(lines.join("\n"));
-  logHeldOutEnd(SET, "pilot.mjs", "$0 (no model calls)", undefined, { pass, outcomes: Object.fromEntries(outcomes) });
+  logHeldOutEnd(SET, "pilot.mjs", "$0 (no model calls)", undefined, { pass, ...outcomes });
 }

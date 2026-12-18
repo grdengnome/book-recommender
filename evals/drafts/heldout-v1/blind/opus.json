@@ -36,7 +36,8 @@
     "source": "asked",
     "confidence": "clear"
    }
-  }
+  },
+  "answersKey": "ffddef82519f0581"
  },
  {
   "id": "ho-04",
@@ -74,7 +75,8 @@
     "source": "asked",
     "confidence": "clear"
    }
-  }
+  },
+  "answersKey": "33357de3e3f1b6ae"
  },
  {
   "id": "ho-06",
@@ -109,7 +111,8 @@
     "source": "asked",
     "confidence": "clear"
    }
-  }
+  },
+  "answersKey": "c9aef33464f351ae"
  },
  {
   "id": "ho-08",
@@ -135,6 +138,29 @@
     "source": "asked",
     "confidence": "clear"
    }
-  }
+  },
+  "answersKey": "ed85fcbefef1f5c9"
+ },
+ {
+  "id": "ho-10",
+  "doorway": "surprise",
+  "slots": {
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "steady",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ideas": {
+    "value": "escape",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  },
+  "answersKey": "2d0534d3f4c77166"
  }
 ]
