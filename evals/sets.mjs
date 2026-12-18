@@ -236,11 +236,18 @@ export function writeHeldOutSet(name, set, { dir = CASES_DIR } = {}) {
   if (set.set !== name || set.split !== "held-out") throw new Error(`Set ${name}: its file must say set "${name}" and split "held-out"`);
   const problems = heldOutProblems(set);
   if (problems.length) throw new Error(`Held-out set ${name} isn't complete:\n- ${problems.join("\n- ")}`);
-  const file = path.join(dir, `${name}.json`);
-  if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file, "utf8")).frozen === true) throw new Error(`Set ${name} is frozen; never edit a frozen set. Promote a new version instead`);
   const registryFile = path.join(dir, "..", "splits.json");
   const registry = splits(registryFile);
   if (registry[name] && registry[name] !== "held-out") throw new Error(`${name} is in evals/splits.json as ${registry[name]}`);
-  fs.writeFileSync(file, JSON.stringify(set, null, 2) + "\n");
+  // One open file for the frozen check and the write, so the file can't change between them.
+  const fd = fs.openSync(path.join(dir, `${name}.json`), fs.constants.O_RDWR | fs.constants.O_CREAT);
+  try {
+    const existing = fs.readFileSync(fd, "utf8");
+    if (existing.trim() && JSON.parse(existing).frozen === true) throw new Error(`Set ${name} is frozen; never edit a frozen set. Promote a new version instead`);
+    fs.ftruncateSync(fd, 0);
+    fs.writeSync(fd, JSON.stringify(set, null, 2) + "\n", 0);
+  } finally {
+    fs.closeSync(fd);
+  }
   if (!registry[name]) fs.writeFileSync(registryFile, JSON.stringify({ ...registry, [name]: "held-out" }, null, 2) + "\n");
 }
