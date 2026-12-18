@@ -17,6 +17,7 @@ export const FLOW_VERSION = "v2-draft-2026-12";
 export const AGREEMENT_BAR = 0.75; // plan check 3: at least 3 in 4 compared slots agree
 export const PHRASE_WORDS = 4; // plan check 6: no phrase of 4+ words…
 export const PHRASE_READERS = 3; // …in more than 3 readers
+export const RUBRIC = ["relevance", "non-obviousness", "range", "real & correct", "traceability", "variety across sessions"];
 
 // ---------- The question list ----------
 
@@ -235,6 +236,10 @@ export function readerProblems(r: Reader, questions: Question[]): string[] {
   if (r.tags?.doorway !== r.profile.doorway) at("the doorway tag doesn't match the profile");
   if (r.profile.slots.audience?.value === "children") at("v0 has no children's books (decision 1.14)");
   if (!r.card?.wants?.trim()) at("the card needs wants");
+  // The same shape every case set must have (tests/eval-cases.test.mts; rubric in docs/quality/eval-set.md).
+  for (const f of ["id", "label", "tests"] as const) if (!r[f]?.trim()) at(`needs ${f}`);
+  if (!["active", "approximation"].includes(r.status)) at(`status "${r.status}" isn't active or approximation`);
+  if (!r.focus?.length || r.focus.some((d) => !RUBRIC.includes(d))) at(`focus must be rubric dimensions (${RUBRIC.join(", ")})`);
 
   const byId = new Map(questions.map((q) => [q.id, q]));
   const answeredSlots = new Set<string>();

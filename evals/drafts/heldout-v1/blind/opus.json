@@ -1,0 +1,140 @@
+[
+ {
+  "id": "ho-02",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "The Poppy War",
+      "creator": "R.F. Kuang",
+      "medium": "book",
+      "twist": "less bleak"
+     },
+     {
+      "title": "The Fifth Season",
+      "medium": "book",
+      "twist": "less bleak"
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "devastating",
+      "cozy"
+     ],
+     "intensity": 5
+    },
+    "source": "asked",
+    "confidence": "partial"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-04",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "a heist or con",
+     "built on real history, like an actual forgery or robbery"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "the past"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "lively"
+     ],
+     "intensity": 3
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "graphic violence"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-06",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "gutted"
+     ],
+     "intensity": 5
+    },
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "ending": {
+    "value": "bittersweet",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "a breakup after six years together; wants a book that sits with the grief instead of cheering them up",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "animals dying",
+     "romance as the main plot",
+     "weddings"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-08",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "getting back into reading after not finishing a book since 2023; wants it not to feel like homework",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "page-turner",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "warm"
+     ],
+     "intensity": 2
+    },
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ }
+]

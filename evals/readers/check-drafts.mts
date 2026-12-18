@@ -1,7 +1,7 @@
 // Runs the drafting checks on a batch of held-out drafts (plan checks 1–6; docs/quality/test-readers-v2-plan.md).
 // Free: no model calls. The drafts live in evals/drafts/<set>/:
 //   grid.json            the quota grid, one row per reader, in run order (check 1)
-//   readers.json         { readers: [...] }: drafted readers in the three parts (checks 2, 4, 6)
+//   readers*.json        { readers: [...] }: drafted readers in the three parts, one file per drafting agent (checks 2, 4, 6)
 //   blind/*.json         [{ id, doorway, slots }]: profiles written blind from the answers alone (check 3)
 //   verdicts.json        [{ id, slot, same, why }]: a third agent's reading of free-text slots (check 3)
 //   planted-readers.json { readers: [...] }: readers planted with flaws, mixed in unannounced (check 5)
@@ -31,7 +31,12 @@ export function checkDrafts(): DraftReport {
   const grid = read<{ flowVersion: string; rows: GridRow[] }>("grid.json", { flowVersion: "", rows: [] });
   const rows = BATCH === "pilot" ? grid.rows.filter((r) => r.batch === "pilot") : grid.rows;
   const questions = loadQuestions(grid.flowVersion);
-  const drafted = read<{ readers: Reader[] }>("readers.json", { readers: [] }).readers;
+  // Every readers*.json file (one per drafting agent), in grid (run) order.
+  const order = (id: string) => (grid.rows.findIndex((r) => r.id === id) + grid.rows.length + 1) % (grid.rows.length + 1);
+  const drafted = readdirSync(DIR)
+    .filter((f) => /^readers.*\.json$/.test(f))
+    .flatMap((f) => read<{ readers: Reader[] }>(f, { readers: [] }).readers)
+    .sort((a, b) => order(a.id) - order(b.id));
   const planted = read<{ readers: Reader[] }>("planted-readers.json", { readers: [] }).readers;
   const all = [...drafted, ...planted];
   const lines: string[] = [];

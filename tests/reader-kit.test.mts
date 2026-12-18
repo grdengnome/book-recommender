@@ -123,6 +123,9 @@ test("check 2 catches answers that don't fit the question list or the profile", 
   const wrongSlot = good();
   wrongSlot.answers[3].slot = "focus";
   assert.match(readerProblems(wrongSlot, Q).join(" | "), /speed fills pace, not focus/);
+  const focus = good();
+  focus.focus = ["nonObvious"];
+  assert.match(readerProblems(focus, Q).join(" | "), /focus must be rubric dimensions/);
   const invalid = good();
   (invalid.profile.slots as Record<string, unknown>).vibe = { value: "x", source: "asked", confidence: "clear" };
   assert.match(readerProblems(invalid, Q).join(" | "), /unknown slot/);

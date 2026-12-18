@@ -145,3 +145,13 @@ Written after the three reviews of the seal, before any reader is drafted. Each 
 - The permission block also covers held-out results and traces, and the run's file names must start with `heldout-` so it applies. Diffs show "binary files differ" for held-out sets.
 - Drafting happens in `evals/drafts/`, which the block doesn't cover, so the drafting agents can write and check the readers. The next PR's promote step is the only thing that writes the held-out set, and the drafts are removed at freezing. Git history keeps them, which the limits already allow for.
 
+
+## Build notes, Dec 17
+
+Written while building the drafting kit, before any pilot reader is promoted. Each item tightens or clarifies the plan; none loosens it.
+
+- Readers answer a fixed question list, `evals/readers/flow-v2-draft-2026-12.json` (the set's flow version), drawn from the v2 question formats. It's test scaffolding, not the app's question flow (Grim, Dec 17). Tap options map to slot values, so check 2 also confirms by code that each tap shows in the profile, on top of the blind reading.
+- Check 3's "3 in 4" includes exactly 3 in 4. A free-text slot only one side read counts as a disagreement; "no familiar or surprising lean" reads as neutral on both sides, as the brief reads it.
+- Check 5 counts a planted reader as caught when checks 2, 3 or 4 flag it.
+- Check 6's "short or casual" means at least one typed answer of three words or fewer, or one that starts in lowercase. "A full sentence" means eight words or more.
+- Each pilot tool loads the set once: the runner, then the pilot check on its results. The pilot check logs whether every check passed, and freezing requires a passing pilot check and Grim's review (check 8), so the set can't be frozen ahead of either.

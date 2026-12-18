@@ -1,0 +1,140 @@
+[
+ {
+  "id": "ho-01",
+  "slot": "loved",
+  "same": true,
+  "why": "Same book, same hook; short-chapters detail is extra, not a fit change"
+ },
+ {
+  "id": "ho-01",
+  "slot": "mood.words",
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-02",
+  "slot": "loved",
+  "same": false,
+  "why": "Fifth Season has a 'less bleak' twist in blind but none in ours"
+ },
+ {
+  "id": "ho-02",
+  "slot": "mood.words",
+  "same": true,
+  "why": "Identical mood words"
+ },
+ {
+  "id": "ho-03",
+  "slot": "ingredients",
+  "same": false,
+  "why": "Blind adds 'not a young widow' rule-out; ours lacks it and mystery item"
+ },
+ {
+  "id": "ho-03",
+  "slot": "setting",
+  "same": true,
+  "why": "Same place and era, worded differently"
+ },
+ {
+  "id": "ho-04",
+  "slot": "ingredients",
+  "same": true,
+  "why": "Same heist/con and real-history ingredients; extra example only"
+ },
+ {
+  "id": "ho-04",
+  "slot": "setting",
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-04",
+  "slot": "mood.words",
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-04",
+  "slot": "avoid",
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-06",
+  "slot": "mood.words",
+  "same": true,
+  "why": "'Gutted' and 'devastating' both mean deeply sad"
+ },
+ {
+  "id": "ho-06",
+  "slot": "moment",
+  "same": false,
+  "why": "Blind adds wish to sit with grief, not cheer up; changes fit"
+ },
+ {
+  "id": "ho-06",
+  "slot": "avoid",
+  "same": true,
+  "why": "identical lists after our profile was fixed to add weddings"
+ },
+ {
+  "id": "ho-07",
+  "slot": "moment",
+  "same": true,
+  "why": "Same 14-hour Japan flight, first trip, one big book"
+ },
+ {
+  "id": "ho-08",
+  "slot": "mood.words",
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-08",
+  "slot": "moment",
+  "same": true,
+  "why": "Same return-to-reading after slump, not homework"
+ },
+ {
+  "id": "ho-09",
+  "slot": "mood.words",
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-91",
+  "slot": "mood.words",
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-91",
+  "slot": "moment",
+  "same": true,
+  "why": "Same four-day Canada train, one big book"
+ },
+ {
+  "id": "ho-92",
+  "slot": "ingredients",
+  "same": true,
+  "why": "Same real case solved by detectives and forensics"
+ },
+ {
+  "id": "ho-92",
+  "slot": "avoid",
+  "same": true,
+  "why": "Gore matches graphic violence; lurid detail matches lurid stuff"
+ },
+ {
+  "id": "ho-93",
+  "slot": "loved",
+  "same": true,
+  "why": "Identical work, hook and twist"
+ },
+ {
+  "id": "ho-93",
+  "slot": "avoid",
+  "same": true,
+  "why": "Identical rule-out"
+ }
+]

@@ -29,7 +29,7 @@ Non-obviousness for everyone else · range within a set · repeats across reader
 
 ## Making the thresholds mean something
 - **Beat a simple baseline.** The same profiles also go through plain "ask Claude for 3 books" (no catalogs, no engine). If the engine doesn't clearly beat it on relevance, it isn't ready, whatever its absolute scores. "Clearly" means at least 10 percentage points more picks rated good or better. The scorecard now shows this difference with its 95% range and per-reader split; "10 points" stands, the same size as stage 8's margin ([decision 3.25](../decisions.md)); the noise check sets how many readers that needs ([decision 3.20](../decisions.md)). A result marked fragile counts as not yet clear: regrade once only if the verdict depends on it ([decision 3.27](../decisions.md)).
-- **Every segment, not just the average.** The bar must hold for each doorway (loved · feeling · ingredient · moment · surprise) and reader type; an average can hide a failing doorway. Every failed pick is read.
+- **Every segment, not just the average.** The bar must hold for each doorway (loved · feeling · ingredient · moment · surprise) and reader type; an average can hide a failing doorway. Every failed pick is read. On held-out runs, failed picks are read on tuning readers only. The per-doorway check reads held-out doorways as groups of 5 or more readers; the first gate's plan sets exactly how.
 - **Repeat runs.** Each case runs 2–3 times; a pass must hold across runs. A gate miss is rerun to confirm before acting on it.
 - **Tied to real readers.** After the pilot, check whether eval scores predicted what readers felt; if they didn't, the bar is adjusted, with the change logged.
 
