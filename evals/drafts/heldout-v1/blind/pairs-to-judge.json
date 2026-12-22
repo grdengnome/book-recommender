@@ -1,27 +1,14 @@
 [
  {
-  "id": "ho-13",
+  "id": "ho-40",
   "slot": "ingredients",
   "ours": [
-   "a small cast",
-   "a simple, linear timeline"
+   "written in Spanish or a very careful translation from it",
+   "someone beyond the usual García Márquez and Bolaño"
   ],
   "blind": [
-   "a small cast",
-   "a story that goes in a straight line"
+   "Spanish-language or a very careful translation"
   ]
- },
- {
-  "id": "ho-13",
-  "slot": "moment",
-  "ours": "a sick day on the couch with soup",
-  "blind": "sick day. couch, blanket, soup"
- },
- {
-  "id": "ho-32",
-  "slot": "moment",
-  "ours": "late at night, can't sleep: after a shift ends around 3 a.m., brain won't switch off; nothing she'd need to take notes on",
-  "blind": "late at night, can't sleep: gets off work around 3 a.m. and their brain won't shut off; nothing they'd need to take notes on"
  },
  {
   "id": "ho-42",
@@ -31,8 +18,21 @@
    "quiet, low stakes"
   ],
   "blind": [
-   "small-scale magic",
-   "quiet, low stakes"
+   "small, quiet magic",
+   "a lighthouse keeper's kid",
+   "quiet stakes"
   ]
+ },
+ {
+  "id": "ho-45",
+  "slot": "moment",
+  "ours": "in the bath with the door locked, away from four roommates",
+  "blind": "reading in the bath with the door locked; four roommates"
+ },
+ {
+  "id": "ho-46",
+  "slot": "moment",
+  "ours": "a 50 minute train commute each way, tired after work, wants to forget the surroundings",
+  "blind": "50-minute train ride each way after work, tired; wants to forget the commute"
  }
 ]

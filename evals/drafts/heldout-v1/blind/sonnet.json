@@ -754,38 +754,6 @@
   }
  },
  {
-  "id": "ho-45",
-  "answersKey": "37b5ea392f9b713a",
-  "doorway": "feeling",
-  "slots": {
-   "mood": {
-    "value": {
-     "words": [
-      "intense",
-      "jumpy"
-     ]
-    },
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "length": {
-    "value": "medium",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "pace": {
-    "value": "page-turner",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "moment": {
-    "value": "between night shifts, usually 9am in bed with blackout curtains",
-    "source": "typed",
-    "confidence": "clear"
-   }
-  }
- },
- {
   "id": "ho-49",
   "answersKey": "39a355540aeef0fb",
   "doorway": "ingredient",

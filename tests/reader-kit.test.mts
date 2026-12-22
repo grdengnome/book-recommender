@@ -5,18 +5,16 @@
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, mergeCaught, gridMismatches, gridProblems, loadQuestions, nearCopies,
+  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, HARD_KINDS, mergeCaught, gridMismatches, gridProblems, loadQuestions, nearCopies,
   plantedMissed, readerProblems, ruleKind, voiceProblems, type GridRow, type Reader,
 } from "../evals/readers/kit";
 import { access, heldOutResumeProblem, loadSet, logHeldOutEnd, nearCopy, writeHeldOutSet } from "../evals/sets.mjs";
 import { pilotReport } from "../evals/pilot.mjs";
 import { freezeProblems, promoteProblems } from "../evals/promote.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const Q = loadQuestions();
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -68,8 +66,34 @@ test("the question list is well formed: unique ids, known slots, versioned", () 
   for (const s of ["category", "audience", "length", "avoid"]) assert.ok(Q.some((q) => q.slot === s), s);
 });
 
-test("check 1: the real grid meets every quota, and a broken one is caught", () => {
-  const grid = JSON.parse(readFileSync(path.join(ROOT, "evals/drafts/heldout-v1/grid.json"), "utf8"));
+// A 60-row grid that meets every quota, built here so the test outlives any set's drafts (they're
+// removed at freezing). Doorways are spread evenly, so the pilot and the first 30 hold their share.
+function quotaGrid(): GridRow[] {
+  const doorways = ["loved", "ingredient", "feeling", "moment", "surprise"] as const;
+  const total = { loved: 15, ingredient: 13, feeling: 13, moment: 11, surprise: 8 };
+  const pilot = [...doorways, ...doorways];
+  const rest = doorways
+    .flatMap((d) => Array.from({ length: total[d] - 2 }, (_, j) => ({ d, at: (j + 0.5) / (total[d] - 2) })))
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.d);
+  const pick = <T,>(xs: readonly T[], i: number) => xs[i % xs.length];
+  let hard = 0, loved = 0, lengths = 0;
+  return [...pilot, ...rest].map((doorway, i) => {
+    const row: GridRow = { id: `t-${i + 1}`, batch: i < 10 ? "pilot" : "rest", doorway, difficulty: i % 4 === 3 ? "hard" : "ordinary", rules: [], familiarity: pick(["familiar", "neutral", "surprising"] as const, i), drafter: i % 2 ? "b" : "a", persona: "" };
+    if (row.difficulty === "hard") row.hardKind = pick(HARD_KINDS, hard++);
+    if (i % 6) row.intensity = (i % 6) as GridRow["intensity"];
+    if (doorway === "loved") row.lovedMedium = pick(["book", "show", "film", "game"] as const, loved++);
+    const half = Math.floor(i / 10) % 2;
+    if (i % 10 === 1) (row.category = half ? "fiction" : "nonfiction"), row.rules.push("category", "avoid");
+    if (i % 10 === 2) (row.audience = half ? "adult" : "young-adult"), row.rules.push("audience");
+    if (i % 10 === 5) (row.length = pick(["quick", "short", "medium", "long"] as const, lengths++)), row.rules.push("length");
+    if (i % 10 === 6) (row.length = pick(["quick", "short", "medium", "long"] as const, lengths++)), row.rules.push("length");
+    return row;
+  });
+}
+
+test("check 1: a grid that meets every quota passes, and a broken one is caught", () => {
+  const grid = { rows: quotaGrid() };
   assert.deepEqual(gridProblems(grid.rows), []);
   const rows: GridRow[] = clone(grid.rows);
   rows.pop(); // 59 readers

@@ -55,6 +55,10 @@ Each reader matches its grid row exactly: doorway, difficulty, the kinds of hard
 - `foreign-title`: a loved or mentioned title that's non-English or accented (written correctly in the profile, possibly misspelled in typing).
 - `narrow`: a very specific request that real books can still meet.
 
+## Who they are
+
+Vary what defines each person: a stage of life, a habit, a place, who they live with, what just happened to them. A job is only one option, so use one for at most 1 reader in 4, and never the same job twice in a set. (The first set leaned on jobs: 24 of 60 cards named one, against 8 of the grid's seeds, and two jobs repeated until they were swapped.)
+
 ## Voice
 
 Every reader sounds like a different person. Vary length: some typed answers are a word or two, some a full rambling sentence. At least a third of readers type short or casually. Avoid stock phrases ("a warm hug", "edge of my seat", "can't put down", "page-turner that"), and never reuse a four-word phrase another reader used.

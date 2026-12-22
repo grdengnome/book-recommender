@@ -237,7 +237,7 @@
   },
   {
    "id": "ho-41",
-   "label": "Bartender who wants a narrator running a con",
+   "label": "Always guesses the twist, wants to be conned",
    "tests": "Ingredient doorway; strong intensity; leans surprising",
    "status": "active",
    "focus": [
@@ -245,7 +245,7 @@
     "non-obviousness"
    ],
    "card": {
-    "wants": "A twenty-something bartender who loves heist films wants a novel narrated by a con artist who may be conning the reader too.",
+    "wants": "Twenty-three, and always the one who calls the twist before the film ends. Wants a novel narrated by a con artist who may be conning the reader too.",
     "wontRead": []
    },
    "tags": {
@@ -532,7 +532,7 @@
   },
   {
    "id": "ho-45",
-   "label": "Night-shift nurse who wants to feel jumpy",
+   "label": "Four roommates, one locked door, wants to be jumpy",
    "tests": "Feeling doorway; length rule (medium); typed mood and moment",
    "status": "active",
    "focus": [
@@ -540,7 +540,7 @@
     "real & correct"
    ],
    "card": {
-    "wants": "An ER nurse on nights wants a tense, jittery read of middling length to fill the gaps between shifts.",
+    "wants": "Shares a loud house with four roommates and wants a tense, jittery read of middling length for the one room with a lock.",
     "wontRead": []
    },
    "tags": {
@@ -583,7 +583,7 @@
      "questionId": "reading-hour",
      "question": "When will you read it?",
      "slot": "moment",
-     "answer": "between night shifts, usually 9am in bed w blackout curtains",
+     "answer": "in the bath w the door locked. i have four roommates",
      "typed": true
     }
    ],
@@ -596,7 +596,7 @@
     ],
     "weighed": [
      "pace: page-turner",
-     "moment: between night shifts, reading in bed in the morning"
+     "moment: in the bath behind a locked door, away from roommates"
     ],
     "nonObviousRequired": false,
     "notes": "All three must be 300 to 500 pages and keep the tension up throughout."
@@ -626,7 +626,7 @@
       "confidence": "clear"
      },
      "moment": {
-      "value": "between night shifts, reading in bed in the morning",
+      "value": "in the bath with the door locked, away from four roommates",
       "source": "typed",
       "confidence": "clear"
      }
@@ -655,7 +655,7 @@
      },
      {
       "question": "When will you read it?",
-      "answer": "between night shifts, usually 9am in bed w blackout curtains",
+      "answer": "in the bath w the door locked. i have four roommates",
       "typed": true
      }
     ],

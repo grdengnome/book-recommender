@@ -595,51 +595,6 @@
   }
  },
  {
-  "id": "ho-36",
-  "answersKey": "829541f0a626427c",
-  "doorway": "ingredient",
-  "slots": {
-   "ingredients": {
-    "value": [
-     "small dragons",
-     "a bakery"
-    ],
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "mood": {
-    "value": {
-     "words": [
-      "cozy"
-     ],
-     "intensity": 2
-    },
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "series": {
-    "value": "series-ok",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "moment": {
-    "value": "After bedtime, with a tired brain.",
-    "source": "typed",
-    "confidence": "partial"
-   },
-   "ideas": {
-    "value": "escape",
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "familiar",
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
   "id": "ho-38",
   "answersKey": "6f49858170196614",
   "doorway": "moment",
@@ -705,38 +660,6 @@
     "value": [
      "sexual content"
     ],
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
-  "id": "ho-46",
-  "answersKey": "1b5647bbac17930f",
-  "doorway": "moment",
-  "slots": {
-   "moment": {
-    "value": "A 50-minute train commute each way with a tired brain after work; wants to forget the man eating tuna next to them.",
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "mood": {
-    "value": {
-     "words": [
-      "funny"
-     ],
-     "intensity": 3
-    },
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "pace": {
-    "value": "page-turner",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "familiar",
     "source": "asked",
     "confidence": "clear"
    }
@@ -967,73 +890,6 @@
    "familiarity": {
     "value": "familiar",
     "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
-  "id": "ho-40",
-  "answersKey": "d681fd6569c00466",
-  "doorway": "loved",
-  "slots": {
-   "loved": {
-    "value": [
-     {
-      "title": "Pedro Páramo",
-      "creator": "Juan Rulfo",
-      "medium": "book",
-      "hooked": [
-       "writing",
-       "world"
-      ]
-     }
-    ],
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "surprising",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "length": {
-    "value": "long",
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
-  "id": "ho-42",
-  "answersKey": "f624bafad49f082d",
-  "doorway": "feeling",
-  "slots": {
-   "mood": {
-    "value": {
-     "words": [
-      "hushed"
-     ],
-     "intensity": 1
-    },
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "audience": {
-    "value": "young-adult",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "surprising",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "ingredients": {
-    "value": [
-     "small-scale magic",
-     "quiet, low stakes"
-    ],
-    "source": "typed",
     "confidence": "clear"
    }
   }

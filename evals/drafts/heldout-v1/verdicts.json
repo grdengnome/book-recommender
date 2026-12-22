@@ -342,119 +342,1658 @@
   "same": true,
   "why": "Identical rule-out lists"
  },
- {"id":"ho-11","slot":"loved","ours":[{"title":"Severance","creator":"Dan Erickson","medium":"show","hooked":["world","twists"],"twist":"the same eerie office atmosphere, as a book"}],"blind":[{"title":"Severance","medium":"show","hooked":["world","twists"],"twist":"same creepy office energy but it's a book"}],"same":true,"why":"Same show, hooks and twist"},
- {"id":"ho-11","slot":"avoid","ours":["graphic violence"],"blind":["graphic violence"],"same":true,"why":"Identical rule-out"},
- {"id":"ho-12","slot":"ingredients","ours":["the deep sea","the people who explore it"],"blind":["the deep sea: what's actually down there","the people who go down and explore it"],"same":true,"why":"Same two ingredients, reworded"},
- {"id":"ho-12","slot":"setting","ours":["the sea"],"blind":["the sea"],"same":true,"why":"Identical setting"},
- {"id":"ho-13","slot":"mood.words","ours":["uplifting"],"blind":["uplifting"],"same":true,"why":"Identical mood word"},
- {"id":"ho-13","slot":"moment","ours":"a sick day on the couch with soup","blind":"sick day on the couch with blanket and soup","same":true,"why":"Blanket is trivial extra detail"},
- {"id":"ho-14","slot":"ingredients","ours":["going through a late parent's belongings"],"blind":["someone going through a parent's belongings after their death"],"same":true,"why":"Same situation, reworded"},
- {"id":"ho-14","slot":"moment","ours":"his mum died in August and he is clearing out her flat at weekends","blind":"Their mum died in August and they are the one clearing her flat, doing it on weekends.","same":true,"why":"Same bereavement and flat clearing"},
- {"id":"ho-14","slot":"avoid","ours":["self-help","grief workbooks or stage models"],"blind":["self-help","books with stages or exercises"],"same":true,"why":"Stages or exercises matches workbooks and stage models"},
- {"id":"ho-15","slot":"mood.words","ours":["restless"],"blind":["restless"],"same":true,"why":"Identical mood word"},
- {"id":"ho-16","slot":"loved","ours":[{"title":"Lessico famigliare","creator":"Natalia Ginzburg","medium":"book","hooked":["people","writing"]}],"blind":[{"title":"Lessico famigliare","creator":"Natalia Ginzburg","medium":"book","hooked":["people","writing"]}],"same":true,"why":"Identical work and hooks"},
- {"id":"ho-16","slot":"ingredients","ours":["a family's private sayings and table talk"],"blind":["the little sayings a family repeats at the table for decades"],"same":true,"why":"Same family sayings ingredient"},
- {"id":"ho-16","slot":"mood.words","ours":["quiet"],"blind":["quiet"],"same":true,"why":"Identical mood word"},
- {"id":"ho-17","slot":"ingredients","ours":["someone alone for months","a remote lighthouse or weather station"],"blind":["someone stuck alone for months at a lighthouse or a weather station"],"same":true,"why":"Same content, merged into one item"},
- {"id":"ho-17","slot":"setting","ours":["somewhere cold","the sea"],"blind":["somewhere cold","the sea"],"same":true,"why":"Identical settings"},
- {"id":"ho-18","slot":"mood.words","ours":["eerie"],"blind":["eerie","quietly unsettling"],"same":true,"why":"Quietly unsettling is a near synonym of eerie"},
- {"id":"ho-19","slot":"loved","ours":[{"title":"Inside Man","creator":"Spike Lee","medium":"film","hooked":["twists"],"twist":"shorter"}],"blind":[{"title":"Inside Man","creator":"Spike Lee","medium":"film","hooked":["twists"],"twist":"shorter"}],"same":true,"why":"Identical work, hook and twist"},
- {"id":"ho-19","slot":"moment","ours":"about 20 minutes in bed at night once the kids are asleep","blind":"in bed once the kids are down, about 20 minutes before falling asleep","same":true,"why":"Same bedtime window"},
- {"id":"ho-20","slot":"ingredients","ours":["found family","a quest or a hunt","an unexpected connection","misfits who become each other's people"],"blind":["found family","a quest or a hunt","an unexpected connection","a bunch of misfits who become each other's people"],"same":true,"why":"Same four ingredients"},
- {"id":"ho-20","slot":"mood.words","ours":["cozy"],"blind":["cozy"],"same":true,"why":"Identical mood word"},
- {"id":"ho-21","slot":"loved","ours":[{"title":"Jeeves and Wooster stories","creator":"P. G. Wodehouse","medium":"book"}],"blind":[{"title":"Jeeves","creator":"P. G. Wodehouse","medium":"book","twist":"has run out of Jeeves, wants another that causes helpless public laughter"}],"same":false,"why":"Blind adds a twist: new, laugh-out-loud read; ours has none"},
- {"id":"ho-21","slot":"mood.words","ours":["funny"],"blind":["funny"],"same":true,"why":"Identical mood word"},
- {"id":"ho-22","slot":"mood.words","ours":["intense"],"blind":["intense"],"same":true,"why":"Identical mood word"},
- {"id":"ho-22","slot":"moment","ours":"in a surgical waiting room for hours during a husband's hip replacement","blind":"In a surgical waiting room for up to five hours while her husband gets a new hip; the TV is stuck on a cooking channel.","same":true,"why":"Same wait; TV detail is incidental"},
- {"id":"ho-22","slot":"avoid","ours":["hospitals or illness","slow deaths"],"blind":["hospitals","sickness","someone wasting away"],"same":true,"why":"Same three rule-outs, reworded"},
- {"id":"ho-23","slot":"mood.words","ours":["intense"],"blind":["intense"],"same":true,"why":"Identical mood word"},
- {"id":"ho-23","slot":"avoid","ours":["romance as the main plot"],"blind":["romance as the main plot"],"same":true,"why":"Identical rule-out"},
- {"id":"ho-24","slot":"loved","ours":[{"title":"Small Things Like These","creator":"Claire Keegan","medium":"book","hooked":["people","feeling"]}],"blind":[{"title":"Small Things Like These","creator":"Claire Keegan","medium":"book","hooked":["people","feeling"]}],"same":true,"why":"Identical work and hooks"},
- {"id":"ho-24","slot":"ingredients","ours":["a difficult moral choice to argue about"],"blind":["a character's choice the group can argue about"],"same":true,"why":"Same debatable choice"},
- {"id":"ho-24","slot":"moment","ours":"choosing the next read for an eight-person book club meeting in three weeks","blind":"Choosing for a book club of eight that meets in three weeks; last time everyone agreed and it was over by eight.","same":true,"why":"Same club and timing; anecdote supports debate already captured"},
- {"id":"ho-24","slot":"avoid","ours":["sexual content","graphic violence"],"blind":["sexual content","graphic violence"],"same":true,"why":"Identical rule-outs"},
- {"id":"ho-25","slot":"ingredients","ours":["the history of a single everyday invention","how it changed the world"],"blind":["the story of one invention","something boring, like the barcode or shipping container, that quietly changed everything"],"same":true,"why":"Same one mundane invention with big impact"},
- {"id":"ho-25","slot":"moment","ours":"a commute","blind":"a commute","same":true,"why":"Identical moment"},
- {"id":"ho-26","slot":"ingredients","ours":["people working to fix something"],"blind":["people fixing things"],"same":true,"why":"Same ingredient"},
- {"id":"ho-26","slot":"mood.words","ours":["hopeful"],"blind":["hopeful"],"same":true,"why":"Identical mood word"},
- {"id":"ho-27","slot":"loved","ours":[{"title":"Hollow Knight","creator":"Team Cherry","medium":"game","hooked":["world"],"twist":"easy to get into for a rare reader"}],"blind":[{"title":"Hollow Knight","medium":"game","hooked":["world"],"twist":"easy to get into, I don't really read"}],"same":true,"why":"Same game, hook and accessibility twist"},
- {"id":"ho-27","slot":"mood.words","ours":["eerie"],"blind":["eerie"],"same":true,"why":"Identical mood word"},
- {"id":"ho-28","slot":"ingredients","ours":["grief","cooking for others as a way of coping"],"blind":["grief","cooking","someone feeding people because they don't know what else to do with their hands"],"same":true,"why":"Same grief and coping by feeding others"},
- {"id":"ho-28","slot":"mood.words","ours":["devastating"],"blind":["devastating"],"same":true,"why":"Identical mood word"},
- {"id":"ho-28","slot":"avoid","ours":["animals dying"],"blind":["animals dying"],"same":true,"why":"Identical rule-out"},
- {"id":"ho-29","slot":"ingredients","ours":["quiet wrongness that's hard to name","an overly friendly neighbour","a house that doesn't make sense"],"blind":["a wrongness you can't quite point at","a neighbour who is a little too nice","a house that's bigger inside"],"same":false,"why":"Bigger-inside house is much narrower than one not making sense"},
- {"id":"ho-29","slot":"mood.words","ours":["unsettling"],"blind":["unsettling"],"same":true,"why":"Identical mood word"},
- {"id":"ho-29","slot":"avoid","ours":["graphic violence"],"blind":["graphic violence","monsters"],"same":false,"why":"Blind adds a monsters rule-out"},
- {"id":"ho-30","slot":"ingredients","ours":["a newcomer finding their way in an unfamiliar place"],"blind":["someone figuring out a new place where nobody knows them yet"],"same":true,"why":"Same newcomer ingredient"},
- {"id":"ho-30","slot":"setting","ours":["a big city"],"blind":["a big city"],"same":true,"why":"Identical setting"},
- {"id":"ho-30","slot":"moment","ours":"three weeks into a new job in a new city, not knowing anyone","blind":"Started a job at a water utility in Milwaukee three weeks ago; doesn't know anyone yet and eats lunch in the car.","same":true,"why":"Same situation with incidental extra detail"},
- {"id":"ho-31","slot":"mood.words","ours":["stormy","mysterious","fiery"],"blind":["immersive","adventurous","mysterious"],"same":false,"why":"Stormy and fiery differ from immersive and adventurous"},
- {"id":"ho-31","slot":"moment","ours":"a lazy Sunday, and a free week between Christmas and New Year","blind":"a lazy Sunday; a week off between Christmas and New Year with zero plans","same":true,"why":"Same free time"},
- {"id":"ho-32","slot":"loved","ours":[{"title":"My Year of Rest and Relaxation","creator":"Ottessa Moshfegh","medium":"book","hooked":["writing","feeling"],"twist":"less solitary, with more other people around"}],"blind":[{"title":"My Year of Rest and Relaxation","creator":"Ottessa Moshfegh","medium":"book","hooked":["writing","feeling"],"twist":"less of her just sleeping, more other people around"}],"same":true,"why":"Same book, hooks and more-people twist"},
- {"id":"ho-32","slot":"moment","ours":"late at night, can't sleep","blind":"late at night, can't sleep: gets off work around 3 a.m. and their brain won't shut off; nothing they'd need to take notes on","same":false,"why":"Blind adds an undemanding-read requirement"},
- {"id":"ho-33","slot":"loved","ours":[{"title":"Tsugumi","creator":"Banana Yoshimoto","medium":"book"},{"title":"Suna no Onna","creator":"Kōbō Abe","medium":"book","twist":"less bleak"}],"blind":[{"title":"Tsugumi","creator":"Banana Yoshimoto","medium":"book"},{"title":"Suna no onna","creator":"Abe Kōbō","medium":"book","twist":"less bleak"}],"same":true,"why":"Same works and twist"},
- {"id":"ho-33","slot":"ingredients","ours":["a seaside town over one summer","cousins","quiet events that linger"],"blind":["one summer","cousins","nothing much happens but it stays with you"],"same":false,"why":"Blind drops the seaside town ingredient"},
- {"id":"ho-33","slot":"setting","ours":["the sea","a small town"],"blind":["the sea","a small town"],"same":true,"why":"Identical settings"},
- {"id":"ho-34","slot":"mood.words","ours":["cozy","eerie","frightening"],"blind":["cozy","eerie","scary"],"same":true,"why":"Scary equals frightening"},
- {"id":"ho-35","slot":"loved","ours":[{"title":"Six of Crows","creator":"Leigh Bardugo","medium":"book","hooked":["people","twists"]}],"blind":[{"title":"Six of Crows","creator":"Leigh Bardugo","medium":"book","hooked":["people","twists"]}],"same":true,"why":"Identical work and hooks"},
- {"id":"ho-35","slot":"ingredients","ours":["a crew pulling off a job","banter"],"blind":["a crew","a job (heist)","banter"],"same":true,"why":"Same crew, job and banter"},
- {"id":"ho-35","slot":"avoid","ours":["sexual content"],"blind":["sexual content"],"same":true,"why":"Identical rule-out"},
- {"id":"ho-36","slot":"ingredients","ours":["small dragons","a bakery"],"blind":["small dragons","a bakery"],"same":true,"why":"Identical ingredients"},
- {"id":"ho-36","slot":"mood.words","ours":["cozy"],"blind":["cozy"],"same":true,"why":"Identical mood word"},
- {"id":"ho-37","slot":"mood.words","ours":["nostalgic","wistful"],"blind":["nostalgic","wistful"],"same":true,"why":"Identical mood words"},
- {"id":"ho-38","slot":"mood.words","ours":["cozy"],"blind":["cozy"],"same":true,"why":"Identical mood word"},
- {"id":"ho-38","slot":"moment","ours":"a week at the beach in the Outer Banks with sisters; wants something with weight but not to be flattened","blind":"First real week off, at a rented Outer Banks house with her sisters; wants something with real weight that won't flatten her on vacation.","same":true,"why":"Same trip and weight preference"},
- {"id":"ho-39","slot":"avoid","ours":["war"],"blind":["war"],"same":true,"why":"Identical rule-out"},
- {"id":"ho-40","slot":"loved","ours":[{"title":"Pedro Páramo","creator":"Juan Rulfo","medium":"book","hooked":["writing","world"]}],"blind":[{"title":"Pedro Páramo","creator":"Juan Rulfo","medium":"book","hooked":["writing","world"]}],"same":true,"why":"Identical work and hooks"},
- {"id":"ho-41","slot":"ingredients","ours":["a con artist narrator","the narrator deceives the reader","a con or a game","a secret","a journey abroad"],"blind":["a narrator running a grift on everyone, including the reader","a con or a game","a secret","a journey abroad"],"same":true,"why":"Grifting narrator covers both narrator items"},
- {"id":"ho-41","slot":"mood.words","ours":["restless"],"blind":["restless"],"same":true,"why":"Identical mood word"},
- {"id":"ho-42","slot":"ingredients","ours":["small, everyday magic","no chosen one and no war plot"],"blind":["small, quiet magic","like a lighthouse keeper's kid finding out the fog has moods"],"same":false,"why":"Blind lacks the no chosen one, no war rule-out"},
- {"id":"ho-42","slot":"mood.words","ours":["hushed"],"blind":["hushed"],"same":true,"why":"Identical mood word"},
- {"id":"ho-43","slot":"loved","ours":[{"title":"Father Brown","creator":"BBC","medium":"show","hooked":["people","feeling"]}],"blind":[{"title":"Father Brown","medium":"show","hooked":["people","feeling"]}],"same":true,"why":"Same show and hooks"},
- {"id":"ho-43","slot":"ingredients","ours":["an amateur sleuth, not the police","a clergyman or busybody detective"],"blind":["a mystery solved by an amateur such as a vicar or nosy neighbour, not an inspector"],"same":true,"why":"Same amateur vicar-or-neighbour sleuth"},
- {"id":"ho-43","slot":"setting","ours":["an English village"],"blind":["a village"],"same":false,"why":"Blind drops English, admitting villages anywhere"},
- {"id":"ho-43","slot":"mood.words","ours":["cozy"],"blind":["cozy"],"same":true,"why":"Identical mood word"},
- {"id":"ho-43","slot":"moment","ours":"a lazy Sunday","blind":"a lazy Sunday","same":true,"why":"Identical moment"},
- {"id":"ho-44","slot":"ingredients","ours":["a very slow-burn romance built through ordinary work and bickering"],"blind":["a very slow-burn romance between two people","long stretches of everyday work and arguing before anyone touches a hand"],"same":true,"why":"Same slow burn through work and arguing"},
- {"id":"ho-44","slot":"setting","ours":["a small town"],"blind":["a small town"],"same":true,"why":"Identical setting"},
- {"id":"ho-44","slot":"avoid","ours":["sexual content"],"blind":["sexual content"],"same":true,"why":"Identical rule-out"},
- {"id":"ho-45","slot":"mood.words","ours":["intense","tense"],"blind":["intense","jumpy"],"same":true,"why":"Jumpy and tense convey the same edge"},
- {"id":"ho-45","slot":"moment","ours":"between night shifts, reading in bed in the morning","blind":"between night shifts, usually 9am in bed with blackout curtains","same":true,"why":"Same morning-after-shift reading"},
- {"id":"ho-46","slot":"mood.words","ours":["funny"],"blind":["funny"],"same":true,"why":"Identical mood word"},
- {"id":"ho-46","slot":"moment","ours":"a 50 minute train commute each way, tired after work, wants to forget the surroundings","blind":"A 50-minute train commute each way with a tired brain after work; wants to forget the man eating tuna next to them.","same":true,"why":"Same commute and escape wish"},
- {"id":"ho-48","slot":"loved","ours":[{"title":"The Emperor of All Maladies","creator":"Siddhartha Mukherjee","medium":"book","hooked":["people","writing"]}],"blind":[{"title":"The Emperor of All Maladies","creator":"Siddhartha Mukherjee","medium":"book","hooked":["people","writing"]}],"same":true,"why":"Identical work and hooks"},
- {"id":"ho-48","slot":"ingredients","ours":["people confidently wrong for decades who slowly correct course, in any field"],"blind":["people being confidently wrong for decades and then slowly fixing it, in any field"],"same":true,"why":"Same ingredient"},
- {"id":"ho-49","slot":"ingredients","ours":["several generations of one family","grudges and secrets handed down","a house with a past","a secret","a journey abroad"],"blind":["several generations of one family, grandparents to grandkids","grudges and secrets handed down","a house with a past","a secret","a journey abroad"],"same":true,"why":"Same five ingredients"},
- {"id":"ho-49","slot":"mood.words","ours":["warm"],"blind":["warm"],"same":true,"why":"Identical mood word"},
- {"id":"ho-50","slot":"ingredients","ours":["someone who refuses to let an injustice go"],"blind":["somebody who refuses to let an injustice go"],"same":true,"why":"Same ingredient"},
- {"id":"ho-50","slot":"mood.words","ours":["angry","righteous"],"blind":["fired up","righteous"],"same":true,"why":"Fired up matches angry here"},
- {"id":"ho-51","slot":"loved","ours":[{"title":"The Hearing Trumpet","creator":"Leonora Carrington","medium":"book","hooked":["writing","world"],"twist":"darker"}],"blind":[{"title":"The Hearing Trumpet","creator":"Leonora Carrington","medium":"book","hooked":["writing","world"],"twist":"darker"}],"same":true,"why":"Identical work, hooks and twist"},
- {"id":"ho-51","slot":"mood.words","ours":["unmoored","disoriented"],"blind":["unmoored"],"same":true,"why":"Disoriented is a synonym of unmoored"},
- {"id":"ho-52","slot":"ingredients","ours":["set aboard a ship, ideally for the whole book","daily shipboard work and crew friction"],"blind":["a ship, with the whole book on board if possible","daily life of a crew: who scrubs what and who hates the cook"],"same":true,"why":"Same shipboard setting and crew life"},
- {"id":"ho-52","slot":"setting","ours":["the sea"],"blind":["the sea"],"same":true,"why":"Identical setting"},
- {"id":"ho-53","slot":"ingredients","ours":["bees or fungi","nature stranger than school taught"],"blind":["bees or maybe mushrooms","nature turning out weirder than school taught"],"same":true,"why":"Same ingredients, reworded"},
- {"id":"ho-53","slot":"mood.words","ours":["curious"],"blind":["curious"],"same":true,"why":"Identical mood word"},
- {"id":"ho-53","slot":"moment","ours":"morning coffee","blind":"morning coffee","same":true,"why":"Identical moment"},
- {"id":"ho-54","slot":"moment","ours":"a three hour train ride to see mom; wants to finish in one sitting","blind":"A three-hour Amtrak ride to see their mom; wants to start and finish the book before arriving.","same":true,"why":"Same ride and one-sitting wish"},
- {"id":"ho-55","slot":"moment","ours":"three weeks offshore on a rig with bad wifi","blind":"three weeks offshore: bunk, bad wifi, lots of empty hours","same":true,"why":"Same offshore stint"},
- {"id":"ho-56","slot":"loved","ours":[{"title":"Presumed Innocent","creator":"Scott Turow","medium":"book","hooked":["twists","people"]}],"blind":[{"title":"Presumed Innocent","creator":"Scott Turow","medium":"book","hooked":["twists","people"]}],"same":true,"why":"Identical work and hooks"},
- {"id":"ho-56","slot":"moment","ours":"ten day beach holiday in Portugal, no laptop","blind":"Ten days in Portugal with no laptop.","same":true,"why":"Beach detail does not change which books fit"},
- {"id":"ho-57","slot":"loved","ours":[{"title":"Station Eleven","creator":"Emily St. John Mandel","medium":"book","hooked":["people","writing"],"twist":"less bleak"}],"blind":[{"title":"Station Eleven","medium":"book","hooked":["people","writing"],"twist":"less bleak"}],"same":true,"why":"Same work, hooks and twist"},
- {"id":"ho-57","slot":"moment","ours":"a newborn at home, reading during night feeds","blind":"newborn, 4am feeds","same":true,"why":"Same night-feed reading"},
- {"id":"ho-58","slot":"mood.words","ours":["devastating"],"blind":["devastating"],"same":true,"why":"Identical mood word"},
- {"id":"ho-58","slot":"moment","ours":"just finished the sixteen Realm of the Elderlings books; everything else feels thin","blind":"Just finished all sixteen Realm of the Elderlings books; everything they pick up now feels thin.","same":true,"why":"Same moment"},
- {"id":"ho-59","slot":"setting","ours":["somewhere cold"],"blind":["somewhere cold"],"same":true,"why":"Identical setting"},
- {"id":"ho-59","slot":"mood.words","ours":["hushed"],"blind":["hushed"],"same":true,"why":"Identical mood word"},
- {"id":"ho-59","slot":"moment","ours":"a weekend at a remote snowy cabin while friends ski","blind":"weekend at an upstate cabin with three friends, no signal; they ski, the reader won't","same":true,"why":"Same cabin weekend while friends ski"},
- {"id":"ho-60","slot":"moment","ours":"celebrating the end of pharmacology exams with one book as a present to herself, read on a lazy Sunday","blind":"a lazy Sunday: just survived their last pharmacology exam and is buying themself one book as a present, one of the ones everybody raved about this year","same":false,"why":"Blind requires a much-raved book from this year"},
- {"id":"ho-94","slot":"ingredients","ours":["a young apprentice mapmaker as the lead"],"blind":["a crabby retired mapmaker","a woman in her seventies, front and centre","not a young learner protagonist"],"same":false,"why":"Opposite protagonists: young apprentice versus retired septuagenarian"},
- {"id":"ho-94","slot":"mood.words","ours":["quiet"],"blind":["quiet"],"same":true,"why":"Identical mood word"},
- {"id":"ho-95","slot":"mood.words","ours":["hopeful"],"blind":["hopeful"],"same":true,"why":"Identical mood word"},
- {"id":"ho-95","slot":"avoid","ours":["graphic violence"],"blind":["graphic violence","characters with cancer"],"same":false,"why":"Blind adds a cancer rule-out"},
- {"id":"ho-96","slot":"mood.words","ours":["warm"],"blind":["warm"],"same":true,"why":"Identical mood word"},
- {"id":"ho-96","slot":"moment","ours":"about to start a new job in a hospital lab, a little nervous","blind":"starting at a hospital lab next month, a bit nervous","same":true,"why":"Same new job and nerves"},
- {"id":"ho-13","slot":"ingredients","ours":["a small cast","a simple, linear timeline"],"blind":["a small cast","a story that goes in a straight line"],"same":true,"why":"Straight-line story means linear timeline"},
- {"id":"ho-13","slot":"moment","ours":"a sick day on the couch with soup","blind":"sick day. couch, blanket, soup","same":true,"why":"Blanket is trivial extra detail"},
- {"id":"ho-32","slot":"moment","ours":"late at night, can't sleep: after a shift ends around 3 a.m., brain won't switch off; nothing she'd need to take notes on","blind":"late at night, can't sleep: gets off work around 3 a.m. and their brain won't shut off; nothing they'd need to take notes on","same":true,"why":"Same sleepless post-shift moment and undemanding-read wish"},
- {"id":"ho-42","slot":"ingredients","ours":["small, everyday magic","quiet, low stakes"],"blind":["small-scale magic","quiet, low stakes"],"same":true,"why":"Small-scale and small everyday magic fit the same books"}
+ {
+  "id": "ho-11",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Severance",
+    "creator": "Dan Erickson",
+    "medium": "show",
+    "hooked": [
+     "world",
+     "twists"
+    ],
+    "twist": "the same eerie office atmosphere, as a book"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Severance",
+    "medium": "show",
+    "hooked": [
+     "world",
+     "twists"
+    ],
+    "twist": "same creepy office energy but it's a book"
+   }
+  ],
+  "same": true,
+  "why": "Same show, hooks and twist"
+ },
+ {
+  "id": "ho-11",
+  "slot": "avoid",
+  "ours": [
+   "graphic violence"
+  ],
+  "blind": [
+   "graphic violence"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-12",
+  "slot": "ingredients",
+  "ours": [
+   "the deep sea",
+   "the people who explore it"
+  ],
+  "blind": [
+   "the deep sea: what's actually down there",
+   "the people who go down and explore it"
+  ],
+  "same": true,
+  "why": "Same two ingredients, reworded"
+ },
+ {
+  "id": "ho-12",
+  "slot": "setting",
+  "ours": [
+   "the sea"
+  ],
+  "blind": [
+   "the sea"
+  ],
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-13",
+  "slot": "mood.words",
+  "ours": [
+   "uplifting"
+  ],
+  "blind": [
+   "uplifting"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-13",
+  "slot": "moment",
+  "ours": "a sick day on the couch with soup",
+  "blind": "sick day on the couch with blanket and soup",
+  "same": true,
+  "why": "Blanket is trivial extra detail"
+ },
+ {
+  "id": "ho-14",
+  "slot": "ingredients",
+  "ours": [
+   "going through a late parent's belongings"
+  ],
+  "blind": [
+   "someone going through a parent's belongings after their death"
+  ],
+  "same": true,
+  "why": "Same situation, reworded"
+ },
+ {
+  "id": "ho-14",
+  "slot": "moment",
+  "ours": "his mum died in August and he is clearing out her flat at weekends",
+  "blind": "Their mum died in August and they are the one clearing her flat, doing it on weekends.",
+  "same": true,
+  "why": "Same bereavement and flat clearing"
+ },
+ {
+  "id": "ho-14",
+  "slot": "avoid",
+  "ours": [
+   "self-help",
+   "grief workbooks or stage models"
+  ],
+  "blind": [
+   "self-help",
+   "books with stages or exercises"
+  ],
+  "same": true,
+  "why": "Stages or exercises matches workbooks and stage models"
+ },
+ {
+  "id": "ho-15",
+  "slot": "mood.words",
+  "ours": [
+   "restless"
+  ],
+  "blind": [
+   "restless"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-16",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Lessico famigliare",
+    "creator": "Natalia Ginzburg",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "writing"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "Lessico famigliare",
+    "creator": "Natalia Ginzburg",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "writing"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Identical work and hooks"
+ },
+ {
+  "id": "ho-16",
+  "slot": "ingredients",
+  "ours": [
+   "a family's private sayings and table talk"
+  ],
+  "blind": [
+   "the little sayings a family repeats at the table for decades"
+  ],
+  "same": true,
+  "why": "Same family sayings ingredient"
+ },
+ {
+  "id": "ho-16",
+  "slot": "mood.words",
+  "ours": [
+   "quiet"
+  ],
+  "blind": [
+   "quiet"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-17",
+  "slot": "ingredients",
+  "ours": [
+   "someone alone for months",
+   "a remote lighthouse or weather station"
+  ],
+  "blind": [
+   "someone stuck alone for months at a lighthouse or a weather station"
+  ],
+  "same": true,
+  "why": "Same content, merged into one item"
+ },
+ {
+  "id": "ho-17",
+  "slot": "setting",
+  "ours": [
+   "somewhere cold",
+   "the sea"
+  ],
+  "blind": [
+   "somewhere cold",
+   "the sea"
+  ],
+  "same": true,
+  "why": "Identical settings"
+ },
+ {
+  "id": "ho-18",
+  "slot": "mood.words",
+  "ours": [
+   "eerie"
+  ],
+  "blind": [
+   "eerie",
+   "quietly unsettling"
+  ],
+  "same": true,
+  "why": "Quietly unsettling is a near synonym of eerie"
+ },
+ {
+  "id": "ho-19",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Inside Man",
+    "creator": "Spike Lee",
+    "medium": "film",
+    "hooked": [
+     "twists"
+    ],
+    "twist": "shorter"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Inside Man",
+    "creator": "Spike Lee",
+    "medium": "film",
+    "hooked": [
+     "twists"
+    ],
+    "twist": "shorter"
+   }
+  ],
+  "same": true,
+  "why": "Identical work, hook and twist"
+ },
+ {
+  "id": "ho-19",
+  "slot": "moment",
+  "ours": "about 20 minutes in bed at night once the kids are asleep",
+  "blind": "in bed once the kids are down, about 20 minutes before falling asleep",
+  "same": true,
+  "why": "Same bedtime window"
+ },
+ {
+  "id": "ho-20",
+  "slot": "ingredients",
+  "ours": [
+   "found family",
+   "a quest or a hunt",
+   "an unexpected connection",
+   "misfits who become each other's people"
+  ],
+  "blind": [
+   "found family",
+   "a quest or a hunt",
+   "an unexpected connection",
+   "a bunch of misfits who become each other's people"
+  ],
+  "same": true,
+  "why": "Same four ingredients"
+ },
+ {
+  "id": "ho-20",
+  "slot": "mood.words",
+  "ours": [
+   "cozy"
+  ],
+  "blind": [
+   "cozy"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-21",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Jeeves and Wooster stories",
+    "creator": "P. G. Wodehouse",
+    "medium": "book"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Jeeves",
+    "creator": "P. G. Wodehouse",
+    "medium": "book",
+    "twist": "has run out of Jeeves, wants another that causes helpless public laughter"
+   }
+  ],
+  "same": false,
+  "why": "Blind adds a twist: new, laugh-out-loud read; ours has none"
+ },
+ {
+  "id": "ho-21",
+  "slot": "mood.words",
+  "ours": [
+   "funny"
+  ],
+  "blind": [
+   "funny"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-22",
+  "slot": "mood.words",
+  "ours": [
+   "intense"
+  ],
+  "blind": [
+   "intense"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-22",
+  "slot": "moment",
+  "ours": "in a surgical waiting room for hours during a husband's hip replacement",
+  "blind": "In a surgical waiting room for up to five hours while her husband gets a new hip; the TV is stuck on a cooking channel.",
+  "same": true,
+  "why": "Same wait; TV detail is incidental"
+ },
+ {
+  "id": "ho-22",
+  "slot": "avoid",
+  "ours": [
+   "hospitals or illness",
+   "slow deaths"
+  ],
+  "blind": [
+   "hospitals",
+   "sickness",
+   "someone wasting away"
+  ],
+  "same": true,
+  "why": "Same three rule-outs, reworded"
+ },
+ {
+  "id": "ho-23",
+  "slot": "mood.words",
+  "ours": [
+   "intense"
+  ],
+  "blind": [
+   "intense"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-23",
+  "slot": "avoid",
+  "ours": [
+   "romance as the main plot"
+  ],
+  "blind": [
+   "romance as the main plot"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-24",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Small Things Like These",
+    "creator": "Claire Keegan",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "feeling"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "Small Things Like These",
+    "creator": "Claire Keegan",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "feeling"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Identical work and hooks"
+ },
+ {
+  "id": "ho-24",
+  "slot": "ingredients",
+  "ours": [
+   "a difficult moral choice to argue about"
+  ],
+  "blind": [
+   "a character's choice the group can argue about"
+  ],
+  "same": true,
+  "why": "Same debatable choice"
+ },
+ {
+  "id": "ho-24",
+  "slot": "moment",
+  "ours": "choosing the next read for an eight-person book club meeting in three weeks",
+  "blind": "Choosing for a book club of eight that meets in three weeks; last time everyone agreed and it was over by eight.",
+  "same": true,
+  "why": "Same club and timing; anecdote supports debate already captured"
+ },
+ {
+  "id": "ho-24",
+  "slot": "avoid",
+  "ours": [
+   "sexual content",
+   "graphic violence"
+  ],
+  "blind": [
+   "sexual content",
+   "graphic violence"
+  ],
+  "same": true,
+  "why": "Identical rule-outs"
+ },
+ {
+  "id": "ho-25",
+  "slot": "ingredients",
+  "ours": [
+   "the history of a single everyday invention",
+   "how it changed the world"
+  ],
+  "blind": [
+   "the story of one invention",
+   "something boring, like the barcode or shipping container, that quietly changed everything"
+  ],
+  "same": true,
+  "why": "Same one mundane invention with big impact"
+ },
+ {
+  "id": "ho-25",
+  "slot": "moment",
+  "ours": "a commute",
+  "blind": "a commute",
+  "same": true,
+  "why": "Identical moment"
+ },
+ {
+  "id": "ho-26",
+  "slot": "ingredients",
+  "ours": [
+   "people working to fix something"
+  ],
+  "blind": [
+   "people fixing things"
+  ],
+  "same": true,
+  "why": "Same ingredient"
+ },
+ {
+  "id": "ho-26",
+  "slot": "mood.words",
+  "ours": [
+   "hopeful"
+  ],
+  "blind": [
+   "hopeful"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-27",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Hollow Knight",
+    "creator": "Team Cherry",
+    "medium": "game",
+    "hooked": [
+     "world"
+    ],
+    "twist": "easy to get into for a rare reader"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Hollow Knight",
+    "medium": "game",
+    "hooked": [
+     "world"
+    ],
+    "twist": "easy to get into, I don't really read"
+   }
+  ],
+  "same": true,
+  "why": "Same game, hook and accessibility twist"
+ },
+ {
+  "id": "ho-27",
+  "slot": "mood.words",
+  "ours": [
+   "eerie"
+  ],
+  "blind": [
+   "eerie"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-28",
+  "slot": "ingredients",
+  "ours": [
+   "grief",
+   "cooking for others as a way of coping"
+  ],
+  "blind": [
+   "grief",
+   "cooking",
+   "someone feeding people because they don't know what else to do with their hands"
+  ],
+  "same": true,
+  "why": "Same grief and coping by feeding others"
+ },
+ {
+  "id": "ho-28",
+  "slot": "mood.words",
+  "ours": [
+   "devastating"
+  ],
+  "blind": [
+   "devastating"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-28",
+  "slot": "avoid",
+  "ours": [
+   "animals dying"
+  ],
+  "blind": [
+   "animals dying"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-29",
+  "slot": "ingredients",
+  "ours": [
+   "quiet wrongness that's hard to name",
+   "an overly friendly neighbour",
+   "a house that doesn't make sense"
+  ],
+  "blind": [
+   "a wrongness you can't quite point at",
+   "a neighbour who is a little too nice",
+   "a house that's bigger inside"
+  ],
+  "same": false,
+  "why": "Bigger-inside house is much narrower than one not making sense"
+ },
+ {
+  "id": "ho-29",
+  "slot": "mood.words",
+  "ours": [
+   "unsettling"
+  ],
+  "blind": [
+   "unsettling"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-29",
+  "slot": "avoid",
+  "ours": [
+   "graphic violence"
+  ],
+  "blind": [
+   "graphic violence",
+   "monsters"
+  ],
+  "same": false,
+  "why": "Blind adds a monsters rule-out"
+ },
+ {
+  "id": "ho-30",
+  "slot": "ingredients",
+  "ours": [
+   "a newcomer finding their way in an unfamiliar place"
+  ],
+  "blind": [
+   "someone figuring out a new place where nobody knows them yet"
+  ],
+  "same": true,
+  "why": "Same newcomer ingredient"
+ },
+ {
+  "id": "ho-30",
+  "slot": "setting",
+  "ours": [
+   "a big city"
+  ],
+  "blind": [
+   "a big city"
+  ],
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-30",
+  "slot": "moment",
+  "ours": "three weeks into a new job in a new city, not knowing anyone",
+  "blind": "Started a job at a water utility in Milwaukee three weeks ago; doesn't know anyone yet and eats lunch in the car.",
+  "same": true,
+  "why": "Same situation with incidental extra detail"
+ },
+ {
+  "id": "ho-31",
+  "slot": "mood.words",
+  "ours": [
+   "stormy",
+   "mysterious",
+   "fiery"
+  ],
+  "blind": [
+   "immersive",
+   "adventurous",
+   "mysterious"
+  ],
+  "same": false,
+  "why": "Stormy and fiery differ from immersive and adventurous"
+ },
+ {
+  "id": "ho-31",
+  "slot": "moment",
+  "ours": "a lazy Sunday, and a free week between Christmas and New Year",
+  "blind": "a lazy Sunday; a week off between Christmas and New Year with zero plans",
+  "same": true,
+  "why": "Same free time"
+ },
+ {
+  "id": "ho-32",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "My Year of Rest and Relaxation",
+    "creator": "Ottessa Moshfegh",
+    "medium": "book",
+    "hooked": [
+     "writing",
+     "feeling"
+    ],
+    "twist": "less solitary, with more other people around"
+   }
+  ],
+  "blind": [
+   {
+    "title": "My Year of Rest and Relaxation",
+    "creator": "Ottessa Moshfegh",
+    "medium": "book",
+    "hooked": [
+     "writing",
+     "feeling"
+    ],
+    "twist": "less of her just sleeping, more other people around"
+   }
+  ],
+  "same": true,
+  "why": "Same book, hooks and more-people twist"
+ },
+ {
+  "id": "ho-32",
+  "slot": "moment",
+  "ours": "late at night, can't sleep",
+  "blind": "late at night, can't sleep: gets off work around 3 a.m. and their brain won't shut off; nothing they'd need to take notes on",
+  "same": false,
+  "why": "Blind adds an undemanding-read requirement"
+ },
+ {
+  "id": "ho-33",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Tsugumi",
+    "creator": "Banana Yoshimoto",
+    "medium": "book"
+   },
+   {
+    "title": "Suna no Onna",
+    "creator": "Kōbō Abe",
+    "medium": "book",
+    "twist": "less bleak"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Tsugumi",
+    "creator": "Banana Yoshimoto",
+    "medium": "book"
+   },
+   {
+    "title": "Suna no onna",
+    "creator": "Abe Kōbō",
+    "medium": "book",
+    "twist": "less bleak"
+   }
+  ],
+  "same": true,
+  "why": "Same works and twist"
+ },
+ {
+  "id": "ho-33",
+  "slot": "ingredients",
+  "ours": [
+   "a seaside town over one summer",
+   "cousins",
+   "quiet events that linger"
+  ],
+  "blind": [
+   "one summer",
+   "cousins",
+   "nothing much happens but it stays with you"
+  ],
+  "same": false,
+  "why": "Blind drops the seaside town ingredient"
+ },
+ {
+  "id": "ho-33",
+  "slot": "setting",
+  "ours": [
+   "the sea",
+   "a small town"
+  ],
+  "blind": [
+   "the sea",
+   "a small town"
+  ],
+  "same": true,
+  "why": "Identical settings"
+ },
+ {
+  "id": "ho-34",
+  "slot": "mood.words",
+  "ours": [
+   "cozy",
+   "eerie",
+   "frightening"
+  ],
+  "blind": [
+   "cozy",
+   "eerie",
+   "scary"
+  ],
+  "same": true,
+  "why": "Scary equals frightening"
+ },
+ {
+  "id": "ho-35",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Six of Crows",
+    "creator": "Leigh Bardugo",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "twists"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "Six of Crows",
+    "creator": "Leigh Bardugo",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "twists"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Identical work and hooks"
+ },
+ {
+  "id": "ho-35",
+  "slot": "ingredients",
+  "ours": [
+   "a crew pulling off a job",
+   "banter"
+  ],
+  "blind": [
+   "a crew",
+   "a job (heist)",
+   "banter"
+  ],
+  "same": true,
+  "why": "Same crew, job and banter"
+ },
+ {
+  "id": "ho-35",
+  "slot": "avoid",
+  "ours": [
+   "sexual content"
+  ],
+  "blind": [
+   "sexual content"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-36",
+  "slot": "ingredients",
+  "ours": [
+   "small dragons",
+   "a bakery"
+  ],
+  "blind": [
+   "small dragons",
+   "a bakery"
+  ],
+  "same": true,
+  "why": "Identical ingredients"
+ },
+ {
+  "id": "ho-36",
+  "slot": "mood.words",
+  "ours": [
+   "cozy"
+  ],
+  "blind": [
+   "cozy"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-37",
+  "slot": "mood.words",
+  "ours": [
+   "nostalgic",
+   "wistful"
+  ],
+  "blind": [
+   "nostalgic",
+   "wistful"
+  ],
+  "same": true,
+  "why": "Identical mood words"
+ },
+ {
+  "id": "ho-38",
+  "slot": "mood.words",
+  "ours": [
+   "cozy"
+  ],
+  "blind": [
+   "cozy"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-38",
+  "slot": "moment",
+  "ours": "a week at the beach in the Outer Banks with sisters; wants something with weight but not to be flattened",
+  "blind": "First real week off, at a rented Outer Banks house with her sisters; wants something with real weight that won't flatten her on vacation.",
+  "same": true,
+  "why": "Same trip and weight preference"
+ },
+ {
+  "id": "ho-39",
+  "slot": "avoid",
+  "ours": [
+   "war"
+  ],
+  "blind": [
+   "war"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-40",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Pedro Páramo",
+    "creator": "Juan Rulfo",
+    "medium": "book",
+    "hooked": [
+     "writing",
+     "world"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "Pedro Páramo",
+    "creator": "Juan Rulfo",
+    "medium": "book",
+    "hooked": [
+     "writing",
+     "world"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Identical work and hooks"
+ },
+ {
+  "id": "ho-41",
+  "slot": "ingredients",
+  "ours": [
+   "a con artist narrator",
+   "the narrator deceives the reader",
+   "a con or a game",
+   "a secret",
+   "a journey abroad"
+  ],
+  "blind": [
+   "a narrator running a grift on everyone, including the reader",
+   "a con or a game",
+   "a secret",
+   "a journey abroad"
+  ],
+  "same": true,
+  "why": "Grifting narrator covers both narrator items"
+ },
+ {
+  "id": "ho-41",
+  "slot": "mood.words",
+  "ours": [
+   "restless"
+  ],
+  "blind": [
+   "restless"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-42",
+  "slot": "ingredients",
+  "ours": [
+   "small, everyday magic",
+   "no chosen one and no war plot"
+  ],
+  "blind": [
+   "small, quiet magic",
+   "like a lighthouse keeper's kid finding out the fog has moods"
+  ],
+  "same": false,
+  "why": "Blind lacks the no chosen one, no war rule-out"
+ },
+ {
+  "id": "ho-42",
+  "slot": "mood.words",
+  "ours": [
+   "hushed"
+  ],
+  "blind": [
+   "hushed"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-43",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Father Brown",
+    "creator": "BBC",
+    "medium": "show",
+    "hooked": [
+     "people",
+     "feeling"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "Father Brown",
+    "medium": "show",
+    "hooked": [
+     "people",
+     "feeling"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Same show and hooks"
+ },
+ {
+  "id": "ho-43",
+  "slot": "ingredients",
+  "ours": [
+   "an amateur sleuth, not the police",
+   "a clergyman or busybody detective"
+  ],
+  "blind": [
+   "a mystery solved by an amateur such as a vicar or nosy neighbour, not an inspector"
+  ],
+  "same": true,
+  "why": "Same amateur vicar-or-neighbour sleuth"
+ },
+ {
+  "id": "ho-43",
+  "slot": "setting",
+  "ours": [
+   "an English village"
+  ],
+  "blind": [
+   "a village"
+  ],
+  "same": false,
+  "why": "Blind drops English, admitting villages anywhere"
+ },
+ {
+  "id": "ho-43",
+  "slot": "mood.words",
+  "ours": [
+   "cozy"
+  ],
+  "blind": [
+   "cozy"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-43",
+  "slot": "moment",
+  "ours": "a lazy Sunday",
+  "blind": "a lazy Sunday",
+  "same": true,
+  "why": "Identical moment"
+ },
+ {
+  "id": "ho-44",
+  "slot": "ingredients",
+  "ours": [
+   "a very slow-burn romance built through ordinary work and bickering"
+  ],
+  "blind": [
+   "a very slow-burn romance between two people",
+   "long stretches of everyday work and arguing before anyone touches a hand"
+  ],
+  "same": true,
+  "why": "Same slow burn through work and arguing"
+ },
+ {
+  "id": "ho-44",
+  "slot": "setting",
+  "ours": [
+   "a small town"
+  ],
+  "blind": [
+   "a small town"
+  ],
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-44",
+  "slot": "avoid",
+  "ours": [
+   "sexual content"
+  ],
+  "blind": [
+   "sexual content"
+  ],
+  "same": true,
+  "why": "Identical rule-out"
+ },
+ {
+  "id": "ho-45",
+  "slot": "mood.words",
+  "ours": [
+   "intense",
+   "tense"
+  ],
+  "blind": [
+   "intense",
+   "jumpy"
+  ],
+  "same": true,
+  "why": "Jumpy and tense convey the same edge"
+ },
+ {
+  "id": "ho-45",
+  "slot": "moment",
+  "ours": "between night shifts, reading in bed in the morning",
+  "blind": "between night shifts, usually 9am in bed with blackout curtains",
+  "same": true,
+  "why": "Same morning-after-shift reading"
+ },
+ {
+  "id": "ho-46",
+  "slot": "mood.words",
+  "ours": [
+   "funny"
+  ],
+  "blind": [
+   "funny"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-46",
+  "slot": "moment",
+  "ours": "a 50 minute train commute each way, tired after work, wants to forget the surroundings",
+  "blind": "A 50-minute train commute each way with a tired brain after work; wants to forget the man eating tuna next to them.",
+  "same": true,
+  "why": "Same commute and escape wish"
+ },
+ {
+  "id": "ho-48",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "The Emperor of All Maladies",
+    "creator": "Siddhartha Mukherjee",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "writing"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "The Emperor of All Maladies",
+    "creator": "Siddhartha Mukherjee",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "writing"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Identical work and hooks"
+ },
+ {
+  "id": "ho-48",
+  "slot": "ingredients",
+  "ours": [
+   "people confidently wrong for decades who slowly correct course, in any field"
+  ],
+  "blind": [
+   "people being confidently wrong for decades and then slowly fixing it, in any field"
+  ],
+  "same": true,
+  "why": "Same ingredient"
+ },
+ {
+  "id": "ho-49",
+  "slot": "ingredients",
+  "ours": [
+   "several generations of one family",
+   "grudges and secrets handed down",
+   "a house with a past",
+   "a secret",
+   "a journey abroad"
+  ],
+  "blind": [
+   "several generations of one family, grandparents to grandkids",
+   "grudges and secrets handed down",
+   "a house with a past",
+   "a secret",
+   "a journey abroad"
+  ],
+  "same": true,
+  "why": "Same five ingredients"
+ },
+ {
+  "id": "ho-49",
+  "slot": "mood.words",
+  "ours": [
+   "warm"
+  ],
+  "blind": [
+   "warm"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-50",
+  "slot": "ingredients",
+  "ours": [
+   "someone who refuses to let an injustice go"
+  ],
+  "blind": [
+   "somebody who refuses to let an injustice go"
+  ],
+  "same": true,
+  "why": "Same ingredient"
+ },
+ {
+  "id": "ho-50",
+  "slot": "mood.words",
+  "ours": [
+   "angry",
+   "righteous"
+  ],
+  "blind": [
+   "fired up",
+   "righteous"
+  ],
+  "same": true,
+  "why": "Fired up matches angry here"
+ },
+ {
+  "id": "ho-51",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "The Hearing Trumpet",
+    "creator": "Leonora Carrington",
+    "medium": "book",
+    "hooked": [
+     "writing",
+     "world"
+    ],
+    "twist": "darker"
+   }
+  ],
+  "blind": [
+   {
+    "title": "The Hearing Trumpet",
+    "creator": "Leonora Carrington",
+    "medium": "book",
+    "hooked": [
+     "writing",
+     "world"
+    ],
+    "twist": "darker"
+   }
+  ],
+  "same": true,
+  "why": "Identical work, hooks and twist"
+ },
+ {
+  "id": "ho-51",
+  "slot": "mood.words",
+  "ours": [
+   "unmoored",
+   "disoriented"
+  ],
+  "blind": [
+   "unmoored"
+  ],
+  "same": true,
+  "why": "Disoriented is a synonym of unmoored"
+ },
+ {
+  "id": "ho-52",
+  "slot": "ingredients",
+  "ours": [
+   "set aboard a ship, ideally for the whole book",
+   "daily shipboard work and crew friction"
+  ],
+  "blind": [
+   "a ship, with the whole book on board if possible",
+   "daily life of a crew: who scrubs what and who hates the cook"
+  ],
+  "same": true,
+  "why": "Same shipboard setting and crew life"
+ },
+ {
+  "id": "ho-52",
+  "slot": "setting",
+  "ours": [
+   "the sea"
+  ],
+  "blind": [
+   "the sea"
+  ],
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-53",
+  "slot": "ingredients",
+  "ours": [
+   "bees or fungi",
+   "nature stranger than school taught"
+  ],
+  "blind": [
+   "bees or maybe mushrooms",
+   "nature turning out weirder than school taught"
+  ],
+  "same": true,
+  "why": "Same ingredients, reworded"
+ },
+ {
+  "id": "ho-53",
+  "slot": "mood.words",
+  "ours": [
+   "curious"
+  ],
+  "blind": [
+   "curious"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-53",
+  "slot": "moment",
+  "ours": "morning coffee",
+  "blind": "morning coffee",
+  "same": true,
+  "why": "Identical moment"
+ },
+ {
+  "id": "ho-54",
+  "slot": "moment",
+  "ours": "a three hour train ride to see mom; wants to finish in one sitting",
+  "blind": "A three-hour Amtrak ride to see their mom; wants to start and finish the book before arriving.",
+  "same": true,
+  "why": "Same ride and one-sitting wish"
+ },
+ {
+  "id": "ho-55",
+  "slot": "moment",
+  "ours": "three weeks offshore on a rig with bad wifi",
+  "blind": "three weeks offshore: bunk, bad wifi, lots of empty hours",
+  "same": true,
+  "why": "Same offshore stint"
+ },
+ {
+  "id": "ho-56",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Presumed Innocent",
+    "creator": "Scott Turow",
+    "medium": "book",
+    "hooked": [
+     "twists",
+     "people"
+    ]
+   }
+  ],
+  "blind": [
+   {
+    "title": "Presumed Innocent",
+    "creator": "Scott Turow",
+    "medium": "book",
+    "hooked": [
+     "twists",
+     "people"
+    ]
+   }
+  ],
+  "same": true,
+  "why": "Identical work and hooks"
+ },
+ {
+  "id": "ho-56",
+  "slot": "moment",
+  "ours": "ten day beach holiday in Portugal, no laptop",
+  "blind": "Ten days in Portugal with no laptop.",
+  "same": true,
+  "why": "Beach detail does not change which books fit"
+ },
+ {
+  "id": "ho-57",
+  "slot": "loved",
+  "ours": [
+   {
+    "title": "Station Eleven",
+    "creator": "Emily St. John Mandel",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "writing"
+    ],
+    "twist": "less bleak"
+   }
+  ],
+  "blind": [
+   {
+    "title": "Station Eleven",
+    "medium": "book",
+    "hooked": [
+     "people",
+     "writing"
+    ],
+    "twist": "less bleak"
+   }
+  ],
+  "same": true,
+  "why": "Same work, hooks and twist"
+ },
+ {
+  "id": "ho-57",
+  "slot": "moment",
+  "ours": "a newborn at home, reading during night feeds",
+  "blind": "newborn, 4am feeds",
+  "same": true,
+  "why": "Same night-feed reading"
+ },
+ {
+  "id": "ho-58",
+  "slot": "mood.words",
+  "ours": [
+   "devastating"
+  ],
+  "blind": [
+   "devastating"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-58",
+  "slot": "moment",
+  "ours": "just finished the sixteen Realm of the Elderlings books; everything else feels thin",
+  "blind": "Just finished all sixteen Realm of the Elderlings books; everything they pick up now feels thin.",
+  "same": true,
+  "why": "Same moment"
+ },
+ {
+  "id": "ho-59",
+  "slot": "setting",
+  "ours": [
+   "somewhere cold"
+  ],
+  "blind": [
+   "somewhere cold"
+  ],
+  "same": true,
+  "why": "Identical setting"
+ },
+ {
+  "id": "ho-59",
+  "slot": "mood.words",
+  "ours": [
+   "hushed"
+  ],
+  "blind": [
+   "hushed"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-59",
+  "slot": "moment",
+  "ours": "a weekend at a remote snowy cabin while friends ski",
+  "blind": "weekend at an upstate cabin with three friends, no signal; they ski, the reader won't",
+  "same": true,
+  "why": "Same cabin weekend while friends ski"
+ },
+ {
+  "id": "ho-60",
+  "slot": "moment",
+  "ours": "celebrating the end of pharmacology exams with one book as a present to herself, read on a lazy Sunday",
+  "blind": "a lazy Sunday: just survived their last pharmacology exam and is buying themself one book as a present, one of the ones everybody raved about this year",
+  "same": false,
+  "why": "Blind requires a much-raved book from this year"
+ },
+ {
+  "id": "ho-94",
+  "slot": "ingredients",
+  "ours": [
+   "a young apprentice mapmaker as the lead"
+  ],
+  "blind": [
+   "a crabby retired mapmaker",
+   "a woman in her seventies, front and centre",
+   "not a young learner protagonist"
+  ],
+  "same": false,
+  "why": "Opposite protagonists: young apprentice versus retired septuagenarian"
+ },
+ {
+  "id": "ho-94",
+  "slot": "mood.words",
+  "ours": [
+   "quiet"
+  ],
+  "blind": [
+   "quiet"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-95",
+  "slot": "mood.words",
+  "ours": [
+   "hopeful"
+  ],
+  "blind": [
+   "hopeful"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-95",
+  "slot": "avoid",
+  "ours": [
+   "graphic violence"
+  ],
+  "blind": [
+   "graphic violence",
+   "characters with cancer"
+  ],
+  "same": false,
+  "why": "Blind adds a cancer rule-out"
+ },
+ {
+  "id": "ho-96",
+  "slot": "mood.words",
+  "ours": [
+   "warm"
+  ],
+  "blind": [
+   "warm"
+  ],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-96",
+  "slot": "moment",
+  "ours": "about to start a new job in a hospital lab, a little nervous",
+  "blind": "starting at a hospital lab next month, a bit nervous",
+  "same": true,
+  "why": "Same new job and nerves"
+ },
+ {
+  "id": "ho-13",
+  "slot": "ingredients",
+  "ours": [
+   "a small cast",
+   "a simple, linear timeline"
+  ],
+  "blind": [
+   "a small cast",
+   "a story that goes in a straight line"
+  ],
+  "same": true,
+  "why": "Straight-line story means linear timeline"
+ },
+ {
+  "id": "ho-13",
+  "slot": "moment",
+  "ours": "a sick day on the couch with soup",
+  "blind": "sick day. couch, blanket, soup",
+  "same": true,
+  "why": "Blanket is trivial extra detail"
+ },
+ {
+  "id": "ho-32",
+  "slot": "moment",
+  "ours": "late at night, can't sleep: after a shift ends around 3 a.m., brain won't switch off; nothing she'd need to take notes on",
+  "blind": "late at night, can't sleep: gets off work around 3 a.m. and their brain won't shut off; nothing they'd need to take notes on",
+  "same": true,
+  "why": "Same sleepless post-shift moment and undemanding-read wish"
+ },
+ {
+  "id": "ho-42",
+  "slot": "ingredients",
+  "ours": [
+   "small, everyday magic",
+   "quiet, low stakes"
+  ],
+  "blind": [
+   "small-scale magic",
+   "quiet, low stakes"
+  ],
+  "same": true,
+  "why": "Small-scale and small everyday magic fit the same books"
+ },
+ {
+  "id": "ho-40",
+  "slot": "ingredients",
+  "ours": [
+   "written in Spanish or a very careful translation from it",
+   "someone beyond the usual García Márquez and Bolaño"
+  ],
+  "blind": [
+   "Spanish-language or a very careful translation"
+  ],
+  "same": false,
+  "why": "Blind drops the beyond García Márquez and Bolaño requirement"
+ },
+ {
+  "id": "ho-42",
+  "slot": "ingredients",
+  "ours": [
+   "small, everyday magic",
+   "quiet, low stakes"
+  ],
+  "blind": [
+   "small, quiet magic",
+   "a lighthouse keeper's kid",
+   "quiet stakes"
+  ],
+  "same": false,
+  "why": "Blind adds a lighthouse keeper’s kid as an ingredient"
+ },
+ {
+  "id": "ho-45",
+  "slot": "moment",
+  "ours": "in the bath with the door locked, away from four roommates",
+  "blind": "reading in the bath with the door locked; four roommates",
+  "same": true,
+  "why": "Same locked-bath reading away from roommates"
+ },
+ {
+  "id": "ho-46",
+  "slot": "moment",
+  "ours": "a 50 minute train commute each way, tired after work, wants to forget the surroundings",
+  "blind": "50-minute train ride each way after work, tired; wants to forget the commute",
+  "same": true,
+  "why": "Same tired commute and wish to escape it"
+ }
 ]
