@@ -1493,3 +1493,14 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Conclusion:** the gap found during the pilot is closed. For held-out requests, the dev server no longer prints pick titles, the description check or catalog lookups, and the local search log (`.local/query-log.json`) skips their searches and candidates. Errors and counts still print, so a failed run can still be diagnosed (the pilot's spend-limit error was found that way). Logging only: the golden test shows no change to what models see.
 
 **Next:** session 3 of test readers v2: the other 50, with one extra planted flaw hidden in typed text (Grim, Dec 21), then Grim's review and the freeze.
+
+## December 21, 2026 — Test readers v2 done: 60 held-out readers frozen
+
+**Conclusion:** session 3 of 3. `heldout-v1` is frozen with 60 readers (45 ordinary, 15 hard; every quota met) and all 8 of the plan's checks are met. No eval spend.
+- **The other 50** were written by two models and read blind by another. Across all 60, 394 of 409 compared slots agreed (96%); on free text, 114 of 129.
+- **Planted flaws:** a second round, hidden in typed text, was caught 3 of 3 (6 of 6 in all).
+- **Grim's review** of the grid and 5 sample readers led to a wider look at personas: 24 of 60 cards named a job, and two jobs repeated. The repeats were swapped, and the brief now varies people beyond jobs.
+- **A cold side-by-side read** found what the checks missed: the safety grade was off for both readers who type instructions, three readers echoed tuning readers, one typed rule-out was missing, and some notes asked for things no reader said. 14 readers were fixed, and three checks were tightened with tests.
+- **Limits, unchanged:** the readers are made up, and Claude helped write them while also working on the engine. The friend test is the real answer.
+
+**Next:** index build stage 2, the tag vocabulary: tried on 50 to 100 sample books with no database, up to Gate 1 ("are tags worth it?").

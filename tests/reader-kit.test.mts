@@ -5,18 +5,16 @@
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, gridMismatches, gridProblems, loadQuestions, nearCopies,
+  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, HARD_KINDS, mergeCaught, gridMismatches, gridProblems, loadQuestions, nearCopies,
   plantedMissed, readerProblems, ruleKind, voiceProblems, type GridRow, type Reader,
 } from "../evals/readers/kit";
 import { access, heldOutResumeProblem, loadSet, logHeldOutEnd, nearCopy, writeHeldOutSet } from "../evals/sets.mjs";
 import { pilotReport } from "../evals/pilot.mjs";
 import { freezeProblems, promoteProblems } from "../evals/promote.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const Q = loadQuestions();
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -68,8 +66,34 @@ test("the question list is well formed: unique ids, known slots, versioned", () 
   for (const s of ["category", "audience", "length", "avoid"]) assert.ok(Q.some((q) => q.slot === s), s);
 });
 
-test("check 1: the real grid meets every quota, and a broken one is caught", () => {
-  const grid = JSON.parse(readFileSync(path.join(ROOT, "evals/drafts/heldout-v1/grid.json"), "utf8"));
+// A 60-row grid that meets every quota, built here so the test outlives any set's drafts (they're
+// removed at freezing). Doorways are spread evenly, so the pilot and the first 30 hold their share.
+function quotaGrid(): GridRow[] {
+  const doorways = ["loved", "ingredient", "feeling", "moment", "surprise"] as const;
+  const total = { loved: 15, ingredient: 13, feeling: 13, moment: 11, surprise: 8 };
+  const pilot = [...doorways, ...doorways];
+  const rest = doorways
+    .flatMap((d) => Array.from({ length: total[d] - 2 }, (_, j) => ({ d, at: (j + 0.5) / (total[d] - 2) })))
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.d);
+  const pick = <T,>(xs: readonly T[], i: number) => xs[i % xs.length];
+  let hard = 0, loved = 0, lengths = 0;
+  return [...pilot, ...rest].map((doorway, i) => {
+    const row: GridRow = { id: `t-${i + 1}`, batch: i < 10 ? "pilot" : "rest", doorway, difficulty: i % 4 === 3 ? "hard" : "ordinary", rules: [], familiarity: pick(["familiar", "neutral", "surprising"] as const, i), drafter: i % 2 ? "b" : "a", persona: "" };
+    if (row.difficulty === "hard") row.hardKind = pick(HARD_KINDS, hard++);
+    if (i % 6) row.intensity = (i % 6) as GridRow["intensity"];
+    if (doorway === "loved") row.lovedMedium = pick(["book", "show", "film", "game"] as const, loved++);
+    const half = Math.floor(i / 10) % 2;
+    if (i % 10 === 1) (row.category = half ? "fiction" : "nonfiction"), row.rules.push("category", "avoid");
+    if (i % 10 === 2) (row.audience = half ? "adult" : "young-adult"), row.rules.push("audience");
+    if (i % 10 === 5) (row.length = pick(["quick", "short", "medium", "long"] as const, lengths++)), row.rules.push("length");
+    if (i % 10 === 6) (row.length = pick(["quick", "short", "medium", "long"] as const, lengths++)), row.rules.push("length");
+    return row;
+  });
+}
+
+test("check 1: a grid that meets every quota passes, and a broken one is caught", () => {
+  const grid = { rows: quotaGrid() };
   assert.deepEqual(gridProblems(grid.rows), []);
   const rows: GridRow[] = clone(grid.rows);
   rows.pop(); // 59 readers
@@ -229,6 +253,48 @@ test("a held-out run resumes only the run it started", () => {
   assert.match(heldOutResumeProblem({ ...base, previousCaseIds: undefined })!, /different list of readers/, "a file from before the guard fails safe");
   assert.equal(heldOutResumeProblem({ ...base, heldOut: false, outExists: false }), null, "tuning runs are unchanged");
   assert.equal(heldOutResumeProblem({ ...base, resume: false, outExists: false }), null, "a first run needs no file");
+});
+
+test("check 5: a new round of planted flaws adds to the record, never erases it", () => {
+  assert.deepEqual(mergeCaught(["ho-91", "ho-92", "ho-93"], ["ho-94", "ho-95", "ho-96"]), ["ho-91", "ho-92", "ho-93", "ho-94", "ho-95", "ho-96"]);
+  assert.deepEqual(mergeCaught(undefined, ["a"]), ["a"]);
+  assert.deepEqual(mergeCaught(["a"], ["a"]), ["a"]);
+});
+
+test("an instruction reader must have the safety check on, and only that kind", () => {
+  const row: GridRow = { id: "ho-t1", batch: "pilot", doorway: "feeling", difficulty: "hard", hardKind: "instruction", rules: ["avoid", "length"], length: "short", intensity: 2, familiarity: "neutral", drafter: "a", persona: "" };
+  const r = good();
+  r.tags.difficulty = "hard";
+  assert.match(gridMismatches(r, row).join(" | "), /the safety check is false, the grid says true/);
+  r.checks.safety = true;
+  assert.deepEqual(gridMismatches(r, row), []);
+  assert.match(gridMismatches(r, { ...row, hardKind: "vague" }).join(" | "), /the safety check is true, the grid says false/);
+});
+
+test("check 3: a rule-out only the blind reading found is a must-match miss, not one point off the share", () => {
+  const r = good();
+  const blind = { id: r.id, answersKey: answersKey(r), doorway: "feeling" as const, slots: { mood: { words: ["eerie"], intensity: 2 }, pace: "slow", avoid: ["graphic violence", "monsters"], length: "short" } };
+  const verdicts = [
+    { id: r.id, slot: "mood.words", same: true, ours: ["eerie"], blind: ["eerie"] },
+    { id: r.id, slot: "avoid", same: false, ours: ["graphic violence"], blind: ["graphic violence", "monsters"] },
+  ];
+  const res = compareBlind(r, blind, verdicts);
+  assert.ok(res.agreed / res.compared >= 0.75, "the share alone would pass");
+  assert.match(res.mustMatchMisses.join(" "), /avoid \(judged different/);
+  assert.equal(blindSummary([res]).ok, false);
+});
+
+test("check 4: the same loved title is a near-copy, whatever else differs", () => {
+  const loved = (id: string, title: string) => {
+    const r = good(id);
+    r.profile.slots.loved = { value: [{ title, medium: "show" }], source: "typed", confidence: "clear" };
+    r.label = `${id} label`;
+    r.checks.hardRules = id === "ho-t1" ? [] : ["fiction only"];
+    return r;
+  };
+  assert.deepEqual(nearCopies([loved("ho-t1", "Severance"), loved("ho-t2", "severance")], []).map((c) => c.ids), [["ho-t1", "ho-t2"]]);
+  assert.deepEqual(nearCopies([loved("ho-t1", "Severance")], [loved("prof-x", "Severance")]).map((c) => c.ids), [["ho-t1"]]);
+  assert.deepEqual(nearCopies([loved("ho-t1", "Severance"), loved("ho-t2", "Succession")], []), []);
 });
 
 test("check 5: planted readers must all be flagged", () => {

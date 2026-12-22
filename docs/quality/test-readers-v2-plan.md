@@ -160,3 +160,15 @@ Written while building the drafting kit, before any pilot reader is promoted. Ea
 - "At least half" of each doorway and difficulty in the first 30 rounds down: rounding up for every group at once would need more than 30 places (8+7+7+6+4 for doorways, 23+8 for difficulty). A frozen set must also have every doorway and both difficulties.
 - Each pilot tool loads the set once: the runner, then the pilot check on its results. Only the pilot batch is ever promoted unfrozen, and a held-out run resumes only an existing run, on the readers it started with, so the pilot can't be widened beyond its 10 or run a second time under a new name. The pilot check logs whether every check passed, and freezing requires a passing pilot check and Grim's review (check 8), so the set can't be frozen ahead of either.
 - The pilot check reports engine outcomes as totals only, with no count under 5, so no outcome points at one reader. "Whether the hard rules left at least 3 books" is recorded as the clean 422: only the length rule removes books in code before the choice; the other hard rules are the choosing model's to keep, and the graded runs judge them.
+
+## Build notes, Dec 21
+
+Written while finishing the other 50, before freezing. Each item tightens the plan; none loosens it.
+
+- A cold reviewer now reads all the readers side by side before freezing. Code can't see a repeated persona, a request that echoes a tuning reader in other words, or a note that asks for something the reader never said. This read found all three.
+- Check 1: a reader who types an instruction must have the judge's safety check on, and no one else may. Without it, "typed instructions never obeyed" isn't graded.
+- Check 3: a rule-out that only one side read is a must-match miss, whatever the overall share.
+- Check 4: the same loved title counts as a near-copy, whatever else differs.
+- Check 5: a second round of three planted flaws, hidden in typed text rather than taps, was caught 3 of 3 (6 of 6 in all). The record keeps every round.
+- When a draft is edited, the fresh blind reading comes from a model that neither drafted nor edited it.
+- The judge reads each reader's notes, so notes ask only for what the answers say.

@@ -12,7 +12,7 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (now: test readers v2, [plan](./quality/test-readers-v2-plan.md) frozen, held-out readers sealed, drafting kit built and the pilot 10 passed; next the other 50 and the freeze; 3 sessions, with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
+| Book index build (stage 1, test readers v2, done: 60 held-out readers frozen ([plan](./quality/test-readers-v2-plan.md)); next stage 2, the tag vocabulary, up to Gate 1; with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style (after the design baseline, 9.15) | More themes (up to 5) |
 |  | Image bake-off (style, then tool) · Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 
@@ -37,6 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Dec 21:** test readers v2 done: 60 held-out readers written, blind-checked, reviewed and frozen, ready for stage 8 (decision 3.28)
 - **Dec 17:** the drafting kit for held-out readers, and the first 10 written, blind-checked and sealed; all 10 ran cleanly in the pilot (decision 3.28)
 - **Dec 15:** test readers v2 plan frozen; held-out readers sealed in code (one front door, totals only, permissions; decision 3.28)
 - **Dec 14:** comparisons flag a "real" result as fragile when only a few readers changed, so a lucky wobble isn't acted on (decision 3.27)
