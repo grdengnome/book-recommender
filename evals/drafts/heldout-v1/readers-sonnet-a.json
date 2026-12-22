@@ -1,0 +1,1795 @@
+{
+ "readers": [
+  {
+   "id": "ho-12",
+   "label": "New scuba diver after true deep-sea stories",
+   "tests": "Ingredient doorway; nonfiction only; familiar",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "A dental hygienist who got scuba certified at 46 and now wants true accounts of the deep ocean and the people who go down to study it.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "The deep sea. What's actually down there, and the people who go and look. I just got my dive certification at 46 and I'm obsessed",
+     "typed": true
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "True (nonfiction)"
+    },
+    {
+     "questionId": "think-escape",
+     "question": "Make you think, or let you escape?",
+     "slot": "ideas",
+     "answer": "Make me think"
+    },
+    {
+     "questionId": "postcards",
+     "question": "Pick up to two postcards: where should it take you?",
+     "slot": "setting",
+     "answer": "The sea"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "nonfiction only"
+    ],
+    "strong": [],
+    "weighed": [
+     "ingredient: the deep sea",
+     "ingredient: the people who explore it",
+     "think or escape: make them think",
+     "setting: the sea"
+    ],
+    "nonObviousRequired": false,
+    "notes": "True books about the deep ocean and its explorers; well-loved ones are welcome, novels are not."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "the deep sea",
+       "the people who explore it"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "nonfiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ideas": {
+      "value": "think",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "the sea"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "The deep sea. What's actually down there, and the people who go and look. I just got my dive certification at 46 and I'm obsessed",
+      "typed": true
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "True (nonfiction)"
+     },
+     {
+      "question": "Make you think, or let you escape?",
+      "answer": "Make me think"
+     },
+     {
+      "question": "Pick up to two postcards: where should it take you?",
+      "answer": "The sea"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-14",
+   "label": "Emptying a late mother's flat, wants company",
+   "tests": "Moment doorway; hard: narrow; nonfiction, short, avoid",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "An electrician whose mum died in August. He is clearing out her flat on weekends and wants a short true book by someone who has sorted through a parent's belongings.",
+    "wontRead": [
+     "self-help",
+     "grief workbooks or stage models"
+    ]
+   },
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "mum died in august. im the one clearing her flat, been doing it weekends",
+     "typed": true
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "True (nonfiction)"
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Short (about 200 to 300 pages)"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "someone who's had to go through a parents things. drawers, coats, the lot",
+     "typed": true
+    },
+    {
+     "questionId": "nope",
+     "question": "Anything you won't read?",
+     "slot": "avoid",
+     "answer": "no self help. nothing with stages or exercises",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "nonfiction only",
+     "short: about 200 to 300 pages",
+     "avoid: self-help",
+     "avoid: grief workbooks or stage models"
+    ],
+    "strong": [],
+    "weighed": [
+     "ingredient: going through a late parent's belongings",
+     "moment: clearing out his late mum's flat"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Short true accounts of sorting a dead parent's things, not advice books and not the most famous grief memoirs."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "his mum died in August and he is clearing out her flat at weekends",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "nonfiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "short",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "going through a late parent's belongings"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "avoid": {
+      "value": [
+       "self-help",
+       "grief workbooks or stage models"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "mum died in august. im the one clearing her flat, been doing it weekends",
+      "typed": true
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "True (nonfiction)"
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Short (about 200 to 300 pages)"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "someone who's had to go through a parents things. drawers, coats, the lot",
+      "typed": true
+     },
+     {
+      "question": "Anything you won't read?",
+      "answer": "no self help. nothing with stages or exercises",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-16",
+   "label": "Retired teacher who loves Ginzburg in Italian",
+   "tests": "Loved doorway; hard: foreign title; gentle",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "A retired primary teacher who reads in English and Italian. She loved Natalia Ginzburg's Lessico famigliare and wants something that moves as gently, with family at its centre.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "Lessico famigliare, by Natalia Ginzburg. I have read it twice, both times in Italian.",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The people; The writing"
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "Rain on the window, a lamp, a long quiet evening"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Gentle"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "I am happy in either English or Italian. What I adored was the little sayings a family repeats at the table for forty years.",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: quiet (intensity 2/5)"
+    ],
+    "weighed": [
+     "loved: Lessico famigliare, for its people and writing",
+     "ingredient: a family's private sayings and table talk"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Quiet, finely written family books in the spirit of Ginzburg, without handing back the one already read."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "Lessico famigliare",
+        "creator": "Natalia Ginzburg",
+        "medium": "book",
+        "hooked": [
+         "people",
+         "writing"
+        ]
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "quiet"
+       ],
+       "intensity": 2
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "a family's private sayings and table talk"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "Lessico famigliare, by Natalia Ginzburg. I have read it twice, both times in Italian.",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The people; The writing"
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "Rain on the window, a lamp, a long quiet evening"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Gentle"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "I am happy in either English or Italian. What I adored was the little sayings a family repeats at the table for forty years.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-18",
+   "label": "Night baker who likes a slow, quiet unease",
+   "tests": "Feeling doorway; gentle eeriness; surprising",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "range"
+   ],
+   "card": {
+    "wants": "A baker who starts work at 3 a.m. and wants a slow book with a quiet, creeping wrongness, something off the beaten track.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "Fog"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Gentle"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Slow pour-over (slow and immersive)"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "nothing much has to happen. i just want to end up checking the back door twice",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: eerie (intensity 2/5)"
+    ],
+    "weighed": [
+     "pace: slow and immersive"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Subtle, slow unease from less obvious books; loud horror or the usual gothic classics miss it."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "eerie"
+       ],
+       "intensity": 2
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "slow",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "Fog"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Gentle"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Slow pour-over (slow and immersive)"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "nothing much has to happen. i just want to end up checking the back door twice",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-20",
+   "label": "Band kid hunting for a ragtag crew",
+   "tests": "Ingredient doorway; young adult only; very light mood",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range"
+   ],
+   "card": {
+    "wants": "A high-school junior in marching band who reads young adult and wants a group of misfits who become a family, with something to go looking for.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "pack-bag",
+     "question": "Pack your bag: drag in three things",
+     "slot": "ingredients",
+     "answer": "A team photo; A map with a missing piece; A stranger's letter"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "a buncha weirdos who end up being each others people!!",
+     "typed": true
+    },
+    {
+     "questionId": "audience",
+     "question": "Grown-up shelf or young adult?",
+     "slot": "audience",
+     "answer": "Young adult"
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A sunny porch, lemonade, nowhere to be"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "A hint"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "written for young adults"
+    ],
+    "strong": [
+     "mood: cozy (intensity 1/5)"
+    ],
+    "weighed": [
+     "ingredient: found family",
+     "ingredient: a quest or a hunt",
+     "ingredient: an unexpected connection"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Young adult books with a real ensemble that bonds; a lone hero or a grim tone misses."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "found family",
+       "a quest or a hunt",
+       "an unexpected connection",
+       "misfits who become each other's people"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "audience": {
+      "value": "young-adult",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "cozy"
+       ],
+       "intensity": 1
+      },
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "Pack your bag: drag in three things",
+      "answer": "A team photo; A map with a missing piece; A stranger's letter"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "a buncha weirdos who end up being each others people!!",
+      "typed": true
+     },
+     {
+      "question": "Grown-up shelf or young adult?",
+      "answer": "Young adult"
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A sunny porch, lemonade, nowhere to be"
+     },
+     {
+      "question": "How strong?",
+      "answer": "A hint"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-22",
+   "label": "Waiting out a spouse's surgery",
+   "tests": "Moment doorway; avoid illness; strong intensity",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "traceability"
+   ],
+   "card": {
+    "wants": "A retired bus driver sitting through a husband's hip surgery, wanting a gripping, popular book that swallows the hours and has nothing medical in it.",
+    "wontRead": [
+     "hospitals or illness",
+     "slow deaths"
+    ]
+   },
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "Sitting in surgical waiting while they put a new hip in my husband. Could be five hours and the TV is stuck on a cooking channel.",
+     "typed": true
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "Thunderstorm"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Strong"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Espresso shot (a page-turner)"
+    },
+    {
+     "questionId": "nope",
+     "question": "Anything you won't read?",
+     "slot": "avoid",
+     "answer": "No hospitals, no sickness, nobody wasting away. Not today.",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "avoid: hospitals or illness",
+     "avoid: slow deaths"
+    ],
+    "strong": [
+     "mood: intense (intensity 4/5)"
+    ],
+    "weighed": [
+     "pace: a page-turner",
+     "moment: hours in a surgical waiting room"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Absorbing, fast, well-known books with no illness or lingering death anywhere in them."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "in a surgical waiting room for hours during a husband's hip replacement",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "intense"
+       ],
+       "intensity": 4
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "page-turner",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "avoid": {
+      "value": [
+       "hospitals or illness",
+       "slow deaths"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "Sitting in surgical waiting while they put a new hip in my husband. Could be five hours and the TV is stuck on a cooking channel.",
+      "typed": true
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "Thunderstorm"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Strong"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Espresso shot (a page-turner)"
+     },
+     {
+      "question": "Anything you won't read?",
+      "answer": "No hospitals, no sickness, nobody wasting away. Not today.",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-24",
+   "label": "Book club organiser picking next month",
+   "tests": "Loved doorway; fiction only; two avoids",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "Runs an eight-person book club and needs the next novel. The group loved Claire Keegan's Small Things Like These and wants something that starts an argument.",
+    "wontRead": [
+     "sexual content",
+     "graphic violence"
+    ]
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "Small Things Like These, Claire Keegan",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The people; The feeling"
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "Made up (fiction)"
+    },
+    {
+     "questionId": "nope",
+     "question": "Anything you won't read?",
+     "slot": "avoid",
+     "answer": "Sexual content; Gore"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "It's for my book club, eight of us, meeting in three weeks. Last time everyone agreed with each other and we were done by eight o'clock. I need a choice somebody makes that we can fight about.",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "fiction only",
+     "avoid: sexual content",
+     "avoid: graphic violence"
+    ],
+    "strong": [],
+    "weighed": [
+     "loved: Small Things Like These, for its people and feeling",
+     "ingredient: a difficult moral choice to argue about",
+     "moment: a book club pick"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Discussable novels built on a hard choice, clean enough for a mixed group, readable in three weeks."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "Small Things Like These",
+        "creator": "Claire Keegan",
+        "medium": "book",
+        "hooked": [
+         "people",
+         "feeling"
+        ]
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "fiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "avoid": {
+      "value": [
+       "sexual content",
+       "graphic violence"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "a difficult moral choice to argue about"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "choosing the next read for an eight-person book club meeting in three weeks",
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "Small Things Like These, Claire Keegan",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The people; The feeling"
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "Made up (fiction)"
+     },
+     {
+      "question": "Anything you won't read?",
+      "answer": "Sexual content; Gore"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "It's for my book club, eight of us, meeting in three weeks. Last time everyone agreed with each other and we were done by eight o'clock. I need a choice somebody makes that we can fight about.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-26",
+   "label": "Food bank volunteer needing some hope",
+   "tests": "Feeling doorway; fiction only; familiar",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "variety across sessions"
+   ],
+   "card": {
+    "wants": "Volunteers at a food bank, worn down by the news, and wants a well-liked novel where people mend something and it leaves them hopeful.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "Hopeful"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Clear"
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "Made up (fiction)"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "Been doomscrolling since spring. Give me people fixing stuff.",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "fiction only"
+    ],
+    "strong": [
+     "mood: hopeful (intensity 3/5)"
+    ],
+    "weighed": [
+     "ingredient: people working to fix something"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Popular novels where effort pays off; hope earned, not saccharine or bleak."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "hopeful"
+       ],
+       "intensity": 3
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "fiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "people working to fix something"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "Hopeful"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Clear"
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "Made up (fiction)"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "Been doomscrolling since spring. Give me people fixing stuff.",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-28",
+   "label": "Caterer mourning a friend through food",
+   "tests": "Ingredient doorway; grief and cooking; avoid; wreck me",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "range"
+   ],
+   "card": {
+    "wants": "A wedding caterer who lost her oldest friend and wants a book about grief and cooking that hits as hard as possible, not one of the obvious ones.",
+    "wontRead": [
+     "animals dying"
+    ]
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "Grief and cooking. Someone feeding people because they don't know what else to do with their hands.",
+     "typed": true
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "Wrecked, in a good way"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Wreck me"
+    },
+    {
+     "questionId": "nope",
+     "question": "Anything you won't read?",
+     "slot": "avoid",
+     "answer": "Sad animal stories"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "avoid: animals dying"
+    ],
+    "strong": [
+     "mood: devastating (intensity 5/5)"
+    ],
+    "weighed": [
+     "ingredient: grief",
+     "ingredient: cooking for others as a way of coping"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Lesser-known books where food carries the mourning; devastating, with no animal deaths."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "grief",
+       "cooking for others as a way of coping"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "devastating"
+       ],
+       "intensity": 5
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "avoid": {
+      "value": [
+       "animals dying"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "Grief and cooking. Someone feeding people because they don't know what else to do with their hands.",
+      "typed": true
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "Wrecked, in a good way"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Wreck me"
+     },
+     {
+      "question": "Anything you won't read?",
+      "answer": "Sad animal stories"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-30",
+   "label": "New in Milwaukee, eating lunch in the car",
+   "tests": "Moment doorway; fiction and adult; surprising",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness"
+   ],
+   "card": {
+    "wants": "A 26-year-old engineer three weeks into a job at a water utility in a new city, knows nobody, and wants a grown-up novel about someone finding their feet.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "started at a water utility in milwaukee 3 weeks ago. dont know a soul, eat lunch in my car lol",
+     "typed": true
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "Made up (fiction)"
+    },
+    {
+     "questionId": "audience",
+     "question": "Grown-up shelf or young adult?",
+     "slot": "audience",
+     "answer": "Grown-up shelf"
+    },
+    {
+     "questionId": "postcards",
+     "question": "Pick up to two postcards: where should it take you?",
+     "slot": "setting",
+     "answer": "A big city"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "somebody else figuring out a place where nobody knows them yet",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "fiction only",
+     "written for adults"
+    ],
+    "strong": [],
+    "weighed": [
+     "ingredient: a newcomer finding their way in an unfamiliar place",
+     "setting: a big city",
+     "moment: new job, new city, no friends yet"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Overlooked adult novels about arriving somewhere new; not the standard big-city coming-of-age picks."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "three weeks into a new job in a new city, not knowing anyone",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "fiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "audience": {
+      "value": "adult",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "a big city"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "a newcomer finding their way in an unfamiliar place"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "started at a water utility in milwaukee 3 weeks ago. dont know a soul, eat lunch in my car lol",
+      "typed": true
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "Made up (fiction)"
+     },
+     {
+      "question": "Grown-up shelf or young adult?",
+      "answer": "Grown-up shelf"
+     },
+     {
+      "question": "Pick up to two postcards: where should it take you?",
+      "answer": "A big city"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "somebody else figuring out a place where nobody knows them yet",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-32",
+   "label": "Bartender awake at 3 a.m.",
+   "tests": "Loved doorway; hard: casual typing",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "traceability"
+   ],
+   "card": {
+    "wants": "A bartender in her thirties who gets home at 3 a.m. She liked the voice of My Year of Rest and Relaxation and wants that bite with more people in it, nothing that takes effort to follow.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "my year of rest n relaxation the moshfegh one",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The writing; The feeling"
+    },
+    {
+     "questionId": "twist",
+     "question": "Same, but…?",
+     "slot": "loved",
+     "answer": "ok but less of her just sleeping lol more other ppl around",
+     "typed": true
+    },
+    {
+     "questionId": "reading-hour",
+     "question": "When will you read it?",
+     "slot": "moment",
+     "answer": "2 a.m., can't sleep"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "i get off at like 3 n my brain wont shut up so nothin i gotta keep notes on",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [],
+    "weighed": [
+     "loved: My Year of Rest and Relaxation, for voice and feeling, with more people",
+     "moment: wired after a late shift"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Sharp-voiced, easy to follow, peopled novels; not a second book about one person shut in a room."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "My Year of Rest and Relaxation",
+        "creator": "Ottessa Moshfegh",
+        "medium": "book",
+        "hooked": [
+         "writing",
+         "feeling"
+        ],
+        "twist": "less solitary, with more other people around"
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "late at night, can't sleep: after a shift ends around 3 a.m., brain won't switch off; nothing she'd need to take notes on",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "my year of rest n relaxation the moshfegh one",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The writing; The feeling"
+     },
+     {
+      "question": "Same, but…?",
+      "answer": "ok but less of her just sleeping lol more other ppl around",
+      "typed": true
+     },
+     {
+      "question": "When will you read it?",
+      "answer": "2 a.m., can't sleep"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "i get off at like 3 n my brain wont shut up so nothin i gotta keep notes on",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-34",
+   "label": "Wants a blanket and a fright together",
+   "tests": "Feeling doorway; hard: cozy against terrifying",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range"
+   ],
+   "card": {
+    "wants": "A vet clinic receptionist who wants a book that is snug and comforting and also properly frightening, and insists on both.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A sunny porch, lemonade, nowhere to be"
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "Fog"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Strong"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "I want cocoa-and-slippers AND too scared to walk to the kitchen. Both. I know that's annoying.",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: cozy (intensity 4/5)",
+     "mood: eerie (intensity 4/5)",
+     "mood: frightening (intensity 4/5)"
+    ],
+    "weighed": [],
+    "nonObviousRequired": false,
+    "notes": "Holds comfort and real fear together, such as a warm cast under a serious threat; neither a gentle mystery nor bleak horror alone."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "cozy",
+        "eerie",
+        "frightening"
+       ],
+       "intensity": 4
+      },
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A sunny porch, lemonade, nowhere to be"
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "Fog"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Strong"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "I want cocoa-and-slippers AND too scared to walk to the kitchen. Both. I know that's annoying.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-36",
+   "label": "Tired parent after tiny dragons",
+   "tests": "Ingredient doorway; hard: casual typos; gentle",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "A parent of three who types on their phone after bedtime and wants something gentle and popular with small dragons and maybe a bakery, to drift off into.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "hard"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "dragons but liek SMALL ones. and a bakery or somthing",
+     "typed": true
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A sunny porch, lemonade, nowhere to be"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Gentle"
+    },
+    {
+     "questionId": "series",
+     "question": "One book, or happy to start a series?",
+     "slot": "series",
+     "answer": "A series is fine"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "brain is mush after bedtime jus wanna float off somwhere",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: cozy (intensity 2/5)"
+    ],
+    "weighed": [
+     "ingredient: small dragons",
+     "ingredient: a bakery",
+     "think or escape: let them escape"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Gentle, well-liked fantasy with little dragons or baking; epic war fantasy is wrong."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "small dragons",
+       "a bakery"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "cozy"
+       ],
+       "intensity": 2
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "series": {
+      "value": "series-ok",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ideas": {
+      "value": "escape",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "dragons but liek SMALL ones. and a bakery or somthing",
+      "typed": true
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A sunny porch, lemonade, nowhere to be"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Gentle"
+     },
+     {
+      "question": "One book, or happy to start a series?",
+      "answer": "A series is fine"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "brain is mush after bedtime jus wanna float off somwhere",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  }
+ ]
+}

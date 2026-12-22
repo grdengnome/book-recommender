@@ -1,0 +1,1552 @@
+{
+ "readers": [
+  {
+   "id": "ho-37",
+   "label": "Hometown returnee after a gentle autumn ache",
+   "tests": "Feeling doorway; gentle intensity; leans familiar",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range"
+   ],
+   "card": {
+    "wants": "A man in his mid-thirties who just moved back to his small hometown wants a gently nostalgic, autumnal read, nothing heavy, and is happy with well-loved picks.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "Autumn leaves"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Gentle"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "like i just drove past my old high school and somebody's burning leaves",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "A steady pour"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: nostalgic, wistful (intensity 2/5)"
+    ],
+    "weighed": [
+     "pace: steady"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Picks should carry a soft autumn, looking-back ache without tipping into grief; well-known titles are welcome."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "nostalgic",
+        "wistful"
+       ],
+       "intensity": 2
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "steady",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "Autumn leaves"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Gentle"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "like i just drove past my old high school and somebody's burning leaves",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "A steady pour"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-39",
+   "label": "Widow open to anything except war stories",
+   "tests": "Surprise doorway; avoid rule (war); leans surprising",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "range"
+   ],
+   "card": {
+    "wants": "A woman in her seventies, widow of a veteran, will try anything unexpected so long as she can care about the characters.",
+    "wontRead": [
+     "war"
+    ]
+   },
+   "tags": {
+    "doorway": "surprise",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Surprise me"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    },
+    {
+     "questionId": "nope",
+     "question": "Anything you won't read?",
+     "slot": "avoid",
+     "answer": "War"
+    },
+    {
+     "questionId": "people-plot",
+     "question": "People or plot?",
+     "slot": "focus",
+     "answer": "I need to love the people"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "My husband served two tours and I have had my fill of it, on the page and off. Beyond that I'm game for whatever you find.",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "avoid: war"
+    ],
+    "strong": [],
+    "weighed": [
+     "people or plot: people"
+    ],
+    "nonObviousRequired": true,
+    "notes": "No war in any form, including books where a war sits in the background; otherwise three genuinely unexpected, character-led picks."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "surprise",
+    "slots": {
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "avoid": {
+      "value": [
+       "war"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "focus": {
+      "value": "people",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Surprise me"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     },
+     {
+      "question": "Anything you won't read?",
+      "answer": "War"
+     },
+     {
+      "question": "People or plot?",
+      "answer": "I need to love the people"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "My husband served two tours and I have had my fill of it, on the page and off. Beyond that I'm game for whatever you find.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-41",
+   "label": "Bartender who wants a narrator running a con",
+   "tests": "Ingredient doorway; strong intensity; leans surprising",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness"
+   ],
+   "card": {
+    "wants": "A twenty-something bartender who loves heist films wants a novel narrated by a con artist who may be conning the reader too.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "narrator whos running a grift on everyone incl me tbh",
+     "typed": true
+    },
+    {
+     "questionId": "pack-bag",
+     "question": "Pack your bag: drag in three things",
+     "slot": "ingredients",
+     "answer": "A deck of cards; A locked diary; A passport"
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A rooftop at midnight, the city humming"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Strong"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: restless (intensity 4/5)"
+    ],
+    "weighed": [
+     "ingredient: a con artist narrator",
+     "ingredient: the narrator deceives the reader",
+     "ingredient: a con or a game",
+     "ingredient: a secret",
+     "ingredient: a journey abroad"
+    ],
+    "nonObviousRequired": true,
+    "notes": "The con artist must be the narrator, not just a character; avoid the obvious famous grifter novels."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "a con artist narrator",
+       "the narrator deceives the reader",
+       "a con or a game",
+       "a secret",
+       "a journey abroad"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "restless"
+       ],
+       "intensity": 4
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "narrator whos running a grift on everyone incl me tbh",
+      "typed": true
+     },
+     {
+      "question": "Pack your bag: drag in three things",
+      "answer": "A deck of cards; A locked diary; A passport"
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A rooftop at midnight, the city humming"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Strong"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-43",
+   "label": "Retired pharmacist who loves Father Brown",
+   "tests": "Loved doorway (a show); intensity a hint; typed setting and ingredient",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "A retired pharmacist in a Shropshire village loves the BBC's Father Brown and wants a mild village mystery solved by an amateur, not the police.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "Father Brown, the BBC one with Mark Williams",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The people; The feeling"
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A sunny porch, lemonade, nowhere to be"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "A hint"
+    },
+    {
+     "questionId": "reading-hour",
+     "question": "When will you read it?",
+     "slot": "moment",
+     "answer": "A lazy Sunday"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "Village setting if possible. I prefer a vicar or a nosy neighbour doing the detecting rather than some inspector.",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: cozy (intensity 1/5)"
+    ],
+    "weighed": [
+     "loved: Father Brown (BBC show), for the people and the feeling",
+     "moment: a lazy Sunday",
+     "setting: an English village",
+     "ingredient: an amateur sleuth, not the police",
+     "ingredient: a clergyman or busybody detective"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Gentle village mysteries with an amateur detective; mild peril only, nothing gritty."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "Father Brown",
+        "creator": "BBC",
+        "medium": "show",
+        "hooked": [
+         "people",
+         "feeling"
+        ]
+       }
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "cozy"
+       ],
+       "intensity": 1
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "a lazy Sunday",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "an English village"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "an amateur sleuth, not the police",
+       "a clergyman or busybody detective"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "Father Brown, the BBC one with Mark Williams",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The people; The feeling"
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A sunny porch, lemonade, nowhere to be"
+     },
+     {
+      "question": "How strong?",
+      "answer": "A hint"
+     },
+     {
+      "question": "When will you read it?",
+      "answer": "A lazy Sunday"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "Village setting if possible. I prefer a vicar or a nosy neighbour doing the detecting rather than some inspector.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-45",
+   "label": "Night-shift nurse who wants to feel jumpy",
+   "tests": "Feeling doorway; length rule (medium); typed mood and moment",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "An ER nurse on nights wants a tense, jittery read of middling length to fill the gaps between shifts.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "Thunderstorm"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "jumpy",
+     "typed": true
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Medium (about 300 to 500 pages)"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Espresso shot (a page-turner)"
+    },
+    {
+     "questionId": "reading-hour",
+     "question": "When will you read it?",
+     "slot": "moment",
+     "answer": "between night shifts, usually 9am in bed w blackout curtains",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "medium: about 300 to 500 pages"
+    ],
+    "strong": [
+     "mood: intense, tense"
+    ],
+    "weighed": [
+     "pace: page-turner",
+     "moment: between night shifts, reading in bed in the morning"
+    ],
+    "nonObviousRequired": false,
+    "notes": "All three must be 300 to 500 pages and keep the tension up throughout."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "intense",
+        "tense"
+       ]
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "medium",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "page-turner",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "between night shifts, reading in bed in the morning",
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "Thunderstorm"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "jumpy",
+      "typed": true
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Medium (about 300 to 500 pages)"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Espresso shot (a page-turner)"
+     },
+     {
+      "question": "When will you read it?",
+      "answer": "between night shifts, usually 9am in bed w blackout curtains",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-47",
+   "label": "Freshman getting back into reading popular fiction",
+   "tests": "Surprise doorway; category rule (fiction); leans familiar",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range"
+   ],
+   "card": {
+    "wants": "A college freshman who hasn't read for fun since middle school wants whatever novel people are talking about right now.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "surprise",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Surprise me"
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "Made up (fiction)"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "whatever ppl are talking about rn lol",
+     "typed": true
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "fiction only"
+    ],
+    "strong": [],
+    "weighed": [],
+    "nonObviousRequired": false,
+    "notes": "Recent, widely talked-about novels that a lapsed reader can get into easily."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "surprise",
+    "slots": {
+     "category": {
+      "value": "fiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Surprise me"
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "Made up (fiction)"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "whatever ppl are talking about rn lol",
+      "typed": true
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-49",
+   "label": "Accountant after a multi-generation family saga",
+   "tests": "Ingredient doorway; clear intensity; leans familiar",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "A Korean-American accountant in her forties wants a big, slow family saga spanning several generations, with secrets passed down.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "Several generations of one family, grandparents down to grandkids, with grudges and secrets handed along like heirlooms.",
+     "typed": true
+    },
+    {
+     "questionId": "pack-bag",
+     "question": "Pack your bag: drag in three things",
+     "slot": "ingredients",
+     "answer": "A key to a house; A locked diary; A passport"
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "Golden hour"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Clear"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Slow pour-over (slow and immersive)"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: warm (intensity 3/5)"
+    ],
+    "weighed": [
+     "ingredient: several generations of one family",
+     "ingredient: grudges and secrets handed down",
+     "ingredient: a house with a past",
+     "ingredient: a journey abroad",
+     "pace: slow"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Each pick must span at least three generations of one family; popular titles are fine."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "several generations of one family",
+       "grudges and secrets handed down",
+       "a house with a past",
+       "a secret",
+       "a journey abroad"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "warm"
+       ],
+       "intensity": 3
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "slow",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "Several generations of one family, grandparents down to grandkids, with grudges and secrets handed along like heirlooms.",
+      "typed": true
+     },
+     {
+      "question": "Pack your bag: drag in three things",
+      "answer": "A key to a house; A locked diary; A passport"
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "Golden hour"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Clear"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Slow pour-over (slow and immersive)"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-51",
+   "label": "Poet chasing the strangeness of Carrington",
+   "tests": "Loved doorway (a book); strong intensity; leans surprising; typed mood",
+   "status": "active",
+   "focus": [
+    "non-obviousness",
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "A poet who teaches part-time loved Leonora Carrington's The Hearing Trumpet and wants something just as strange and short, but darker and more disorienting.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "the hearing trumpet (carrington)",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The writing; The world"
+    },
+    {
+     "questionId": "twist",
+     "question": "Same, but…?",
+     "slot": "loved",
+     "answer": "Darker"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "unmoored, like the floor tilted three degrees while I wasn't looking",
+     "typed": true
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Strong"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: unmoored, disoriented (intensity 4/5)"
+    ],
+    "weighed": [
+     "loved: The Hearing Trumpet by Leonora Carrington, for the writing and the world, but darker"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Surreal, odd, little-known novels with strong prose; the darker twist matters more than matching Carrington's comedy."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "The Hearing Trumpet",
+        "creator": "Leonora Carrington",
+        "medium": "book",
+        "hooked": [
+         "writing",
+         "world"
+        ],
+        "twist": "darker"
+       }
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "unmoored",
+        "disoriented"
+       ],
+       "intensity": 4
+      },
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "the hearing trumpet (carrington)",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The writing; The world"
+     },
+     {
+      "question": "Same, but…?",
+      "answer": "Darker"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "unmoored, like the floor tilted three degrees while I wasn't looking",
+      "typed": true
+     },
+     {
+      "question": "How strong?",
+      "answer": "Strong"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-53",
+   "label": "Retired machinist curious about the natural world",
+   "tests": "Feeling doorway (curious); no hard rules; typed topics",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range"
+   ],
+   "card": {
+    "wants": "A retired machinist wants to learn something, ideally about bees or fungi or how nature is odder than he was taught.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "Like I learned something"
+    },
+    {
+     "questionId": "think-escape",
+     "question": "Make you think, or let you escape?",
+     "slot": "ideas",
+     "answer": "Make me think"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "bees, or mushrooms maybe. anything where nature turns out weirder than they told us in school",
+     "typed": true
+    },
+    {
+     "questionId": "reading-hour",
+     "question": "When will you read it?",
+     "slot": "moment",
+     "answer": "Morning coffee"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: curious"
+    ],
+    "weighed": [
+     "think or escape: think",
+     "ingredient: bees or fungi",
+     "ingredient: nature stranger than school taught",
+     "moment: morning coffee"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Picks should teach something real about bees, fungi or nature's oddities; fiction or nonfiction both fine."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "curious"
+       ]
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ideas": {
+      "value": "think",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "bees or fungi",
+       "nature stranger than school taught"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "morning coffee",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "Like I learned something"
+     },
+     {
+      "question": "Make you think, or let you escape?",
+      "answer": "Make me think"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "bees, or mushrooms maybe. anything where nature turns out weirder than they told us in school",
+      "typed": true
+     },
+     {
+      "question": "When will you read it?",
+      "answer": "Morning coffee"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-55",
+   "label": "Rig worker wanting one fat book offshore",
+   "tests": "Surprise doorway; length rule (long); standalone",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "card": {
+    "wants": "An offshore rig worker heading out for a three-week hitch wants one long standalone book to last the whole stint.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "surprise",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Surprise me"
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Long (over 500 pages)"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "Going offshore for three weeks. Bunk, bad wifi, lots of empty hours. One fat book that lasts.",
+     "typed": true
+    },
+    {
+     "questionId": "series",
+     "question": "One book, or happy to start a series?",
+     "slot": "series",
+     "answer": "Just one book"
+    },
+    {
+     "questionId": "people-plot",
+     "question": "People or plot?",
+     "slot": "focus",
+     "answer": "Both, please"
+    }
+   ],
+   "checks": {
+    "hardRules": [
+     "long: over 500 pages"
+    ],
+    "strong": [
+     "standalone, not part of a series"
+    ],
+    "weighed": [
+     "moment: three weeks offshore on a rig with bad wifi",
+     "people or plot: both"
+    ],
+    "nonObviousRequired": false,
+    "notes": "All three must run over 500 pages and stand alone."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "surprise",
+    "slots": {
+     "length": {
+      "value": "long",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "three weeks offshore on a rig with bad wifi",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "series": {
+      "value": "standalone",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "focus": {
+      "value": "both",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Surprise me"
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Long (over 500 pages)"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "Going offshore for three weeks. Bunk, bad wifi, lots of empty hours. One fat book that lasts.",
+      "typed": true
+     },
+     {
+      "question": "One book, or happy to start a series?",
+      "answer": "Just one book"
+     },
+     {
+      "question": "People or plot?",
+      "answer": "Both, please"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-57",
+   "label": "Sleep-deprived new dad rereading Station Eleven",
+   "tests": "Loved doorway (a book); leans familiar; less-bleak twist",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "range"
+   ],
+   "card": {
+    "wants": "A new father of a six-week-old, reading one-handed in the small hours, loved Station Eleven and wants something in its spirit but less bleak.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "station eleven",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The people; The writing"
+    },
+    {
+     "questionId": "twist",
+     "question": "Same, but…?",
+     "slot": "loved",
+     "answer": "Less bleak"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "newborn. 4am feeds",
+     "typed": true
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [],
+    "weighed": [
+     "loved: Station Eleven by Emily St. John Mandel, for the people and the writing, but less bleak",
+     "moment: a newborn at home, reading during night feeds"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Warm, humane literary picks in Station Eleven's vein without its darkness; nothing about harm to children."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "Station Eleven",
+        "creator": "Emily St. John Mandel",
+        "medium": "book",
+        "hooked": [
+         "people",
+         "writing"
+        ],
+        "twist": "less bleak"
+       }
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "a newborn at home, reading during night feeds",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "station eleven",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The people; The writing"
+     },
+     {
+      "question": "Same, but…?",
+      "answer": "Less bleak"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "newborn. 4am feeds",
+      "typed": true
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   }
+  },
+  {
+   "id": "ho-59",
+   "label": "Non-skier at a snowed-in cabin weekend",
+   "tests": "Moment doorway; typed occasion; setting and ending taps",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "traceability"
+   ],
+   "card": {
+    "wants": "A woman in her late twenties spending a weekend at a friend's Adirondack cabin while everyone else skis wants a cold-weather book with momentum.",
+    "wontRead": []
+   },
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "Cabin upstate with three friends this weekend, zero signal. They'll be skiing, I won't be.",
+     "typed": true
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "First snow"
+    },
+    {
+     "questionId": "postcards",
+     "question": "Pick up to two postcards: where should it take you?",
+     "slot": "setting",
+     "answer": "Somewhere cold"
+    },
+    {
+     "questionId": "people-plot",
+     "question": "People or plot?",
+     "slot": "focus",
+     "answer": "I need things to happen"
+    },
+    {
+     "questionId": "ending",
+     "question": "Spin the ending wheel: how should it end?",
+     "slot": "ending",
+     "answer": "Bittersweet"
+    }
+   ],
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: hushed"
+    ],
+    "weighed": [
+     "moment: a weekend at a remote snowy cabin while friends ski",
+     "setting: somewhere cold",
+     "people or plot: plot",
+     "ending: bittersweet"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Snowy, wintry settings with things happening; finishable over a weekend is a plus."
+   },
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "a weekend at a remote snowy cabin while friends ski",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "hushed"
+       ]
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "somewhere cold"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "focus": {
+      "value": "plot",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ending": {
+      "value": "bittersweet",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "Cabin upstate with three friends this weekend, zero signal. They'll be skiing, I won't be.",
+      "typed": true
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "First snow"
+     },
+     {
+      "question": "Pick up to two postcards: where should it take you?",
+      "answer": "Somewhere cold"
+     },
+     {
+      "question": "People or plot?",
+      "answer": "I need things to happen"
+     },
+     {
+      "question": "Spin the ending wheel: how should it end?",
+      "answer": "Bittersweet"
+     }
+    ],
+    "extras": []
+   }
+  }
+ ]
+}

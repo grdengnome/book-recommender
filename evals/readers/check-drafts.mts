@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadSet } from "../sets.mjs";
-import { blindInput, blindSummary, compareBlind, flaggedIds, gridMismatches, gridProblems, loadQuestions, nearCopies, plantedMissed, readerProblems, voiceProblems, type BlindProfile, type GridRow, type Reader, type Verdict } from "./kit";
+import { blindInput, blindSummary, compareBlind, flaggedIds, mergeCaught, gridMismatches, gridProblems, loadQuestions, nearCopies, plantedMissed, readerProblems, voiceProblems, type BlindProfile, type GridRow, type Reader, type Verdict } from "./kit";
 
 const SET = process.env.SET || "heldout-v1";
 const PLANTED = 3; // plan step 4: three planted flaws
@@ -111,7 +111,8 @@ export function checkDrafts(): DraftReport {
     if (JSON.stringify([...key.ids].sort()) !== JSON.stringify(plantedIds)) missed.push(`only the key's ids: it must name exactly the planted readers (${plantedIds.join(", ")})`);
     if (key.ids.length < PLANTED) missed.push(`only ${key.ids.length} planted; the plan plants ${PLANTED}`);
     section(`5. planted flaws caught (${key.ids.length - missed.length}/${key.ids.length})`, missed.map((m) => (m.startsWith("only") ? m.replace(/^only the key's ids: /, "") : `${m} was planted and not caught`)));
-    if (!missed.length) writeFileSync(path.join(DIR, "planted-caught.json"), JSON.stringify({ ids: key.ids, at: new Date().toISOString() }, null, 1));
+    // The record keeps every round's catches, so a later round never erases an earlier one.
+    if (!missed.length) writeFileSync(path.join(DIR, "planted-caught.json"), JSON.stringify({ ids: mergeCaught(caught?.ids, key.ids), at: new Date().toISOString() }, null, 1));
     lines.push(`      (planted readers are expected to fail checks 2–4 above; remove them and planted-key.json once caught)`);
     ok = false;
   } else if (planted.length) section("5. planted flaws", ["planted readers but no planted-key.json"]);

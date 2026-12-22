@@ -162,5 +162,880 @@
    }
   },
   "answersKey": "2d0534d3f4c77166"
+ },
+ {
+  "id": "ho-12",
+  "answersKey": "a64bdf1f562121bd",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "the deep sea: what's actually down there",
+     "the people who go down and explore it"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "nonfiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ideas": {
+    "value": "think",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "the sea"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-14",
+  "answersKey": "a85f80f135c944a0",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "Their mum died in August and they are the one clearing her flat, doing it on weekends.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "nonfiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "length": {
+    "value": "short",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "someone going through a parent's belongings after their death"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "self-help",
+     "books with stages or exercises"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-16",
+  "answersKey": "3fd9b7ce051c5c25",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "Lessico famigliare",
+      "creator": "Natalia Ginzburg",
+      "medium": "book",
+      "hooked": [
+       "people",
+       "writing"
+      ]
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "quiet"
+     ],
+     "intensity": 2
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "the little sayings a family repeats at the table for decades"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-18",
+  "answersKey": "1798067b80245ac4",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "eerie",
+      "quietly unsettling"
+     ],
+     "intensity": 2
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "slow",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-20",
+  "answersKey": "5478817db7ba5785",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "found family",
+     "a quest or a hunt",
+     "an unexpected connection",
+     "a bunch of misfits who become each other's people"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "young-adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "cozy"
+     ],
+     "intensity": 1
+    },
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-22",
+  "answersKey": "ae00a20f61dff041",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "In a surgical waiting room for up to five hours while her husband gets a new hip; the TV is stuck on a cooking channel.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "intense"
+     ],
+     "intensity": 4
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "page-turner",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "hospitals",
+     "sickness",
+     "someone wasting away"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-24",
+  "answersKey": "3723666f0a943ca2",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "Small Things Like These",
+      "creator": "Claire Keegan",
+      "medium": "book",
+      "hooked": [
+       "people",
+       "feeling"
+      ]
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "fiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "sexual content",
+     "graphic violence"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "Choosing for a book club of eight that meets in three weeks; last time everyone agreed and it was over by eight.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "a character's choice the group can argue about"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-26",
+  "answersKey": "d5b1c7963b61ac96",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "hopeful"
+     ],
+     "intensity": 3
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "fiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "people fixing things"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "Has been doomscrolling since spring.",
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-28",
+  "answersKey": "e76ce47eb07b8385",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "grief",
+     "cooking",
+     "someone feeding people because they don't know what else to do with their hands"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "devastating"
+     ],
+     "intensity": 5
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "animals dying"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-30",
+  "answersKey": "83fc684053440360",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "Started a job at a water utility in Milwaukee three weeks ago; doesn't know anyone yet and eats lunch in the car.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "fiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "a big city"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "someone figuring out a new place where nobody knows them yet"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-32",
+  "answersKey": "92b90b4ee192870d",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "My Year of Rest and Relaxation",
+      "creator": "Ottessa Moshfegh",
+      "medium": "book",
+      "hooked": [
+       "writing",
+       "feeling"
+      ],
+      "twist": "less of her just sleeping, more other people around"
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "late at night, can't sleep: gets off work around 3 a.m. and their brain won't shut off; nothing they'd need to take notes on",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-34",
+  "answersKey": "42aa68abf461cadb",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "cozy",
+      "eerie",
+      "scary"
+     ],
+     "intensity": 4
+    },
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-36",
+  "answersKey": "829541f0a626427c",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "small dragons",
+     "a bakery"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "cozy"
+     ],
+     "intensity": 2
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "series": {
+    "value": "series-ok",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "After bedtime, with a tired brain.",
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "ideas": {
+    "value": "escape",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-38",
+  "answersKey": "6f49858170196614",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "First real week off, at a rented Outer Banks house with her sisters; wants something with real weight that won't flatten her on vacation.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "cozy"
+     ],
+     "intensity": 1
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ideas": {
+    "value": "think",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "steady",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-44",
+  "answersKey": "c0003584e486bc11",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "a very slow-burn romance between two people",
+     "long stretches of everyday work and arguing before anyone touches a hand"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "slow",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "a small town"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "sexual content"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-46",
+  "answersKey": "1b5647bbac17930f",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "A 50-minute train commute each way with a tired brain after work; wants to forget the man eating tuna next to them.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "funny"
+     ],
+     "intensity": 3
+    },
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "page-turner",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-48",
+  "answersKey": "4867ca7d776cf5b5",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "The Emperor of All Maladies",
+      "creator": "Siddhartha Mukherjee",
+      "medium": "book",
+      "hooked": [
+       "people",
+       "writing"
+      ]
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "nonfiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "people being confidently wrong for decades and then slowly fixing it, in any field"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-50",
+  "answersKey": "d90aac265d78f035",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "fired up",
+      "righteous"
+     ],
+     "intensity": 4
+    },
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "somebody who refuses to let an injustice go"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "Their landlord kept their deposit and their union rep folded in the same week.",
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-52",
+  "answersKey": "fb601b2441a9b75e",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "a ship, with the whole book on board if possible",
+     "daily life of a crew: who scrubs what and who hates the cook"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "the sea"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "focus": {
+    "value": "both",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-54",
+  "answersKey": "35f7bf53dee05924",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "A three-hour Amtrak ride to see their mom; wants to start and finish the book before arriving.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "length": {
+    "value": "quick",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "focus": {
+    "value": "people",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ending": {
+    "value": "bittersweet",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-56",
+  "answersKey": "cdbb90dc4e76164a",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "Presumed Innocent",
+      "creator": "Scott Turow",
+      "medium": "book",
+      "hooked": [
+       "twists",
+       "people"
+      ]
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "length": {
+    "value": "medium",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "Ten days in Portugal with no laptop.",
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-58",
+  "answersKey": "6e8316dd94b85059",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "Just finished all sixteen Realm of the Elderlings books; everything they pick up now feels thin.",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "devastating"
+     ],
+     "intensity": 5
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "series": {
+    "value": "standalone",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-60",
+  "answersKey": "e826722f4d31eae5",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "a lazy Sunday: just survived their last pharmacology exam and is buying themself one book as a present, one of the ones everybody raved about this year",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ideas": {
+    "value": "escape",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ending": {
+    "value": "happy",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-40",
+  "answersKey": "d681fd6569c00466",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "Pedro Páramo",
+      "creator": "Juan Rulfo",
+      "medium": "book",
+      "hooked": [
+       "writing",
+       "world"
+      ]
+     }
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "length": {
+    "value": "long",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-42",
+  "answersKey": "f624bafad49f082d",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "hushed"
+     ],
+     "intensity": 1
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "young-adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "small-scale magic",
+     "quiet, low stakes"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
  }
 ]

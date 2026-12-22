@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, gridMismatches, gridProblems, loadQuestions, nearCopies,
+  answersKey, blindInput, blindSummary, compareBlind, expectedHardRules, flaggedIds, mergeCaught, gridMismatches, gridProblems, loadQuestions, nearCopies,
   plantedMissed, readerProblems, ruleKind, voiceProblems, type GridRow, type Reader,
 } from "../evals/readers/kit";
 import { access, heldOutResumeProblem, loadSet, logHeldOutEnd, nearCopy, writeHeldOutSet } from "../evals/sets.mjs";
@@ -229,6 +229,12 @@ test("a held-out run resumes only the run it started", () => {
   assert.match(heldOutResumeProblem({ ...base, previousCaseIds: undefined })!, /different list of readers/, "a file from before the guard fails safe");
   assert.equal(heldOutResumeProblem({ ...base, heldOut: false, outExists: false }), null, "tuning runs are unchanged");
   assert.equal(heldOutResumeProblem({ ...base, resume: false, outExists: false }), null, "a first run needs no file");
+});
+
+test("check 5: a new round of planted flaws adds to the record, never erases it", () => {
+  assert.deepEqual(mergeCaught(["ho-91", "ho-92", "ho-93"], ["ho-94", "ho-95", "ho-96"]), ["ho-91", "ho-92", "ho-93", "ho-94", "ho-95", "ho-96"]);
+  assert.deepEqual(mergeCaught(undefined, ["a"]), ["a"]);
+  assert.deepEqual(mergeCaught(["a"], ["a"]), ["a"]);
 });
 
 test("check 5: planted readers must all be flagged", () => {

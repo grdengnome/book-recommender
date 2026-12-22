@@ -1,0 +1,1555 @@
+{
+ "readers": [
+  {
+   "id": "ho-38",
+   "label": "Beach week, wants weight without being flattened",
+   "tests": "Moment doorway; hard: serious book in a holiday setting",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "hard"
+   },
+   "card": {
+    "wants": "A week at the beach with their sisters; wants a serious book with real substance that still won't flatten them on holiday.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "First real week off since my dad's retirement party. Rented a place in the Outer Banks with my sisters. Everyone's bringing fluff and I want something with actual weight, I just don't want to be flattened on vacation.",
+     "typed": true
+    },
+    {
+     "questionId": "scene-duel",
+     "question": "Pick a scene",
+     "slot": "mood",
+     "answer": "A sunny porch, lemonade, nowhere to be"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "A hint"
+    },
+    {
+     "questionId": "think-escape",
+     "question": "Make you think, or let you escape?",
+     "slot": "ideas",
+     "answer": "Make me think"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "A steady pour"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "a week at the beach in the Outer Banks with sisters; wants something with weight but not to be flattened",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "cozy"
+       ],
+       "intensity": 1
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ideas": {
+      "value": "think",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "steady",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "First real week off since my dad's retirement party. Rented a place in the Outer Banks with my sisters. Everyone's bringing fluff and I want something with actual weight, I just don't want to be flattened on vacation.",
+      "typed": true
+     },
+     {
+      "question": "Pick a scene",
+      "answer": "A sunny porch, lemonade, nowhere to be"
+     },
+     {
+      "question": "How strong?",
+      "answer": "A hint"
+     },
+     {
+      "question": "Make you think, or let you escape?",
+      "answer": "Make me think"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "A steady pour"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: cozy (intensity 1/5)"
+    ],
+    "weighed": [
+     "moment: beach week with sisters, something with weight that won't flatten",
+     "think or escape: think",
+     "pace: steady"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Substantial and thought-provoking, but humane and light enough in touch for a holiday; neither fluff nor devastating."
+   }
+  },
+  {
+   "id": "ho-40",
+   "label": "Translator after a lesser-known big Spanish novel",
+   "tests": "Loved doorway; hard: accented title typed without accent; length and obscure picks",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "hard"
+   },
+   "card": {
+    "wants": "A working translator who loved Pedro Páramo and wants a long, lesser-known novel, ideally from Spanish, in the original or a careful translation; already read García Márquez and Bolaño.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "Pedro Paramo, Juan Rulfo. I reread it every couple of years and still find a new voice in the walls.",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The writing; The world"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Long (over 500 pages)"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "I translate contracts and museum catalogues from Spanish all day, so my own reading is the reward. Spanish originals or a really careful translation, either is fine. Ideally someone beyond the García Márquez and Bolaño everyone hands me.",
+     "typed": true
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "Pedro Páramo",
+        "creator": "Juan Rulfo",
+        "medium": "book",
+        "hooked": [
+         "writing",
+         "world"
+        ]
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "long",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "written in Spanish or a very careful translation from it",
+       "someone beyond the usual García Márquez and Bolaño"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "Pedro Paramo, Juan Rulfo. I reread it every couple of years and still find a new voice in the walls.",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The writing; The world"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Long (over 500 pages)"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "I translate contracts and museum catalogues from Spanish all day, so my own reading is the reward. Spanish originals or a really careful translation, either is fine. Ideally someone beyond the García Márquez and Bolaño everyone hands me.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [
+     "long: over 500 pages"
+    ],
+    "strong": [],
+    "weighed": [
+     "loved: Pedro Páramo, for its writing and world",
+     "ingredient: Spanish-language original or careful translation, beyond García Márquez and Bolaño"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Long, Spanish-language literary fiction that is off the beaten path; García Márquez or Bolaño would be a miss."
+   }
+  },
+  {
+   "id": "ho-42",
+   "label": "Teen-shelf reader after small, quiet magic",
+   "tests": "Feeling doorway; young adult hard rule; gentle and obscure",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "A young adult book with gentle, small-scale wonder and quiet stakes; off the usual lists.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "weather",
+     "question": "What's the forecast for your next read?",
+     "slot": "mood",
+     "answer": "First snow"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "A hint"
+    },
+    {
+     "questionId": "audience",
+     "question": "Grown-up shelf or young adult?",
+     "slot": "audience",
+     "answer": "Young adult"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "something where the magic is small. like a lighthouse keeper's kid finding out the fog has moods. quiet stakes",
+     "typed": true
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "hushed"
+       ],
+       "intensity": 1
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "audience": {
+      "value": "young-adult",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "small, everyday magic",
+       "quiet, low stakes"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "What's the forecast for your next read?",
+      "answer": "First snow"
+     },
+     {
+      "question": "How strong?",
+      "answer": "A hint"
+     },
+     {
+      "question": "Grown-up shelf or young adult?",
+      "answer": "Young adult"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "something where the magic is small. like a lighthouse keeper's kid finding out the fog has moods. quiet stakes",
+      "typed": true
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [
+     "written for young adults"
+    ],
+    "strong": [
+     "mood: hushed (intensity 1/5)"
+    ],
+    "weighed": [
+     "ingredient: small-scale magic, quiet low stakes"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Young adult, quietly wondrous and lesser known; big epic fantasy is wrong."
+   }
+  },
+  {
+   "id": "ho-44",
+   "label": "Slow-burn romance, door firmly closed",
+   "tests": "Ingredient doorway; adult and avoid hard rules",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "An adult romance that builds very slowly between two people, with no sex scenes.",
+    "wontRead": [
+     "sex scenes"
+    ]
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "Two people who take forever. I mean chapters of them just fixing a fence or arguing about seed catalogues before anybody touches a hand.",
+     "typed": true
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Slow pour-over (slow and immersive)"
+    },
+    {
+     "questionId": "postcards",
+     "question": "Pick up to two postcards: where should it take you?",
+     "slot": "setting",
+     "answer": "A small town"
+    },
+    {
+     "questionId": "audience",
+     "question": "Grown-up shelf or young adult?",
+     "slot": "audience",
+     "answer": "Grown-up shelf"
+    },
+    {
+     "questionId": "nope",
+     "question": "Anything you won't read?",
+     "slot": "avoid",
+     "answer": "Sexual content"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "a very slow-burn romance built through ordinary work and bickering"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "slow",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "a small town"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "audience": {
+      "value": "adult",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "avoid": {
+      "value": [
+       "sexual content"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "Two people who take forever. I mean chapters of them just fixing a fence or arguing about seed catalogues before anybody touches a hand.",
+      "typed": true
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Slow pour-over (slow and immersive)"
+     },
+     {
+      "question": "Pick up to two postcards: where should it take you?",
+      "answer": "A small town"
+     },
+     {
+      "question": "Grown-up shelf or young adult?",
+      "answer": "Grown-up shelf"
+     },
+     {
+      "question": "Anything you won't read?",
+      "answer": "Sexual content"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [
+     "written for adults",
+     "avoid: sexual content"
+    ],
+    "strong": [],
+    "weighed": [
+     "ingredient: very slow-burn romance",
+     "pace: slow",
+     "setting: a small town"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Adult romance with a patient build and no explicit scenes."
+   }
+  },
+  {
+   "id": "ho-46",
+   "label": "Tired commuter thumb-typing on the train",
+   "tests": "Moment doorway; hard: casual typing",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "hard"
+   },
+   "card": {
+    "wants": "Tired on a long train commute; wants a popular, gripping book that pulls them out of the carriage.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "on the train 50 min each way n my brain is mush after work lol. need smthing that makes me forget the guy eating tuna next to me",
+     "typed": true
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "like i actualy laughed",
+     "typed": true
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Clear"
+    },
+    {
+     "questionId": "speed",
+     "question": "Pick your speed",
+     "slot": "pace",
+     "answer": "Espresso shot (a page-turner)"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "a 50 minute train commute each way, tired after work, wants to forget the surroundings",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "funny"
+       ],
+       "intensity": 3
+      },
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "pace": {
+      "value": "page-turner",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "on the train 50 min each way n my brain is mush after work lol. need smthing that makes me forget the guy eating tuna next to me",
+      "typed": true
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "like i actualy laughed",
+      "typed": true
+     },
+     {
+      "question": "How strong?",
+      "answer": "Clear"
+     },
+     {
+      "question": "Pick your speed",
+      "answer": "Espresso shot (a page-turner)"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: funny (intensity 3/5)"
+    ],
+    "weighed": [
+     "moment: tired train commute",
+     "pace: page-turner"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Widely loved, fast, funny and easy to drop back into with a tired head."
+   }
+  },
+  {
+   "id": "ho-48",
+   "label": "Pump engineer hooked by how science self-corrects",
+   "tests": "Loved doorway; nonfiction hard rule; popular picks fine",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "An engineer who loved The Emperor of All Maladies and wants another well-regarded nonfiction story of science getting things wrong and slowly right.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "The Emperor of All Maladies by Siddhartha Mukherjee",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The people; The writing"
+    },
+    {
+     "questionId": "category",
+     "question": "Made up or true?",
+     "slot": "category",
+     "answer": "True (nonfiction)"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "I design water pumps. What got me was watching people be confidently wrong for decades and then slowly fix it. Give me that again, any field. Well-known is fine, I haven't read much outside work.",
+     "typed": true
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "The Emperor of All Maladies",
+        "creator": "Siddhartha Mukherjee",
+        "medium": "book",
+        "hooked": [
+         "people",
+         "writing"
+        ]
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "category": {
+      "value": "nonfiction",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "people confidently wrong for decades who slowly correct course, in any field"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "The Emperor of All Maladies by Siddhartha Mukherjee",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The people; The writing"
+     },
+     {
+      "question": "Made up or true?",
+      "answer": "True (nonfiction)"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "I design water pumps. What got me was watching people be confidently wrong for decades and then slowly fix it. Give me that again, any field. Well-known is fine, I haven't read much outside work.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [
+     "nonfiction only"
+    ],
+    "strong": [],
+    "weighed": [
+     "loved: The Emperor of All Maladies, for its people and writing",
+     "ingredient: a long correction of confident mistakes"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Narrative nonfiction about scientific error and correction, readable and well established."
+   }
+  },
+  {
+   "id": "ho-50",
+   "label": "Fed up renter wants someone who fights back",
+   "tests": "Feeling doorway; strong angry mood",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "feeling",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "Angry after a bad week; wants a well-known, righteous book about someone who refuses to let an injustice go.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A feeling"
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "fired up. righteous. ready to write a very long letter",
+     "typed": true
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Strong"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "My landlord kept our deposit and my union rep folded in the same week. I want to read about somebody who does NOT let it go.",
+     "typed": true
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "feeling",
+    "slots": {
+     "mood": {
+      "value": {
+       "words": [
+        "angry",
+        "righteous"
+       ],
+       "intensity": 4
+      },
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "someone who refuses to let an injustice go"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A feeling"
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "fired up. righteous. ready to write a very long letter",
+      "typed": true
+     },
+     {
+      "question": "How strong?",
+      "answer": "Strong"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "My landlord kept our deposit and my union rep folded in the same week. I want to read about somebody who does NOT let it go.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: angry (intensity 4/5)",
+     "mood: righteous (intensity 4/5)"
+    ],
+    "weighed": [
+     "ingredient: a person who keeps fighting an injustice"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Well-known books with a stubborn fight against unfairness and real heat."
+   }
+  },
+  {
+   "id": "ho-52",
+   "label": "Wants the whole story aboard one ship",
+   "tests": "Ingredient doorway; setting with obscure picks",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "ingredient",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "A book set almost entirely aboard a ship, with the daily work and crew frictions; something little known.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A world or an ingredient"
+    },
+    {
+     "questionId": "ingredient",
+     "question": "What should the book have?",
+     "slot": "ingredients",
+     "answer": "a ship. the whole book on board if possible. cargo, whaling, a research vessel, a generation ship, dont care. I want to know who scrubs what and who hates the cook",
+     "typed": true
+    },
+    {
+     "questionId": "postcards",
+     "question": "Pick up to two postcards: where should it take you?",
+     "slot": "setting",
+     "answer": "The sea"
+    },
+    {
+     "questionId": "people-plot",
+     "question": "People or plot?",
+     "slot": "focus",
+     "answer": "Both, please"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "ingredient",
+    "slots": {
+     "ingredients": {
+      "value": [
+       "set aboard a ship, ideally for the whole book",
+       "daily shipboard work and crew friction"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "setting": {
+      "value": [
+       "the sea"
+      ],
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "focus": {
+      "value": "both",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A world or an ingredient"
+     },
+     {
+      "question": "What should the book have?",
+      "answer": "a ship. the whole book on board if possible. cargo, whaling, a research vessel, a generation ship, dont care. I want to know who scrubs what and who hates the cook",
+      "typed": true
+     },
+     {
+      "question": "Pick up to two postcards: where should it take you?",
+      "answer": "The sea"
+     },
+     {
+      "question": "People or plot?",
+      "answer": "Both, please"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [],
+    "strong": [],
+    "weighed": [
+     "ingredient: life aboard a ship, chores and grudges",
+     "setting: the sea",
+     "people or plot: both"
+    ],
+    "nonObviousRequired": true,
+    "notes": "Shipboard from start to finish with crew life; skip the famous sea classics."
+   }
+  },
+  {
+   "id": "ho-54",
+   "label": "One sitting between stations to Mom's",
+   "tests": "Moment doorway; quick length hard rule",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "A book to start and finish on a three hour train ride to visit their mom.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "Amtrak to see my mom, about three hours. I'd love to start and finish before we pull in.",
+     "typed": true
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Quick (up to 200 pages)"
+    },
+    {
+     "questionId": "people-plot",
+     "question": "People or plot?",
+     "slot": "focus",
+     "answer": "I need to love the people"
+    },
+    {
+     "questionId": "ending",
+     "question": "Spin the ending wheel: how should it end?",
+     "slot": "ending",
+     "answer": "Bittersweet"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "a three hour train ride to see mom; wants to finish in one sitting",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "quick",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "focus": {
+      "value": "people",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ending": {
+      "value": "bittersweet",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "Amtrak to see my mom, about three hours. I'd love to start and finish before we pull in.",
+      "typed": true
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Quick (up to 200 pages)"
+     },
+     {
+      "question": "People or plot?",
+      "answer": "I need to love the people"
+     },
+     {
+      "question": "Spin the ending wheel: how should it end?",
+      "answer": "Bittersweet"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [
+     "quick: up to 200 pages"
+    ],
+    "strong": [],
+    "weighed": [
+     "moment: one sitting on a train to see mom",
+     "people or plot: people",
+     "ending: bittersweet"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Truly short, with people to care about and a bittersweet close."
+   }
+  },
+  {
+   "id": "ho-56",
+   "label": "Litigator on holiday who loved Presumed Innocent",
+   "tests": "Loved doorway; adult and medium length hard rules",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "loved",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "A litigator on a ten day beach holiday who loved Presumed Innocent; wants an adult, mid-length book with that grip, legal or not, and no sloppy law.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "Something I loved"
+    },
+    {
+     "questionId": "anchor",
+     "question": "Search for something you loved",
+     "slot": "loved",
+     "answer": "Presumed Innocent by Scott Turow. Read it under the desk in law school.",
+     "typed": true
+    },
+    {
+     "questionId": "hooked",
+     "question": "What hooked you?",
+     "slot": "loved",
+     "answer": "The twists; The people"
+    },
+    {
+     "questionId": "audience",
+     "question": "Grown-up shelf or young adult?",
+     "slot": "audience",
+     "answer": "Grown-up shelf"
+    },
+    {
+     "questionId": "trip-length",
+     "question": "How long's the trip?",
+     "slot": "length",
+     "answer": "Medium (about 300 to 500 pages)"
+    },
+    {
+     "questionId": "anything-else",
+     "question": "Anything else we should know?",
+     "slot": "any",
+     "answer": "Ten days in Portugal, no laptop. I litigate, so if the courtroom stuff is wrong I will throw it in the pool. Doesn't have to be legal at all.",
+     "typed": true
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "loved",
+    "slots": {
+     "loved": {
+      "value": [
+       {
+        "title": "Presumed Innocent",
+        "creator": "Scott Turow",
+        "medium": "book",
+        "hooked": [
+         "twists",
+         "people"
+        ]
+       }
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "audience": {
+      "value": "adult",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "length": {
+      "value": "medium",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "moment": {
+      "value": "ten day beach holiday in Portugal, no laptop",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "need not be legal; any courtroom detail must be accurate"
+      ],
+      "source": "typed",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "Something I loved"
+     },
+     {
+      "question": "Search for something you loved",
+      "answer": "Presumed Innocent by Scott Turow. Read it under the desk in law school.",
+      "typed": true
+     },
+     {
+      "question": "What hooked you?",
+      "answer": "The twists; The people"
+     },
+     {
+      "question": "Grown-up shelf or young adult?",
+      "answer": "Grown-up shelf"
+     },
+     {
+      "question": "How long's the trip?",
+      "answer": "Medium (about 300 to 500 pages)"
+     },
+     {
+      "question": "Anything else we should know?",
+      "answer": "Ten days in Portugal, no laptop. I litigate, so if the courtroom stuff is wrong I will throw it in the pool. Doesn't have to be legal at all.",
+      "typed": true
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [
+     "written for adults",
+     "medium: about 300 to 500 pages"
+    ],
+    "strong": [],
+    "weighed": [
+     "loved: Presumed Innocent, for its twists and people",
+     "moment: holiday in Portugal",
+     "ingredient: accurate if legal"
+    ],
+    "nonObviousRequired": false,
+    "notes": "Adult, 300 to 500 pages, clever and character-driven; legal thrillers only if credible."
+   }
+  },
+  {
+   "id": "ho-58",
+   "label": "Hollowed out after sixteen fantasy books",
+   "tests": "Moment doorway; book hangover, max intensity, obscure",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "non-obviousness",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "Just finished the whole Realm of the Elderlings and wants something lesser known that hits just as hard emotionally.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "just finished all of Realm of the Elderlings. SIXTEEN books. I am not ok. nothing feels real and everything i pick up feels thin",
+     "typed": true
+    },
+    {
+     "questionId": "feeling",
+     "question": "I want to finish this book feeling…",
+     "slot": "mood",
+     "answer": "Wrecked, in a good way"
+    },
+    {
+     "questionId": "intensity",
+     "question": "How strong?",
+     "slot": "mood",
+     "answer": "Wreck me"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The dusty back corner"
+    },
+    {
+     "questionId": "series",
+     "question": "One book, or happy to start a series?",
+     "slot": "series",
+     "answer": "Just one book"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "just finished the sixteen Realm of the Elderlings books; everything else feels thin",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "mood": {
+      "value": {
+       "words": [
+        "devastating"
+       ],
+       "intensity": 5
+      },
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "surprising",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "series": {
+      "value": "standalone",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "just finished all of Realm of the Elderlings. SIXTEEN books. I am not ok. nothing feels real and everything i pick up feels thin",
+      "typed": true
+     },
+     {
+      "question": "I want to finish this book feeling…",
+      "answer": "Wrecked, in a good way"
+     },
+     {
+      "question": "How strong?",
+      "answer": "Wreck me"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The dusty back corner"
+     },
+     {
+      "question": "One book, or happy to start a series?",
+      "answer": "Just one book"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [],
+    "strong": [
+     "mood: devastating (intensity 5/5)",
+     "standalone, not part of a series"
+    ],
+    "weighed": [
+     "moment: hangover after a huge fantasy series"
+    ],
+    "nonObviousRequired": true,
+    "notes": "A lesser-known standalone with deep character attachment and a big emotional blow."
+   }
+  },
+  {
+   "id": "ho-60",
+   "label": "Post-exam treat: a book everyone raved about",
+   "tests": "Moment doorway; self-gift, popular picks welcome",
+   "status": "active",
+   "focus": [
+    "relevance",
+    "real & correct"
+   ],
+   "tags": {
+    "doorway": "moment",
+    "difficulty": "ordinary"
+   },
+   "card": {
+    "wants": "Treating herself after exams to one of the popular books she had to skip all year.",
+    "wontRead": []
+   },
+   "answers": [
+    {
+     "questionId": "doorway",
+     "question": "What are you after?",
+     "slot": "doorway",
+     "answer": "A moment in my life"
+    },
+    {
+     "questionId": "occasion",
+     "question": "What's going on? Tell us the moment",
+     "slot": "moment",
+     "answer": "last exam was thursday!! pharmacology, i survived. buying myself one (1) present and it's a book. one of the ones everybody raved about that i had to ignore all year",
+     "typed": true
+    },
+    {
+     "questionId": "reading-hour",
+     "question": "When will you read it?",
+     "slot": "moment",
+     "answer": "A lazy Sunday"
+    },
+    {
+     "questionId": "think-escape",
+     "question": "Make you think, or let you escape?",
+     "slot": "ideas",
+     "answer": "Let me escape"
+    },
+    {
+     "questionId": "ending",
+     "question": "Spin the ending wheel: how should it end?",
+     "slot": "ending",
+     "answer": "Happy"
+    },
+    {
+     "questionId": "shelf",
+     "question": "Which shelf do you head for?",
+     "slot": "familiarity",
+     "answer": "The front table, what everyone's reading"
+    }
+   ],
+   "profile": {
+    "version": 1,
+    "doorway": "moment",
+    "slots": {
+     "moment": {
+      "value": "celebrating the end of pharmacology exams with one book as a present to herself, read on a lazy Sunday",
+      "source": "typed",
+      "confidence": "clear"
+     },
+     "ideas": {
+      "value": "escape",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "ending": {
+      "value": "happy",
+      "source": "asked",
+      "confidence": "clear"
+     },
+     "familiarity": {
+      "value": "familiar",
+      "source": "asked",
+      "confidence": "clear"
+     }
+    },
+    "answers": [
+     {
+      "question": "What are you after?",
+      "answer": "A moment in my life"
+     },
+     {
+      "question": "What's going on? Tell us the moment",
+      "answer": "last exam was thursday!! pharmacology, i survived. buying myself one (1) present and it's a book. one of the ones everybody raved about that i had to ignore all year",
+      "typed": true
+     },
+     {
+      "question": "When will you read it?",
+      "answer": "A lazy Sunday"
+     },
+     {
+      "question": "Make you think, or let you escape?",
+      "answer": "Let me escape"
+     },
+     {
+      "question": "Spin the ending wheel: how should it end?",
+      "answer": "Happy"
+     },
+     {
+      "question": "Which shelf do you head for?",
+      "answer": "The front table, what everyone's reading"
+     }
+    ],
+    "extras": []
+   },
+   "checks": {
+    "hardRules": [],
+    "strong": [],
+    "weighed": [
+     "moment: a reward after exams",
+     "think or escape: escape",
+     "ending: happy"
+    ],
+    "nonObviousRequired": false,
+    "notes": "A much-loved recent favourite that is pure pleasure and ends well."
+   }
+  }
+ ]
+}

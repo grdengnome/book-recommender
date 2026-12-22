@@ -481,5 +481,8 @@ export function flaggedIds(perReader: Map<string, string[]>, blind: BlindResult[
   ]);
 }
 
+/** The planted-flaw record after a round: every earlier catch kept, the new ones added. */
+export const mergeCaught = (earlier: string[] | undefined, caught: string[]) => [...new Set([...(earlier ?? []), ...caught])];
+
 /** Check 5: every planted reader was flagged by checks 2–4. Returns the ones that weren't. */
 export const plantedMissed = (flagged: Set<string>, plantedIds: string[]) => plantedIds.filter((id) => !flagged.has(id));
