@@ -32,6 +32,7 @@ Loaded when you work in this folder. **Update this file in the same PR as any ch
   - A model call that fails temporarily retries once, honouring Anthropic's `x-should-retry` and `retry-after`. It never retries a spend-cap error or a request rejected as wrong (6.29).
   - A failed grounding check reruns the whole generation, at most 3 attempts (5.6).
 - **A change to what the engine sends** shows up in the golden test. Review the diff; never refresh it blind.
+- **A log line that names books or a reader's searches goes through `bookLog`** (`lib/trace/heldOutQuiet.ts`), which withholds it for held-out requests (`heldout-` eval tags), as does the local search log. Errors and counts print as usual (3.28; `tests/heldout-quiet.test.mts`).
 
 ## Selection versions
 

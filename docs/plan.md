@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Dec 13, 2026 · **Next checkpoint:** mid-January 2027, then monthly (decision 9.15; includes a full read-through of every `CLAUDE.md`)
+> **Updated:** Dec 21, 2026 · **Next checkpoint:** mid-January 2027, then monthly (decision 9.15; includes a full read-through of every `CLAUDE.md`)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
@@ -37,6 +37,7 @@ Sign-in · shelf, collection and ranking · trained style model · advanced moti
 - **Risks:** an unnoticed spend-cap or service outage once readers arrive (covered by live monitoring) · engine speed (about 35s today; tracked, not gated, until targets are set from a trace and the index pilot, decisions 6.27 and 3.18) · the bake-off running long · scope creep.
 
 ## Shipped
+- **Dec 17:** the drafting kit for held-out readers, and the first 10 written, blind-checked and sealed; all 10 ran cleanly in the pilot (decision 3.28)
 - **Dec 15:** test readers v2 plan frozen; held-out readers sealed in code (one front door, totals only, permissions; decision 3.28)
 - **Dec 14:** comparisons flag a "real" result as fragile when only a few readers changed, so a lucky wobble isn't acted on (decision 3.27)
 - **Dec 13:** D3c, the noise check: stage 8 needs about 60 new held-out readers, graded twice; today's engine led plain Claude by 10+ in both runs (decisions 3.25, 3.26)
