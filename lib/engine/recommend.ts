@@ -46,7 +46,7 @@ import { createPickScanner } from "@/lib/engine/picks/streamSelection";
 import { modelFor, streamModelWithRetry, type StreamResult } from "@/lib/ai/gateway";
 import type { AiMessage } from "@/lib/contracts/ai";
 import { formatShorten, shortenFields } from "@/lib/engine/cards/shortenFields";
-import { bookLog, withHeldOutQuiet } from "@/lib/trace/heldOutQuiet";
+import { bookLog, quietDetail, withHeldOutQuiet } from "@/lib/trace/heldOutQuiet";
 
 // Bounds the search_books retry loop (spec.md 5b leaves the retry judgment call
 // to the model, but the code still needs a hard ceiling). The Nth+1 call below
@@ -370,7 +370,7 @@ async function recommendRequest({ tasteDescription, length, avoid = [], evalTag 
     }
 
     console.error(
-      `recommend: ATTEMPT REJECTED (attempt ${attempt}/${MAX_GENERATION_ATTEMPTS}) — ${generation.detail}` +
+      `recommend: ATTEMPT REJECTED (attempt ${attempt}/${MAX_GENERATION_ATTEMPTS}) — ${quietDetail(generation.detail)}` +
         (attempt < MAX_GENERATION_ATTEMPTS ? "\nrecommend: retrying" : ""),
     );
   }

@@ -20,6 +20,12 @@ export function withHeldOutQuiet<T>(evalTag: string | null, fn: () => T): T {
 /** True while handling a held-out request. */
 export const inHeldOutRequest = (): boolean => quiet.getStore() === true;
 
+/** Detail that may quote model text (a rejected attempt's reasons): shown, except for held-out
+ * requests, where the line keeps its shape and the detail stays in the debug trace. */
+export function quietDetail(detail: string): string {
+  return inHeldOutRequest() ? "details withheld for a held-out reader (see the trace)" : detail;
+}
+
 /** A log line that may name books or reader searches: printed, except for held-out requests. */
 export function bookLog(line: string): void {
   if (!inHeldOutRequest()) console.log(line);

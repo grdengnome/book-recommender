@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { CASE_1, seedRandom, traceDir } from "./support/offlineEngine";
 import { recommend } from "@/lib/engine/recommend";
 import { renderParagraph } from "@/lib/engine/profile/renderBrief";
-import { bookLog, isHeldOutTag, withHeldOutQuiet } from "@/lib/trace/heldOutQuiet";
+import { bookLog, isHeldOutTag, quietDetail, withHeldOutQuiet } from "@/lib/trace/heldOutQuiet";
 
 // The harness runs the engine in its own scratch folder; the search log lives in its .local/.
 const QUERY_LOG = path.join(traceDir, "..", "query-log.json");
@@ -60,4 +60,14 @@ test("only heldout- tags are quiet, and only inside their own request", () => {
     console.log = realLog;
   }
   assert.deepEqual(lines, ["shown", "outside"]);
+});
+
+test("a rejected attempt's detail, which can quote a card, is withheld for held-out requests", () => {
+  const detail = `pick 2: card writing failed: Unexpected token 'T', "The Name o"... is not valid JSON`;
+  assert.equal(withHeldOutQuiet("tuning-x", () => quietDetail(detail)), detail);
+  assert.doesNotMatch(withHeldOutQuiet("heldout-x", () => quietDetail(detail)), /Name o|pick 2/);
+  // The engine's rejection line goes through it, and prints no other detail.
+  const engine = readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "..", "lib", "engine", "recommend.ts"), "utf8");
+  assert.match(engine, /ATTEMPT REJECTED[^\n]*\$\{quietDetail\(generation\.detail\)\}/);
+  assert.doesNotMatch(engine, /\$\{generation\.detail\}/);
 });
