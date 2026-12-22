@@ -553,7 +553,7 @@
     "difficulty": "hard"
    },
    "card": {
-    "wants": "Tired on a long train commute; wants a popular, gripping book that pulls them out of the carriage.",
+    "wants": "Tired on a long train commute; wants a popular, fast book that makes them actually laugh and forget the carriage.",
     "wontRead": []
    },
    "answers": [
@@ -1548,7 +1548,7 @@
      "ending: happy"
     ],
     "nonObviousRequired": false,
-    "notes": "A much-loved recent favourite that is pure pleasure and ends well."
+    "notes": "A much-loved favourite that is pure pleasure and ends well."
    }
   }
  ]

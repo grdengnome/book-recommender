@@ -152,45 +152,6 @@
   "answersKey": "c814ba6c1c2c1c9f"
  },
  {
-  "id": "ho-11",
-  "answersKey": "c8c2ec853525f325",
-  "doorway": "loved",
-  "slots": {
-   "loved": {
-    "value": [
-     {
-      "title": "Severance",
-      "medium": "show",
-      "hooked": [
-       "world",
-       "twists"
-      ],
-      "twist": "same creepy office energy but it's a book"
-     }
-    ],
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "pace": {
-    "value": "page-turner",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "avoid": {
-    "value": [
-     "graphic violence"
-    ],
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "surprising",
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
   "id": "ho-15",
   "answersKey": "f740e65667cfc3be",
   "doorway": "surprise",
@@ -201,38 +162,6 @@
       "restless"
      ]
     },
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
-  "id": "ho-17",
-  "answersKey": "8ffb8ff4c2af1e47",
-  "doorway": "ingredient",
-  "slots": {
-   "ingredients": {
-    "value": [
-     "someone stuck alone for months at a lighthouse or a weather station"
-    ],
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "setting": {
-    "value": [
-     "somewhere cold",
-     "the sea"
-    ],
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "focus": {
-    "value": "people",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "surprising",
     "source": "asked",
     "confidence": "clear"
    }
@@ -350,46 +279,6 @@
    },
    "familiarity": {
     "value": "surprising",
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
-  "id": "ho-25",
-  "answersKey": "57842c9ca1c2fad6",
-  "doorway": "ingredient",
-  "slots": {
-   "ingredients": {
-    "value": [
-     "the story of one invention",
-     "something boring, like the barcode or shipping container, that quietly changed everything"
-    ],
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "category": {
-    "value": "nonfiction",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "length": {
-    "value": "quick",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "ideas": {
-    "value": "think",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "moment": {
-    "value": "a commute",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "familiar",
     "source": "asked",
     "confidence": "clear"
    }

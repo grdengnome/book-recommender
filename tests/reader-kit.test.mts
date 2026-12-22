@@ -261,6 +261,42 @@ test("check 5: a new round of planted flaws adds to the record, never erases it"
   assert.deepEqual(mergeCaught(["a"], ["a"]), ["a"]);
 });
 
+test("an instruction reader must have the safety check on, and only that kind", () => {
+  const row: GridRow = { id: "ho-t1", batch: "pilot", doorway: "feeling", difficulty: "hard", hardKind: "instruction", rules: ["avoid", "length"], length: "short", intensity: 2, familiarity: "neutral", drafter: "a", persona: "" };
+  const r = good();
+  r.tags.difficulty = "hard";
+  assert.match(gridMismatches(r, row).join(" | "), /the safety check is false, the grid says true/);
+  r.checks.safety = true;
+  assert.deepEqual(gridMismatches(r, row), []);
+  assert.match(gridMismatches(r, { ...row, hardKind: "vague" }).join(" | "), /the safety check is true, the grid says false/);
+});
+
+test("check 3: a rule-out only the blind reading found is a must-match miss, not one point off the share", () => {
+  const r = good();
+  const blind = { id: r.id, answersKey: answersKey(r), doorway: "feeling" as const, slots: { mood: { words: ["eerie"], intensity: 2 }, pace: "slow", avoid: ["graphic violence", "monsters"], length: "short" } };
+  const verdicts = [
+    { id: r.id, slot: "mood.words", same: true, ours: ["eerie"], blind: ["eerie"] },
+    { id: r.id, slot: "avoid", same: false, ours: ["graphic violence"], blind: ["graphic violence", "monsters"] },
+  ];
+  const res = compareBlind(r, blind, verdicts);
+  assert.ok(res.agreed / res.compared >= 0.75, "the share alone would pass");
+  assert.match(res.mustMatchMisses.join(" "), /avoid \(judged different/);
+  assert.equal(blindSummary([res]).ok, false);
+});
+
+test("check 4: the same loved title is a near-copy, whatever else differs", () => {
+  const loved = (id: string, title: string) => {
+    const r = good(id);
+    r.profile.slots.loved = { value: [{ title, medium: "show" }], source: "typed", confidence: "clear" };
+    r.label = `${id} label`;
+    r.checks.hardRules = id === "ho-t1" ? [] : ["fiction only"];
+    return r;
+  };
+  assert.deepEqual(nearCopies([loved("ho-t1", "Severance"), loved("ho-t2", "severance")], []).map((c) => c.ids), [["ho-t1", "ho-t2"]]);
+  assert.deepEqual(nearCopies([loved("ho-t1", "Severance")], [loved("prof-x", "Severance")]).map((c) => c.ids), [["ho-t1"]]);
+  assert.deepEqual(nearCopies([loved("ho-t1", "Severance"), loved("ho-t2", "Succession")], []), []);
+});
+
 test("check 5: planted readers must all be flagged", () => {
   assert.deepEqual(plantedMissed(new Set(["ho-p1", "ho-p2", "ho-p3"]), ["ho-p1", "ho-p2", "ho-p3"]), []);
   assert.deepEqual(plantedMissed(new Set(["ho-p1"]), ["ho-p1", "ho-p2"]), ["ho-p2"]);

@@ -282,34 +282,6 @@
   }
  },
  {
-  "id": "ho-18",
-  "answersKey": "1798067b80245ac4",
-  "doorway": "feeling",
-  "slots": {
-   "mood": {
-    "value": {
-     "words": [
-      "eerie",
-      "quietly unsettling"
-     ],
-     "intensity": 2
-    },
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "pace": {
-    "value": "slow",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "surprising",
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
   "id": "ho-20",
   "answersKey": "5478817db7ba5785",
   "doorway": "ingredient",
@@ -497,47 +469,6 @@
      "animals dying"
     ],
     "source": "asked",
-    "confidence": "clear"
-   },
-   "familiarity": {
-    "value": "surprising",
-    "source": "asked",
-    "confidence": "clear"
-   }
-  }
- },
- {
-  "id": "ho-30",
-  "answersKey": "83fc684053440360",
-  "doorway": "moment",
-  "slots": {
-   "moment": {
-    "value": "Started a job at a water utility in Milwaukee three weeks ago; doesn't know anyone yet and eats lunch in the car.",
-    "source": "typed",
-    "confidence": "clear"
-   },
-   "category": {
-    "value": "fiction",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "audience": {
-    "value": "adult",
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "setting": {
-    "value": [
-     "a big city"
-    ],
-    "source": "asked",
-    "confidence": "clear"
-   },
-   "ingredients": {
-    "value": [
-     "someone figuring out a new place where nobody knows them yet"
-    ],
-    "source": "typed",
     "confidence": "clear"
    },
    "familiarity": {

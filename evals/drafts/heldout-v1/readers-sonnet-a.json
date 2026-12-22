@@ -434,7 +434,7 @@
   },
   {
    "id": "ho-18",
-   "label": "Night baker who likes a slow, quiet unease",
+   "label": "Night baker after nature gone slightly wrong",
    "tests": "Feeling doorway; gentle eeriness; surprising",
    "status": "active",
    "focus": [
@@ -443,7 +443,7 @@
     "range"
    ],
    "card": {
-    "wants": "A baker who starts work at 3 a.m. and wants a slow book with a quiet, creeping wrongness, something off the beaten track.",
+    "wants": "A baker who starts work at 3 a.m. and wants a slow book where the natural world is quietly off and nobody mentions it, something off the beaten track.",
     "wontRead": []
    },
    "tags": {
@@ -479,7 +479,7 @@
      "questionId": "anything-else",
      "question": "Anything else we should know?",
      "slot": "any",
-     "answer": "nothing much has to happen. i just want to end up checking the back door twice",
+     "answer": "something a bit off about the birds or the weather or the river. and nobody in the book says it out loud",
      "typed": true
     },
     {
@@ -495,10 +495,11 @@
      "mood: eerie (intensity 2/5)"
     ],
     "weighed": [
-     "pace: slow and immersive"
+     "pace: slow and immersive",
+     "ingredient: nature gone subtly wrong, unspoken"
     ],
     "nonObviousRequired": true,
-    "notes": "Subtle, slow unease from less obvious books; loud horror or the usual gothic classics miss it."
+    "notes": "Slow, gentle unease that comes from nature behaving oddly, from less obvious books; loud horror misses it."
    },
    "profile": {
     "version": 1,
@@ -523,6 +524,14 @@
       "value": "surprising",
       "source": "asked",
       "confidence": "clear"
+     },
+     "ingredients": {
+      "value": [
+       "nature gone subtly wrong, like the birds, the weather or a river",
+       "nobody in the story says so out loud"
+      ],
+      "source": "typed",
+      "confidence": "clear"
      }
     },
     "answers": [
@@ -544,7 +553,7 @@
      },
      {
       "question": "Anything else we should know?",
-      "answer": "nothing much has to happen. i just want to end up checking the back door twice",
+      "answer": "something a bit off about the birds or the weather or the river. and nobody in the book says it out loud",
       "typed": true
      },
      {
@@ -1271,7 +1280,7 @@
     "non-obviousness"
    ],
    "card": {
-    "wants": "A 26-year-old engineer three weeks into a job at a water utility in a new city, knows nobody, and wants a grown-up novel about someone finding their feet.",
+    "wants": "A 26-year-old three weeks into a parks department job in a new city, knows nobody, and wants a grown-up novel about someone finding their feet.",
     "wontRead": []
    },
    "tags": {
@@ -1289,7 +1298,7 @@
      "questionId": "occasion",
      "question": "What's going on? Tell us the moment",
      "slot": "moment",
-     "answer": "started at a water utility in milwaukee 3 weeks ago. dont know a soul, eat lunch in my car lol",
+     "answer": "moved to milwaukee 3 weeks ago for a parks dept job. dont know a soul, eat lunch in my car lol",
      "typed": true
     },
     {
@@ -1384,7 +1393,7 @@
      },
      {
       "question": "What's going on? Tell us the moment",
-      "answer": "started at a water utility in milwaukee 3 weeks ago. dont know a soul, eat lunch in my car lol",
+      "answer": "moved to milwaukee 3 weeks ago for a parks dept job. dont know a soul, eat lunch in my car lol",
       "typed": true
      },
      {

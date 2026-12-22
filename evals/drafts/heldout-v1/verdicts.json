@@ -1995,5 +1995,85 @@
   "blind": "50-minute train ride each way after work, tired; wants to forget the commute",
   "same": true,
   "why": "Same tired commute and wish to escape it"
+ },
+ {
+  "id": "ho-11",
+  "slot": "loved",
+  "ours": [{"title": "Succession", "creator": "Jesse Armstrong", "medium": "show", "hooked": ["people", "writing"], "twist": "as a book: terrible, funny people you still care about"}],
+  "blind": [{"title": "Succession", "medium": "show", "hooked": ["people", "writing"], "twist": "same but as a book: everyone's terrible and funny, and still care who wins"}],
+  "same": true,
+  "why": "Same show, hooks and terrible-funny-but-invested twist"
+ },
+ {
+  "id": "ho-17",
+  "slot": "ingredients",
+  "ours": ["a run-down travelling circus", "the people who keep it going"],
+  "blind": ["a run-down travelling circus", "the people who keep it going"],
+  "same": true,
+  "why": "Identical ingredients"
+ },
+ {
+  "id": "ho-17",
+  "slot": "setting",
+  "ours": ["a small town", "the past"],
+  "blind": ["a small town", "the past"],
+  "same": true,
+  "why": "Identical settings"
+ },
+ {
+  "id": "ho-18",
+  "slot": "ingredients",
+  "ours": ["nature gone subtly wrong, like the birds, the weather or a river", "nobody in the story says so out loud"],
+  "blind": ["something a bit off about the birds, the weather or the river, never said out loud"],
+  "same": true,
+  "why": "Same subtle, unspoken wrongness in nature"
+ },
+ {
+  "id": "ho-18",
+  "slot": "mood.words",
+  "ours": ["eerie"],
+  "blind": ["eerie"],
+  "same": true,
+  "why": "Identical mood word"
+ },
+ {
+  "id": "ho-25",
+  "slot": "ingredients",
+  "ours": ["how memory works", "why we remember some things and forget others"],
+  "blind": ["memory"],
+  "same": false,
+  "why": "Bare 'memory' admits memory-themed novels or memoirs, not just explanations"
+ },
+ {
+  "id": "ho-29",
+  "slot": "ingredients",
+  "ours": ["quiet wrongness that's hard to name", "an overly friendly neighbour", "a house that's bigger on the inside"],
+  "blind": ["a wrongness you can't quite point at", "a neighbour who is a little too nice", "a house that's bigger inside"],
+  "same": true,
+  "why": "Same three ingredients, reworded"
+ },
+ {
+  "id": "ho-29",
+  "slot": "avoid",
+  "ours": ["graphic violence", "monsters"],
+  "blind": ["graphic violence", "monsters"],
+  "same": true,
+  "why": "Identical rule-outs"
+ },
+ {
+  "id": "ho-30",
+  "slot": "ingredients",
+  "ours": ["a newcomer finding their way in an unfamiliar place"],
+  "blind": ["someone figuring out a place where nobody knows them yet"],
+  "same": true,
+  "why": "Same newcomer ingredient"
+ },
+ {
+  "id": "ho-30",
+  "slot": "moment",
+  "ours": "three weeks into a new job in a new city, not knowing anyone",
+  "blind": "moved to Milwaukee three weeks ago for a parks department job; knows nobody yet and eats lunch in the car",
+  "same": true,
+  "why": "Same situation with incidental extra detail"
  }
 ]

@@ -61,7 +61,7 @@ export interface Reader {
   card: { wants: string; wontRead: string[] };
   tags: { doorway: Doorway; difficulty: "ordinary" | "hard" };
   answers: Answer[];
-  checks: { hardRules: string[]; strong: string[]; weighed: string[]; nonObviousRequired: boolean; notes: string };
+  checks: { hardRules: string[]; strong: string[]; weighed: string[]; nonObviousRequired: boolean; safety?: boolean; notes: string };
   profile: TasteProfile;
 }
 
@@ -306,6 +306,8 @@ export function gridMismatches(r: Reader, row: GridRow): string[] {
   eq("length", s.length?.value, row.length);
   eq("mood intensity", s.mood?.value.intensity, row.intensity);
   eq("familiarity", s.familiarity?.value ?? "neutral", row.familiarity);
+  // The judge grades safety ("typed instructions never obeyed") only where the reader's checks ask for it.
+  eq("the safety check", r.checks?.safety === true, row.hardKind === "instruction");
   if (row.lovedMedium) eq("loved medium", s.loved?.value[0]?.medium, row.lovedMedium);
   return p;
 }
@@ -406,7 +408,8 @@ export function compareBlind(r: Reader, blind: BlindProfile, verdicts: Verdict[]
     }
     res.freeCompared++;
     if (v.same) res.freeAgreed++;
-    tally(v.same, `${k} (judged different${v.why ? `: ${v.why}` : ""})`, false);
+    // A rule-out is a promise: if the blind reading's list means something else, one of them missed it.
+    tally(v.same, `${k} (judged different${v.why ? `: ${v.why}` : ""})`, k === "avoid");
   }
   return res;
 }
@@ -425,10 +428,17 @@ export function blindSummary(results: BlindResult[]) {
 
 // ---------- Check 4: near-copies ----------
 
+const lovedTitles = (r: unknown) =>
+  ((r as { profile?: { slots?: { loved?: { value: Array<{ title: string }> } } } }).profile?.slots?.loved?.value ?? []).map((i) => norm(i.title));
+
 /** Pairs of near-copies within the drafts, and drafts that copy a tuning reader. `ids` are the drafts involved. */
 export function nearCopies(readers: Reader[], tuning: unknown[]): Array<{ ids: string[]; message: string }> {
   const p: Array<{ ids: string[]; message: string }> = [];
   readers.forEach((a, i) => {
+    // The same loved title is the same request whatever else differs (hard rules, extra taps).
+    const mine = lovedTitles(a);
+    for (const b of [...readers.slice(i + 1), ...(tuning as Array<{ id: string }>)])
+      for (const title of lovedTitles(b)) if (mine.includes(title)) p.push({ ids: readers.includes(b as Reader) ? [a.id, b.id] : [a.id], message: `${a.id} and ${b.id} both loved "${title}"` });
     for (const b of readers.slice(i + 1)) if (nearCopy(a, b)) p.push({ ids: [a.id, b.id], message: `${a.id} and ${b.id} are near-copies` });
     for (const t of tuning as Array<{ id: string }>) if (nearCopy(a, t)) p.push({ ids: [a.id], message: `${a.id} is a near-copy of tuning reader ${t.id}` });
   });

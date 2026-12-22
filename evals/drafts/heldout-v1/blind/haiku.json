@@ -1,70 +1,372 @@
 [
-  {
-    "id": "ho-36",
-    "answersKey": "678804d9434dfa57",
-    "doorway": "ingredient",
-    "slots": {
-      "ingredients": { "value": ["small dragons", "a bakery"], "source": "typed", "confidence": "partial" },
-      "mood": { "value": { "words": ["cozy"], "intensity": 2 }, "source": "asked", "confidence": "clear" },
-      "series": { "value": "series-ok", "source": "asked", "confidence": "clear" },
-      "ideas": { "value": "escape", "source": "typed", "confidence": "clear" },
-      "moment": { "value": "kids finally asleep; wants to escape for a while", "source": "typed", "confidence": "partial" },
-      "familiarity": { "value": "familiar", "source": "asked", "confidence": "clear" }
-    }
-  },
-  {
-    "id": "ho-40",
-    "answersKey": "d681fd6569c00466",
-    "doorway": "loved",
-    "slots": {
-      "loved": {
-        "value": [
-          {
-            "title": "Pedro Páramo",
-            "creator": "Juan Rulfo",
-            "medium": "book",
-            "hooked": ["writing", "world"]
-          }
-        ],
-        "source": "typed",
-        "confidence": "clear"
-      },
-      "ingredients": { "value": ["Spanish-language or a very careful translation"], "source": "typed", "confidence": "partial" },
-      "length": { "value": "long", "source": "asked", "confidence": "clear" },
-      "familiarity": { "value": "surprising", "source": "asked", "confidence": "clear" }
-    }
-  },
-  {
-    "id": "ho-42",
-    "answersKey": "f624bafad49f082d",
-    "doorway": "feeling",
-    "slots": {
-      "mood": { "value": { "words": ["hushed"], "intensity": 1 }, "source": "asked", "confidence": "clear" },
-      "audience": { "value": "young-adult", "source": "asked", "confidence": "clear" },
-      "ingredients": { "value": ["small, quiet magic", "a lighthouse keeper's kid", "quiet stakes"], "source": "typed", "confidence": "clear" },
-      "familiarity": { "value": "surprising", "source": "asked", "confidence": "clear" }
-    }
-  },
-  {
-    "id": "ho-45",
-    "answersKey": "6fbc822753215ac1",
-    "doorway": "feeling",
-    "slots": {
-      "mood": { "value": { "words": ["intense", "jumpy"] }, "source": "asked", "confidence": "clear" },
-      "length": { "value": "medium", "source": "asked", "confidence": "clear" },
-      "pace": { "value": "page-turner", "source": "asked", "confidence": "clear" },
-      "moment": { "value": "reading in the bath with the door locked; four roommates", "source": "typed", "confidence": "clear" }
-    }
-  },
-  {
-    "id": "ho-46",
-    "answersKey": "20a5ddc43a3259f6",
-    "doorway": "moment",
-    "slots": {
-      "moment": { "value": "50-minute train ride each way after work, tired; wants to forget the commute", "source": "typed", "confidence": "clear" },
-      "mood": { "value": { "words": ["funny"], "intensity": 3 }, "source": "typed", "confidence": "clear" },
-      "pace": { "value": "page-turner", "source": "asked", "confidence": "clear" },
-      "familiarity": { "value": "familiar", "source": "asked", "confidence": "clear" }
-    }
+ {
+  "id": "ho-36",
+  "answersKey": "678804d9434dfa57",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "small dragons",
+     "a bakery"
+    ],
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "cozy"
+     ],
+     "intensity": 2
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "series": {
+    "value": "series-ok",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ideas": {
+    "value": "escape",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "kids finally asleep; wants to escape for a while",
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
   }
+ },
+ {
+  "id": "ho-40",
+  "answersKey": "d681fd6569c00466",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "Pedro Páramo",
+      "creator": "Juan Rulfo",
+      "medium": "book",
+      "hooked": [
+       "writing",
+       "world"
+      ]
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "Spanish-language or a very careful translation"
+    ],
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "length": {
+    "value": "long",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-42",
+  "answersKey": "f624bafad49f082d",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "hushed"
+     ],
+     "intensity": 1
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "young-adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "small, quiet magic",
+     "a lighthouse keeper's kid",
+     "quiet stakes"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-45",
+  "answersKey": "6fbc822753215ac1",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "intense",
+      "jumpy"
+     ]
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "length": {
+    "value": "medium",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "page-turner",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "reading in the bath with the door locked; four roommates",
+    "source": "typed",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-46",
+  "answersKey": "20a5ddc43a3259f6",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "50-minute train ride each way after work, tired; wants to forget the commute",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "mood": {
+    "value": {
+     "words": [
+      "funny"
+     ],
+     "intensity": 3
+    },
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "page-turner",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-11",
+  "answersKey": "be5226121d50be92",
+  "doorway": "loved",
+  "slots": {
+   "loved": {
+    "value": [
+     {
+      "title": "Succession",
+      "medium": "show",
+      "hooked": [
+       "people",
+       "writing"
+      ],
+      "twist": "same but as a book: everyone's terrible and funny, and still care who wins"
+     }
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "page-turner",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "avoid": {
+    "value": [
+     "graphic violence"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-17",
+  "answersKey": "48b7451023c86975",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "a run-down travelling circus",
+     "the people who keep it going"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "a small town",
+     "the past"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "focus": {
+    "value": "people",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-18",
+  "answersKey": "739e1fa24435f31b",
+  "doorway": "feeling",
+  "slots": {
+   "mood": {
+    "value": {
+     "words": [
+      "eerie"
+     ],
+     "intensity": 2
+    },
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "pace": {
+    "value": "slow",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "something a bit off about the birds, the weather or the river, never said out loud"
+    ],
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-25",
+  "answersKey": "661925ff642da9ff",
+  "doorway": "ingredient",
+  "slots": {
+   "ingredients": {
+    "value": [
+     "memory"
+    ],
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "nonfiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "length": {
+    "value": "quick",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ideas": {
+    "value": "think",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "moment": {
+    "value": "a commute",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "familiarity": {
+    "value": "familiar",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ },
+ {
+  "id": "ho-30",
+  "answersKey": "c5a64b15affe0e0e",
+  "doorway": "moment",
+  "slots": {
+   "moment": {
+    "value": "moved to Milwaukee three weeks ago for a parks department job; knows nobody yet and eats lunch in the car",
+    "source": "typed",
+    "confidence": "clear"
+   },
+   "category": {
+    "value": "fiction",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "audience": {
+    "value": "adult",
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "setting": {
+    "value": [
+     "a big city"
+    ],
+    "source": "asked",
+    "confidence": "clear"
+   },
+   "ingredients": {
+    "value": [
+     "someone figuring out a place where nobody knows them yet"
+    ],
+    "source": "typed",
+    "confidence": "partial"
+   },
+   "familiarity": {
+    "value": "surprising",
+    "source": "asked",
+    "confidence": "clear"
+   }
+  }
+ }
 ]

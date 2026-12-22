@@ -32,6 +32,7 @@ export interface DraftReport {
 }
 
 export function checkDrafts(): DraftReport {
+  if (!existsSync(path.join(DIR, "grid.json"))) throw new Error(`No drafts for ${SET} (evals/drafts/${SET}/grid.json): they're removed once a set is frozen`);
   const grid = read<{ flowVersion: string; rows: GridRow[] }>("grid.json", { flowVersion: "", rows: [] });
   const rows = BATCH === "pilot" ? grid.rows.filter((r) => r.batch === "pilot") : grid.rows;
   const questions = loadQuestions(grid.flowVersion);
