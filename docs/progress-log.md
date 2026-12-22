@@ -1487,3 +1487,9 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Grim merges; republish the plan page.
 2. A small PR: no pick titles in the server log for held-out readers.
 3. Session 3: the other 50, all 8 checks, Grim's review of the grid and 5 readers, freeze.
+
+## December 21, 2026 — Held-out requests kept out of the server's output
+
+**Conclusion:** the gap found during the pilot is closed. For held-out requests, the dev server no longer prints pick titles, the description check or catalog lookups, and the local search log (`.local/query-log.json`) skips their searches and candidates. Errors and counts still print, so a failed run can still be diagnosed (the pilot's spend-limit error was found that way). Logging only: the golden test shows no change to what models see.
+
+**Next:** session 3 of test readers v2: the other 50, with one extra planted flaw hidden in typed text (Grim, Dec 21), then Grim's review and the freeze.

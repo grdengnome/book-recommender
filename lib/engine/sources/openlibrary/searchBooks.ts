@@ -8,6 +8,7 @@
 // terms. Observation only — does not touch retrieval, dedupe, or shuffle logic
 // below. Remove once the query-log.json results have been reviewed.
 import { appendFileSync, mkdirSync } from "fs";
+import { inHeldOutRequest, isHeldOutTag } from "@/lib/trace/heldOutQuiet";
 import path from "path";
 import { noopTrace, type RequestTrace } from "@/lib/trace/requestTrace";
 
@@ -28,6 +29,8 @@ const QUERY_LOG_PATH = path.join(process.cwd(), ".local", "query-log.json");
 // `pool` is logged in full (title + author) so cross-case title repeats can be
 // checked against the actual raw candidates each call saw, not just the count.
 function logSearchBooksCall(input: SearchBooksInput, pool: BookCandidate[]): void {
+  // A held-out reader's searches and candidates are never written down (decision 3.28).
+  if (inHeldOutRequest() || isHeldOutTag(currentLogTag)) return;
   try {
     mkdirSync(path.dirname(QUERY_LOG_PATH), { recursive: true });
     const entry = {

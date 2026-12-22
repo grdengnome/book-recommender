@@ -46,6 +46,7 @@ import { createPickScanner } from "@/lib/engine/picks/streamSelection";
 import { modelFor, streamModelWithRetry, type StreamResult } from "@/lib/ai/gateway";
 import type { AiMessage } from "@/lib/contracts/ai";
 import { formatShorten, shortenFields } from "@/lib/engine/cards/shortenFields";
+import { bookLog, quietDetail, withHeldOutQuiet } from "@/lib/trace/heldOutQuiet";
 
 // Bounds the search_books retry loop (spec.md 5b leaves the retry judgment call
 // to the model, but the code still needs a hard ceiling). The Nth+1 call below
@@ -304,7 +305,12 @@ export interface RecommendResult {
 
 // The whole recommendation pipeline for one reader. The caller (app/api/recommend/route.ts)
 // has already checked the request and that the AI gateway is configured.
-export async function recommend({ tasteDescription, length, avoid = [], evalTag = null }: RecommendInput): Promise<RecommendResult> {
+export async function recommend(input: RecommendInput): Promise<RecommendResult> {
+  // A held-out reader's books and searches stay out of the server's output (lib/trace/heldOutQuiet.ts).
+  return withHeldOutQuiet(input.evalTag ?? null, () => recommendRequest(input));
+}
+
+async function recommendRequest({ tasteDescription, length, avoid = [], evalTag = null }: RecommendInput): Promise<RecommendResult> {
   const startedAt: StartedAt = performance.now();
   // TEMPORARY (query-tracing session, 2026-08-03): optional eval-case tag, only
   // ever set by the eval driver script. Absent in normal use, where this is a
@@ -335,14 +341,12 @@ export async function recommend({ tasteDescription, length, avoid = [], evalTag 
 
     if (generation.status === "ready") {
       const { grounding, picks, pickMetadata, overLimit } = generation;
-      console.log(
-        `recommend: pick sources (attempt ${attempt}/${MAX_GENERATION_ATTEMPTS})\n${formatPickSources(grounding.picks)}`,
-      );
+      bookLog(`recommend: pick sources (attempt ${attempt}/${MAX_GENERATION_ATTEMPTS})\n${formatPickSources(grounding.picks)}`);
 
       // Length overflow (lib/engine/cards/shortenFields.ts): one small call shortens only the
       // over-limit fields; on any failure the original text is kept.
       const shortened = await shortenFields(picks, overLimit, attemptTrace);
-      console.log(formatShorten(shortened));
+      bookLog(formatShorten(shortened));
       attemptTrace.add("H", { kind: "shorten", ...shortened });
 
       // Description check (feat/verify-pick-descriptions): one checker call compares the
@@ -357,7 +361,7 @@ export async function recommend({ tasteDescription, length, avoid = [], evalTag 
         attemptTrace,
       );
       const checkMs = Math.round(performance.now() - checkStart);
-      console.log(formatPickCheck(checked, 0, checkMs));
+      bookLog(formatPickCheck(checked, 0, checkMs));
       attemptTrace.add("H", { kind: "result", ...checked, checkPlusOverheadMs: checkMs });
 
       // Only the contract's fields leave the server: no model message, no thinking, no
@@ -366,7 +370,7 @@ export async function recommend({ tasteDescription, length, avoid = [], evalTag 
     }
 
     console.error(
-      `recommend: ATTEMPT REJECTED (attempt ${attempt}/${MAX_GENERATION_ATTEMPTS}) — ${generation.detail}` +
+      `recommend: ATTEMPT REJECTED (attempt ${attempt}/${MAX_GENERATION_ATTEMPTS}) — ${quietDetail(generation.detail)}` +
         (attempt < MAX_GENERATION_ATTEMPTS ? "\nrecommend: retrying" : ""),
     );
   }
@@ -777,7 +781,7 @@ async function runPick(
     const lookupStart = performance.now();
     const [metadata] = await lookupPickMetadata([checked]);
     const lookupMs = Math.round(performance.now() - lookupStart);
-    console.log(formatPickMetadata([metadata], lookupMs));
+    bookLog(formatPickMetadata([metadata], lookupMs));
     pickTrace.add("G", { kind: "result", ms: lookupMs, picks: [metadata] });
 
     if (cancelled?.aborted) return droppedOutcome;
