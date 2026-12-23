@@ -1,6 +1,6 @@
 # tests/
 
-> **Status:** Living · Automatic checks, run on every pull request by GitHub Actions (`.github/workflows/checks.yml`). Last updated Dec 21, 2026. Every test file must be listed here; `claude-md.test.mts` checks.
+> **Status:** Living · Automatic checks, run on every pull request by GitHub Actions (`.github/workflows/checks.yml`). Last updated Dec 22, 2026. Every test file must be listed here; `claude-md.test.mts` checks.
 
 Run them all with `npm test`, or everything GitHub runs with `npm run check` (type check + lint + tests). Every test runs offline: no API keys, no network, no spend.
 
@@ -31,6 +31,8 @@ Run them all with `npm test`, or everything GitHub runs with `npm run check` (ty
 | `page-counts.test.mts` | Page-count lookups fail closed (decision 2.25): ebook and audio counts are unknown, failed or empty replies aren't remembered, big batches go out together, Hardcover fills gaps |
 | `scorecard-compare.test.mts` | Comparing two runs: the per-reader split, the 95% range from resampling readers (it holds zero about 95% of the time when nothing changed; a planted 15-point gain reads as real, a 3-point gain and the Dec 5 replay as "can't tell yet"; under 10 shared readers, no verdict), the share-based split, the Tracked row and the plain-words summary (3.20) |
 | `selection-versions.test.mts` | The selection versions behind `ENGINE_SELECTION` (decision 6.13): today's version is the default; B and C keep the grounding rules; the per-turn search cap holds (decision 6.15) |
+| `tag-trial.test.mts` | The tag trial (6.31): the 80-book draw is repeatable and fills its quotas; the review page never says whose word is whose; planted words come from a family nobody gave the book; Gate 1 needs 80%, no broken rule, every word marked and the planted words mostly turned away |
+| `tag-vocabulary.test.mts` | The shared tag vocabulary and the tagger (6.19, 6.31): every mood has a meaning, example and near miss; every question-flow mood and tuning reader's mood has a tag; trait values match the taste profile both ways; the title and author are hidden; catalog text can't leave its record; words outside the list are dropped and counted |
 | `taste-profile.test.mts` | The reader brief is written word for word as specified; empty slots are left out; reader text can't close its tags; bad profiles are refused; the route sends the brief to the engine |
 | `trace-equivalence.test.mts` | The debug trace only watches: model inputs, catalog requests and the response are byte-identical with tracing on and off; no secrets in the trace; never writes on Vercel; a trace's file name keeps the eval tag's dots, so the eval runner finds it |
 

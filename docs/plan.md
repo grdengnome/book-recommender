@@ -1,6 +1,6 @@
 # Book Recommender plan
 
-> **Updated:** Dec 21, 2026 · **Next checkpoint:** mid-January 2027, then monthly (decision 9.15; includes a full read-through of every `CLAUDE.md`)
+> **Updated:** Dec 22, 2026 · **Next checkpoint:** mid-January 2027, then monthly (decision 9.15; includes a full read-through of every `CLAUDE.md`)
 > The one-page view of where the project is and what's next. Detail lives elsewhere: [progress log](./progress-log.md) (what happened) · [decisions](./decisions.md) (why) · [roadmap](./product/roadmap-and-backlog.md) (ideas) · [v0 scope](./product/v0-scope.md) (the full v0 list).
 
 ## 🎯 Current target: v0
@@ -12,7 +12,7 @@ A private preview for a few friends that proves three things: **the engine works
 
 | Now (max 3) | Next | Later |
 |---|---|---|
-| Book index build (stage 1, test readers v2, done: 60 held-out readers frozen ([plan](./quality/test-readers-v2-plan.md)); next stage 2, the tag vocabulary, up to Gate 1; with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
+| Book index build (stage 1, test readers v2, done: 60 held-out readers frozen ([plan](./quality/test-readers-v2-plan.md)); now stage 2, the tag vocabulary: the word list and trial are built, next the 80-book trial and Grim's blind review, up to Gate 1 ([plan](./quality/tag-vocabulary-plan.md)); with the Dec 1 sweep's fixes ([register](./quality/sweep-2026-12.md))) | Starter index in the engine | Friend test, then fixes (after a readiness review with a threat model) |
 | Eval cost fixes and a bigger reader set | Café screens in the new style (after the design baseline, 9.15) | More themes (up to 5) |
 |  | Image bake-off (style, then tool) · Feedback, retry paths, coming-soon doorways · live monitoring (including an alert when the Anthropic spend cap is hit) with a smoke test on previews, plus PR E (catalog text as data) and the reliability PR, all before the friend test | |
 

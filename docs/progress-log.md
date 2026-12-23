@@ -1504,3 +1504,16 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Limits, unchanged:** the readers are made up, and Claude helped write them while also working on the engine. The friend test is the real answer.
 
 **Next:** index build stage 2, the tag vocabulary: tried on 50 to 100 sample books with no database, up to Gate 1 ("are tags worth it?").
+
+## December 22, 2026 — Index stage 2: the tag vocabulary and its trial are built
+
+**Conclusion:** the free part of stage 2 is done; no eval spend. The first shared word list exists (60 moods in 11 families), with the AI's tagging instructions, an 80-book trial, and two review pages for Grim. Gate 1's pass mark was agreed first: at least 80% of the AI's moods fit in his blind review ([plan](./quality/tag-vocabulary-plan.md), decision 6.31).
+- **The list changed twice in review:** Grim asked for "informative or eye-opening", which exposed a list built for fiction. A check against librarians' lists added a learning family, then *fun*, *juicy* and *soothing*.
+- **Guards against fooling ourselves:** titles hidden from the AI, separate practice, review and sealed books, planted wrong words, and no score until the end.
+- **The pages save as he goes,** so he can stop and carry on later, or move to another device with a backup.
+- **Not yet proven:** the catalog collection was tested with stand-ins only, since this workspace can't reach Hardcover or Open Library.
+
+**Next:**
+1. Grim merges, collects the 80 books (free) and fills in his answer key.
+2. A smoke test, then the practice books, tuning the instructions there only.
+3. The main, repeat, shown and cheaper-model runs, then Grim's blind review and Gate 1.

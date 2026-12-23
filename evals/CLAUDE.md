@@ -49,6 +49,11 @@ Paid runs come out of a $25 a month ceiling, not a target (3.16).
 - **Nothing paid is bought twice.** Judge and baseline answers are cached (3.12). Don't bypass the cache without a reason.
 - **Grim runs paid evals** in his Codespace unless he says otherwise.
 
+## The tag trial (6.31)
+
+- Tune the tagger's instructions on the practice books only. The review books are never read for tuning, and the sealed books aren't tagged or read unless the first review fails.
+- Don't show Grim whose word is whose, or any score, before he has finished a review.
+
 ## Case sets
 
 - Each set is one file in `cases/`. **Never edit a frozen set.** New readers go in a new set file, so past results stay comparable (14.5).
