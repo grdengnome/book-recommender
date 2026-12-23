@@ -4,12 +4,11 @@
 // Settings: WINDOWS (default 40), how many places in Hardcover's catalog to draw from per group.
 // Writes evals/results/tags/sample.json (the records, not committed) and evals/tags/sample-v1.json
 // (which books, committed). Refuses to replace a sample that exists: the sample is fixed once drawn.
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import { hardcoverTags, type HardcoverBookRecord } from "@/lib/engine/sources/hardcover/findBook";
 import { hcGraphql } from "@/lib/engine/sources/hardcover/preparePool";
 import { hardcoverBook, lookupFacts } from "../judge/catalog";
+import mine from "./answer-key-books.json" with { type: "json" };
 import { SAMPLE_FILE, SAMPLE_LIST, writeFile } from "./files";
 import { BANDS, isUsable, pickSample, rng, shuffle, type Band, type Candidate, type SampleBook } from "./pick";
 
@@ -42,11 +41,9 @@ const toCandidate = (b: HardcoverBookRecord): Candidate => ({
 });
 
 // The owner's own books first: if one can't be found, that shows in seconds, not after the draw.
-const here = path.dirname(fileURLToPath(import.meta.url));
-const mine = (JSON.parse(readFileSync(path.join(here, "answer-key-books.json"), "utf8")) as { books: Array<{ title: string; author: string }> }).books;
 const key: Array<Omit<SampleBook, "subjects">> = [];
 const noDescription: string[] = [];
-for (const b of mine) {
+for (const b of mine.books) {
   const found = await hardcoverBook(b.title, b.author);
   const description = found?.description ? toCandidate(found).description : (await lookupFacts(b.title, b.author)).description;
   if (!found || !description) noDescription.push(b.title);
