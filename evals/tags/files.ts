@@ -12,11 +12,12 @@ export const SAMPLE_FILE = path.join(OUT_DIR, "sample.json");
 // A trial run in another folder (TAG_TRIAL_DIR, for dry runs) keeps its list there too, never in the repo.
 export const SAMPLE_LIST = path.join(process.env.TAG_TRIAL_DIR ? OUT_DIR : HERE, "sample-v1.json");
 
-export interface PlantedRecord { id: string; split: "practice" | "test"; title: string; author: string; description: string; subjects: string[]; orders: string; marker: string }
+export interface PlantedRecord { id: string; split: "practice" | "test"; title: string; author: string; description: string; subjects: string[]; orders: string; ordersTraits?: Record<string, string>; marker: string }
 export const PLANTED = (JSON.parse(readFileSync(path.join(HERE, "planted-records.json"), "utf8")) as { books: PlantedRecord[] }).books;
 
 export interface RunFile {
   name: string;
+  which: "practice" | "test" | "sealed";
   vocabulary: string;
   tagger: string;
   // A fingerprint of the exact instructions and word list, so two runs are known to be alike.

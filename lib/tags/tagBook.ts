@@ -11,7 +11,8 @@ import { cleanReaderText } from "@/lib/engine/profile/readerText";
 import { mainTitle } from "@/lib/engine/sources/bookMatch";
 import { CANT_TELL, isMood, TRAIT_NAMES, VOCABULARY, type Strength, type TraitName } from "./vocabulary";
 
-// Bump when the instructions below change, so every saved tag says which ones made it.
+// Bump when the instructions or the rules below change, so every saved tag says which ones made it
+// (and the trial asks again instead of reusing answers read under the old rules).
 export const TAGGER_VERSION = "tagger-v1";
 
 export const MAX_MOODS = 5;
@@ -49,13 +50,13 @@ export const usableSubjects = (subjects: string[]) =>
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordRe = (s: string, flags: string) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(s)}(?![\\p{L}\\p{N}])`, flags);
 
-// Takes the title and author out of a text. A title is matched with its capitals, so a one-word title
-// that is also an everyday word ("Salt") is only hidden where it's written as a name. Famous
+// Takes the title and author out of a text. A one-word title is matched with its capital, so an
+// everyday word ("Salt") is only hidden where it's written as a name; longer titles in any capitals. Famous
 // characters' names stay, so hiding lowers the model's recognition but can't rule it out.
 export function hideNames(text: string, title: string, author: string): string {
   const surname = author.trim().split(/\s+/).pop() ?? "";
   let out = text;
-  for (const t of [...new Set([title.trim(), mainTitle(title).trim()])].filter((t) => t.length > 1)) out = out.replace(wordRe(t, "gu"), "[title]").replace(wordRe(t.toUpperCase(), "gu"), "[title]");
+  for (const t of [...new Set([title.trim(), mainTitle(title).trim()])].filter((t) => t.length > 1)) out = /\s/.test(t) ? out.replace(wordRe(t, "giu"), "[title]") : out.replace(wordRe(t, "gu"), "[title]").replace(wordRe(t.toUpperCase(), "gu"), "[title]");
   for (const a of [author.trim(), surname].filter((a) => a.length > 2)) out = out.replace(wordRe(a, "gu"), "[author]").replace(wordRe(a.toUpperCase(), "gu"), "[author]");
   return out;
 }

@@ -1,4 +1,4 @@
-// Tags the trial's sample books (PAID: about $0.02 a book). Every answer is remembered, so a rerun
+// Tags the trial's sample books (PAID: about $0.01 a book or less). Every answer is remembered, so a rerun
 // or a finish after a stop only pays for what's missing. Capped by MAX_USD (default $1 here).
 //   RUN=practice BOOKS=practice node --no-warnings --env-file=.env.local --import ./tests/support/resolve.mts evals/tags/run.mts
 // Settings:
@@ -32,12 +32,13 @@ if (!(smoke > 0)) throw new Error("SMOKE is a number of books");
 const splits = which === "test" ? ["key", "review", "other"] : [which];
 const books: Array<BookToTag & { id: string }> = [
   ...loadSample().filter((b) => splits.includes(b.split)).map((b) => ({ id: String(b.id), title: b.title, author: b.author, description: b.description, subjects: b.subjects })),
-  ...PLANTED.filter((b) => b.split === which),
+  // The sealed books get the test's planted records too: a second review follows changed instructions.
+  ...PLANTED.filter((b) => b.split === (which === "practice" ? "practice" : "test")),
 ].slice(0, smoke);
 
 const showNames = names === "shown";
 const run: RunFile = {
-  name, vocabulary: VOCABULARY.version, tagger: TAGGER_VERSION,
+  name, which: which as RunFile["which"], vocabulary: VOCABULARY.version, tagger: TAGGER_VERSION,
   instructions: createHash("sha256").update(TAGGER_PROMPT).digest("hex").slice(0, 10),
   model: modelFor("bookTagging"), names, books: [],
 };
@@ -45,7 +46,7 @@ let remembered = 0;
 const started = performance.now();
 async function one(b: (typeof books)[number]): Promise<RunFile["books"][number]> {
   try {
-    const { value, reused } = await remember("tags", { run: name, request: tagRequest(b, { showNames }) }, () =>
+    const { value, reused } = await remember("tags", { run: name, tagger: TAGGER_VERSION, request: tagRequest(b, { showNames }) }, () =>
       tagBook(b, { showNames, before: () => beforePaidCall("tagging call"), after: recordPaidCall, failed: (status, data) => callFailed("tagging call", status, data) }));
     if (reused) remembered++;
     return { id: b.id, tags: value };

@@ -3,17 +3,19 @@
 // blind review each book's words are the AI's, Hardcover's and one planted wrong word, shuffled and
 // unlabelled; who said what goes in a separate file the page never contains.
 import { familyOf, tagsFor, TRAIT_NAMES, VOCABULARY } from "@/lib/tags/vocabulary";
+import { createHash } from "node:crypto";
+import { usableSubjects } from "@/lib/tags/tagBook";
 import type { RunFile } from "./files";
 import { rng, shuffle, type SampleBook } from "./pick";
 
 export const WARM_UPS = 3;
 const HARDCOVER_WORDS = 3;
 export type Source = "ai" | "hardcover" | "planted";
-export interface SheetKey { sheet: string; run: string; books: Array<{ n: number; id: string; warmUp: boolean; band: string; sources: Record<string, Source[]> }> }
+export interface SheetKey { sheet: string; run: string; instructions: string; model: string; books: Array<{ n: number; id: string; warmUp: boolean; band: string; sources: Record<string, Source[]> }> }
 export interface SheetPage {
   sheet: string;
   kind: "review" | "key";
-  books: Array<{ n: number; warmUp?: boolean; title?: string; author?: string; text?: string; words?: Array<{ tag: string; means: string }> }>;
+  books: Array<{ n: number; warmUp?: boolean; title?: string; author?: string; text?: string; subjects?: string[]; words?: Array<{ tag: string; means: string }> }>;
   families?: Array<{ name: string; moods: Array<{ tag: string; means: string }> }>;
   traits?: Array<{ name: string; label: string; options: Array<{ value: string; means: string }> }>;
 }
@@ -23,8 +25,12 @@ const means = (tag: string) => VOCABULARY.moods.find((m) => m.tag === tag)!.mean
 export const hardcoverMoods = (b: Pick<SampleBook, "moods">) =>
   [...new Set(b.moods.flatMap((m) => tagsFor(m)).filter((t) => t.trait === "mood").map((t) => t.tag))];
 
-export function buildReview(sheet: string, sample: SampleBook[], run: RunFile, warmUpRun: RunFile, split: "review" | "sealed", seed: number): { page: SheetPage; key: SheetKey } {
+// The page's ID is a fingerprint of its content, so saved answers can only ever go with the page
+// they were given on.
+export function buildReview(name: string, sample: SampleBook[], run: RunFile, warmUpRun: RunFile, split: "review" | "sealed", seed: number): { page: SheetPage; key: SheetKey } {
   const random = rng(seed);
+  const unfinished = run.books.filter((b) => b.error).length;
+  if (unfinished) throw new Error(`Run "${run.name}" has ${unfinished} books that failed: run it again before making the page`);
   const tagsOf = (r: RunFile, b: SampleBook) => {
     const tags = r.books.find((x) => x.id === String(b.id))?.tags;
     if (!tags) throw new Error(`Run "${r.name}" has no tags for "${b.title}": finish the run first`);
@@ -34,8 +40,8 @@ export function buildReview(sheet: string, sample: SampleBook[], run: RunFile, w
   const real = shuffle(sample.filter((b) => b.split === split), random);
   // Planted words are borrowed from what the AI said about other books, so they look like the rest.
   const said = real.flatMap((b) => tagsOf(run, b));
-  const page: SheetPage = { sheet, kind: "review", books: [] };
-  const key: SheetKey = { sheet, run: run.name, books: [] };
+  const page: SheetPage = { sheet: name, kind: "review", books: [] };
+  const key: SheetKey = { sheet: name, run: run.name, instructions: run.instructions, model: run.model, books: [] };
   for (const [i, b] of [...warm, ...real].entries()) {
     const warmUp = i < warm.length;
     const sources: Record<string, Source[]> = {};
@@ -47,9 +53,10 @@ export function buildReview(sheet: string, sample: SampleBook[], run: RunFile, w
     const near = new Set([...Object.keys(sources), ...all].map(familyOf));
     const wrong = shuffle([...said, ...VOCABULARY.moods.map((m) => m.tag)].filter((t) => !near.has(familyOf(t))), random)[0];
     if (wrong) add(wrong, "planted");
-    page.books.push({ n: i + 1, warmUp, text: b.description, words: shuffle(Object.keys(sources), random).map((tag) => ({ tag, means: means(tag) })) });
+    page.books.push({ n: i + 1, warmUp, text: b.description, subjects: usableSubjects(b.subjects), words: shuffle(Object.keys(sources), random).map((tag) => ({ tag, means: means(tag) })) });
     key.books.push({ n: i + 1, id: String(b.id), warmUp, band: b.band, sources });
   }
+  page.sheet = key.sheet = `${name}-${createHash("sha256").update(JSON.stringify([page.books, key])).digest("hex").slice(0, 10)}`;
   return { page, key };
 }
 

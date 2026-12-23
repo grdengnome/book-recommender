@@ -38,19 +38,21 @@ About half are lesser known, judged by Hardcover reader counts: Open Library edi
 
 ## The runs
 
-1. **Practice:** tune the instructions on the 20 practice books, then stop changing them.
+1. **Practice:** tune the instructions on the 20 practice books, asked twice. Words the AI swaps with each other there are merged or redefined. Then stop changing the instructions and the list.
 2. **Main:** the 10, the 20 review books and the 10 others.
-3. **Repeat:** the same again. Words the AI swaps with each other are merged or redefined.
+3. **Repeat:** the same again, to report how steady each word is. Nothing changes because of it before Gate 1, so the review books never shape the list.
 4. **Shown:** the same with titles and authors.
-5. **Cheap:** the same on a cheaper model. Tagging about 12,000 books for the index costs far more than this trial, so the cheapest model that's good enough matters by Gate 2.
+5. **Cheap:** the same on Haiku 5.5, a much cheaper model. It matters by Gate 2, when about 12,000 books need tagging.
 
 ## The blind review
 
-Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, against the description, not the real book. "Fits" means he agrees it describes how the book would feel to read. It doesn't have to be the best word.
+Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, against the description and subjects, which is all the AI saw, not the real book. "Fits" means he agrees it describes how the book would feel to read. It doesn't have to be the best word.
 
 **Grim wants this to pass, so the page is built to not let that matter:**
 - Each book's words are the AI's, Hardcover's and one planted wrong word, shuffled and unlabelled.
-- The planted words must mostly be turned away: at least 3 in 4 of those judged. Otherwise the review doesn't count. It isn't 4 in 4 because a borrowed word sometimes fits by luck.
+- The planted words must mostly be turned away: at least 3 in 4 of those judged. It isn't 4 in 4 because a borrowed word sometimes fits by luck.
+- At least 45 of the AI's words must be judged, so a pass can't rest on a handful of words and many Can't says.
+- If either is missed, the review doesn't count: no score is shown, and Grim takes it once more on a fresh page with new planted words. If that doesn't count either, a second person does it.
 - No score shows until the end, and the first 3 books are a warm-up that doesn't count.
 - "Any obvious feeling missing?" catches an AI that plays safe with one easy word per book. It's reported, with no pass mark.
 
@@ -64,15 +66,16 @@ Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, again
 **Why 80%:** a mood shortlist holds about 40 books. At 80%, about 32 truly fit, plenty to choose 3 from. At 60%, 16 would be wrong.
 
 - **Pass:** go to stage 3, the database.
-- **Fail:** fix the weakest words or the instructions on the practice books, rerun, and review the 20 sealed books. Once only.
+- **Fail:** this doesn't mean tags don't work. An AI that is truly right 80% of the time would pass only a little over half the time; at 85%, about 9 times in 10; at 75%, about 1 in 5. Fix the weakest words or the instructions on the practice books, rerun, and review the 20 sealed books. Once only.
 - **Fail again:** stop. Rely on search by meaning, and rethink tags before building anything.
 
-The score comes with a likely range of roughly 9 points either way, so 78% means "fix the weakest words", not "tags don't work".
+The score comes with a likely range, probably 10 to 12 points either way, so 78% means "fix the weakest words".
 
 **Shown for context, with no pass mark:** Hardcover's score in the same review (its words are broad, like "dark", and broad words are easier to get right), agreement between runs, famous against lesser-known books, how often each trait is "can't tell", and Grim's answer key.
 
 ## Limits
 
+- Planted words catch careless marking, not mild generosity: they come from distant families, so they're easier to spot than a near miss. The report shows how many got through, next to the score.
 - One reviewer. A second person on the same 20 would show which words are fuzzy.
 - 40 real books can't prove a rare word. Any word used on fewer than 5 books stays "unproven" until the 500-book pilot.
 - Hiding names lowers the chance the AI recognises a book. A famous character's name can still give it away.

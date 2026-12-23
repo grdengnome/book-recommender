@@ -128,12 +128,12 @@ Can AI tag books in our own words well enough to build the index on? The plan an
 
 1. **Collect the books (free, about 5 minutes):** `NODE evals/tags/collect.mts`. Commit `evals/tags/sample-v1.json`, the list of which books. The draw happens once.
 2. **The answer key (free), before any tagging:** `KIND=key NODE evals/tags/make-sheet.mts`, then open `results/tags/answer-key.html`.
-3. **Practice (paid):** `RUN=practice SMOKE=2 NODE evals/tags/run.mts`, then without `SMOKE`. Tune the instructions on these books only, and bump `TAGGER_VERSION` with each change.
-4. **The trial (paid), once the instructions are settled:** `RUN=main BOOKS=test`, `RUN=repeat BOOKS=test`, `RUN=shown BOOKS=test NAMES=shown`, and `RUN=cheap BOOKS=test AI_SLOT_BOOK_TAGGING=<a cheaper model in lib/ai/models.ts>`, each before `NODE evals/tags/run.mts`.
+3. **Practice (paid):** `RUN=practice SMOKE=2 NODE evals/tags/run.mts`, then without `SMOKE`. Tune the instructions on these books only, and bump `TAGGER_VERSION` with each change. Then ask twice: `RUN=practice-2`, and compare with `RUN=practice REPEAT=practice-2 NODE evals/tags/report.mts`.
+4. **The trial (paid), once the instructions are settled:** `RUN=main BOOKS=test`, `RUN=repeat BOOKS=test`, `RUN=shown BOOKS=test NAMES=shown`, and `RUN=cheap BOOKS=test AI_SLOT_BOOK_TAGGING=claude-haiku-5-5`, each before `NODE evals/tags/run.mts`.
 5. **The blind review (free):** `KIND=review RUN=main NODE evals/tags/make-sheet.mts`, then open `results/tags/review-1.html`. Don't open `review-1-sources.json` first.
 6. **The report (free):** `RUN=main REVIEW=<file> ANSWER_KEY=<file> NODE evals/tags/report.mts`, with the answers copied from each page saved in those files.
 
-`MAX_USD` caps each run (default $1 here). Answers are remembered, so a rerun only pays for what's missing; a new `RUN` name asks afresh. `AI_SLOT_BOOK_TAGGING` sets the tagging model. The sealed books load only with `SECOND_REVIEW=1`, after a first review that failed.
+`MAX_USD` caps each run (default $1 here). Answers are remembered, so a rerun only pays for what's missing; a new `RUN` name asks afresh. `AI_SLOT_BOOK_TAGGING` sets the tagging model. The sealed books load only with `SECOND_REVIEW=1`, after a first review that failed. `RETAKE=1` (on both the page and the report) is for one fresh page after a review that didn't count.
 
 ## D3c: the noise check (decision 3.25)
 

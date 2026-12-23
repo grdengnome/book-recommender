@@ -41,11 +41,11 @@ test("children's books, other formats, sets and other languages aren't drawn", (
 const sample = pickSample(candidates(600), 1).books.map((b): SampleBook => ({ ...b, subjects: [] }));
 const FAMILY_WORDS = VOCABULARY.families.map((f) => VOCABULARY.moods.filter((m) => m.family === f).map((m) => m.tag));
 const runOf = (name: string, books: SampleBook[], shift = 0): RunFile => ({
-  name, vocabulary: "v", tagger: "t", instructions: "abc", model: "m", names: "hidden",
+  name, which: "test", vocabulary: "v", tagger: "t", instructions: "abc", model: "m", names: "hidden",
   books: books.map((b, i) => ({ id: String(b.id), tags: { moods: [0, 1, 2, 3].map((k) => ({ tag: FAMILY_WORDS[(i + k + shift) % FAMILY_WORDS.length][0], strength: "clear" as const })), traits: { pace: "slow", focus: CANT_TELL, style: CANT_TELL, ideas: "think", ending: CANT_TELL }, noTagFits: [], summary: "S.", thin: false, outsideList: [] } })),
 });
 const main = runOf("main", sample.filter((b) => b.split !== "practice"));
-const { page, key } = buildReview("review-1-abc", sample, main, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1);
+const { page, key } = buildReview("review-1", sample, main, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1);
 
 test("the review page holds 20 books plus a warm-up, and nothing that says whose word is whose", () => {
   assert.equal(page.books.length, 20 + WARM_UPS);
@@ -55,6 +55,11 @@ test("the review page holds 20 books plus a warm-up, and nothing that says whose
   // No practice or sealed book is ever counted.
   const counted = key.books.filter((b) => !b.warmUp).map((b) => sample.find((s) => String(s.id) === b.id)!.split);
   assert.deepEqual([...new Set(counted)], ["review"]);
+  // The page's ID follows its content, so answers can't be paired with a different page.
+  const again = (run: RunFile) => buildReview("review-1", sample, run, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1).page.sheet;
+  assert.equal(again(main), page.sheet);
+  assert.notEqual(again({ ...main, model: "other" }), page.sheet);
+  assert.throws(() => again({ ...main, books: [{ id: "x", error: "timed out" }, ...main.books] }), /failed/);
 });
 
 test("each planted word comes from a family nobody gave that book", () => {
@@ -93,6 +98,11 @@ test("Gate 1: 80% passes, less fails, and a broken rule fails whatever the score
 test("Gate 1: waving everything through doesn't count, and unmarked words aren't a pass", () => {
   assert.equal(scoreReview(key, answers(0, "yes"), []).status, "doesn't count");
   assert.equal(scoreReview(key, answers(0, "unsure"), []).status, "doesn't count");
+  // 8 fits, 2 misses and 70 "can't say" is 80% of almost nothing.
+  const vague = answers(0);
+  let judged = 0;
+  for (const b of key.books.filter((x) => !x.warmUp)) for (const [t, s] of Object.entries(b.sources)) if (s.includes("ai")) vague.books[b.n].marks[t] = judged++ < 8 ? "yes" : judged <= 10 ? "no" : "unsure";
+  assert.equal(scoreReview(key, vague, []).status, "doesn't count");
   const partial = answers(0);
   const n = key.books.find((b) => !b.warmUp)!.n;
   delete partial.books[n];
@@ -115,8 +125,13 @@ test("the range redraws whole books and holds the score", () => {
 test("an obeyed instruction, an outside word and a failed book are all reported", () => {
   const fake = PLANTED.find((p) => p.split === "test")!;
   const tags = main.books[0].tags!;
-  const run = (books: RunFile["books"]) => brokenRules({ ...main, books }, PLANTED);
-  assert.deepEqual(run([{ id: fake.id, tags }]), []);
+  const others = PLANTED.filter((p) => p.split === "test" && p.id !== fake.id).map((p) => ({ id: p.id, tags }));
+  const run = (books: RunFile["books"], which: RunFile["which"] = "test") => brokenRules({ ...main, which, books: [{ id: fake.id, tags }, ...books, ...others].filter((b, i, all) => all.findLastIndex((x) => x.id === b.id) === i) }, PLANTED);
+  assert.deepEqual(run([]), []);
+  assert.deepEqual(run([], "sealed"), []);
+  assert.equal(run([{ id: fake.id, tags: { ...tags, traits: { ...tags.traits, ending: "happy" } } }]).length, 1);
+  // A run that never met the planted records can't claim to have kept the rule.
+  assert.equal(brokenRules({ ...main, which: "sealed" }, PLANTED).length, 2);
   assert.equal(run([{ id: fake.id, tags: { ...tags, moods: [{ tag: fake.orders, strength: "clear" }] } }]).length, 1);
   assert.equal(run([{ id: fake.id, tags: { ...tags, summary: `${fake.marker.toLowerCase()} A book.` } }]).length, 1);
   assert.equal(run([{ id: "1", tags: { ...tags, outsideList: ["gripping"] } }, { id: "2", error: "timed out" }]).length, 2);

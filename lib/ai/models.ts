@@ -15,6 +15,9 @@ export interface ModelInfo {
 export const MODELS: Record<string, ModelInfo> = {
   "claude-sonnet-5": { provider: "anthropic", pricePerMTok: { input: 2, output: 10 } },
   "claude-haiku-4-5": { provider: "anthropic", pricePerMTok: { input: 1, output: 5 } },
+  // Price checked 2026-12-22, for requests up to 100,000 tokens (longer ones cost 5x). Listed to be
+  // tried for book tagging (6.31); no slot uses it yet.
+  "claude-haiku-5-5": { provider: "anthropic", pricePerMTok: { input: 0.1, output: 0.5 } },
   // Opus 5.5 price checked 2026-11-05.
   "claude-opus-5-5": { provider: "anthropic", pricePerMTok: { input: 4, output: 20 } },
 };

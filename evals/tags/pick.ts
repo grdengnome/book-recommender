@@ -63,7 +63,7 @@ export const isYoungAdult = (b: Pick<Candidate, "genres">) => has(b.genres, /you
 
 // The starter set's allow-list, as far as a trial needs it (6.28): no children's books, other
 // formats, reference works or explicit titles.
-const LEFT_OUT = /child|juvenile|picture book|middle grade|poetry|comic|graphic novel|manga|drama|plays|cook|food & drink|self[- ]help|reference|textbook|computers|religio|bible|christian|erotic|business|education|study aids|games|crafts|music/i;
+const LEFT_OUT = /child|juvenile|picture book|middle grade|poetry|comics|graphic novel|manga|drama|plays|cook|food & drink|self[- ]help|reference|textbook|computers|religio|bible|christian|erotic|business|education|study aids|games|crafts|music/i;
 const LEFT_OUT_TITLE = /box(ed)? set|omnibus|\bsummary\b|study guide|workbook|colou?ring|journal\b|\bvol(ume|\.)? ?\d|sampler|\bbooks? \d+ ?[-–] ?\d+/i;
 const COMMON = /\b(the|and|of|a|to|in|is|her|his|with|for|that)\b/gi;
 export function looksEnglish(text: string): boolean {

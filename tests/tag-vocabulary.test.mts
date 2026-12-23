@@ -65,6 +65,8 @@ test("the title and author are hidden by default, and catalog text can't leave i
   const shown = (tagRequest(book, { showNames: true }).messages as Array<{ content: string }>)[0].content;
   assert.match(shown, /"title": "Stoner"/);
   assert.equal(hideNames("Salt is about salt.", "Salt: A World History", "Mark Kurlansky"), "[title] is about salt.");
+  // Capitals differ between catalogs, so a longer title is hidden in any of them.
+  assert.equal(hideNames("Why Everything is Tuberculosis now", "Everything Is Tuberculosis", "John Green"), "Why [title] now");
   assert.deepEqual(usableSubjects(book.subjects), ["Teachers -- Fiction"]);
 });
 

@@ -69,13 +69,34 @@ for (const band of ["known", "lesser"] as Band[]) {
   }
 }
 
-const drawn = pickSample(candidates.filter((c) => !key.some((k) => k.id === c.id || k.title.toLowerCase() === c.title.toLowerCase())), SEED);
+// Hardcover often holds several records of one book, and a famous book's duplicate has only a handful
+// of readers (findBook.ts). So each lesser-known book drawn is looked up by title: if its most-read
+// record isn't lesser known, it leaves the pool and the draw runs again.
+console.log("Checking the draw and reading subjects from Open Library (a few minutes)...");
+const looked = new Map<number, Awaited<ReturnType<typeof lookupFacts>>>();
+async function factsFor(b: { id: number; title: string; author: string }) {
+  const known = looked.get(b.id);
+  if (known) return known;
+  const facts = await lookupFacts(b.title, b.author);
+  looked.set(b.id, facts);
+  return facts;
+}
+let left = candidates.filter((c) => !key.some((k) => k.id === c.id || k.title.toLowerCase() === c.title.toLowerCase()));
+let drawn = pickSample(left, SEED);
+let duplicates = 0;
+for (;;) {
+  const famous = new Set<number>();
+  for (const b of drawn.books) if (b.band === "lesser" && ((await factsFor(b)).hardcoverReaders ?? 0) > BANDS.lesser.max) famous.add(b.id);
+  if (!famous.size) break;
+  duplicates += famous.size;
+  left = left.filter((c) => !famous.has(c.id));
+  drawn = pickSample(left, SEED);
+}
 
-console.log("Reading subjects from Open Library for 80 books...");
 let missed = 0;
 const books: SampleBook[] = [];
 for (const b of [...key, ...drawn.books]) {
-  const facts = await lookupFacts(b.title, b.author);
+  const facts = await factsFor(b);
   if (facts.status === "error") missed++;
   books.push({ ...b, subjects: facts.source === "openlibrary" ? facts.subjects : [] });
 }
@@ -83,4 +104,4 @@ if (missed > 5) throw new Error(`Open Library didn't answer for ${missed} books,
 
 writeFile(SAMPLE_FILE, JSON.stringify({ seed: SEED, windows, books }, null, 1));
 writeFile(SAMPLE_LIST, `${JSON.stringify({ about: "The tag trial's sample (docs/quality/tag-vocabulary-plan.md), drawn once by collect.mts. Sealed books aren't tagged or read unless the first review fails. Descriptions stay out of the repo.", seed: SEED, windows, books: books.map(({ id, title, author, split, band }) => ({ id, title, author, split, band })) }, null, 1)}\n`);
-console.log([...drawn.report, `With your 10: ${books.length} books; ${books.filter((b) => b.subjects.length).length} have subjects${missed ? `; ${missed} subject lookups failed` : ""}.`, "Saved. Nothing was spent."].join("\n"));
+console.log([...drawn.report, `With your 10: ${books.length} books; ${books.filter((b) => b.subjects.length).length} have subjects${missed ? `; ${missed} subject lookups failed` : ""}; ${duplicates} duplicates of famous books swapped out.`, "Saved. Nothing was spent."].join("\n"));
