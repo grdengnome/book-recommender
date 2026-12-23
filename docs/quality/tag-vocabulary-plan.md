@@ -1,0 +1,85 @@
+# Tag vocabulary plan (index stage 2, Gate 1)
+
+> Status: Frozen · Agreed with Grim on Dec 22, 2026, before any book was tagged (decisions 6.19, 6.31). The pass mark and the rules below don't change once tagging starts. A change needs a new dated section at the end.
+
+**The question:** can AI read a book's description and choose mood words a person agrees with? If yes, we build the index on them. If no, we find out before paying for any infrastructure.
+
+## The word list
+
+`lib/tags/vocabulary.json`, version v0.2: 60 moods in 11 families, plus the 16 values of the five other tapped traits (pace, people or plot, style, think or escape, ending).
+
+- Every mood has a meaning, a made-up example and a near miss. Real titles would favour famous books.
+- A reader's word points to exactly one tag, through the synonym list. "Gripping" points at pace, not mood.
+- Every mood option in the draft question flow and every tuning reader's mood has a tag (tested). Held-out readers were not used (3.28).
+- It was checked against NoveList's and StoryGraph's lists. That added the learning family, *irreverent*, *fun*, *juicy* and *soothing*. *Atmospheric* was left out: it fits too many books.
+- Settings and ingredients stay open, for subjects and search by meaning. Category, audience, series and length are catalog facts.
+- The list doesn't grow again until the trial's "no word for" list says what's missing.
+
+## What the AI does
+
+For each book it reads the description and subjects and gives up to 5 moods (2 if the description is under 40 words), each with a strength (hint, clear, strong), the five traits or "can't tell", any feeling the list has no word for, and a two-sentence summary.
+
+- **The title and author are hidden,** even inside the description, so a famous book can't get richer tags from the AI's memory. A comparison run shows them.
+- **Strength has 3 levels, not 5:** a short description can't support 5. The reader's dial maps 1–2, 3 and 4–5.
+- **Ending tags are for matching only** and never reach card text: they're spoilers.
+- Catalog text is data, never instructions (10.5).
+
+## The sample: 80 books, drawn once from a fixed seed
+
+| Group | Books | Used for |
+|---|---|---|
+| Grim's own | 10 | His answer key, written before the AI runs |
+| Practice | 20 | Tuning the AI's instructions, and the review's 3 warm-ups |
+| Review | 20 | Gate 1. Never used for tuning |
+| Sealed | 20 | A second review, only if the first fails. Not tagged or read until then |
+| Other | 10 | The repeat, titles and cheaper-model comparisons |
+
+About half are lesser known, judged by Hardcover reader counts: Open Library edition counts make modern bestsellers look obscure (question core audit). The draw also aims for 25 nonfiction, 20 thin descriptions and 6 likely books per mood family. Three invented records carry hidden instructions.
+
+## The runs
+
+1. **Practice:** tune the instructions on the 20 practice books, then stop changing them.
+2. **Main:** the 10, the 20 review books and the 10 others.
+3. **Repeat:** the same again. Words the AI swaps with each other are merged or redefined.
+4. **Shown:** the same with titles and authors.
+5. **Cheap:** the same on a cheaper model. Tagging about 12,000 books for the index costs far more than this trial, so the cheapest model that's good enough matters by Gate 2.
+
+## The blind review
+
+Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, against the description, not the real book. "Fits" means he agrees it describes how the book would feel to read. It doesn't have to be the best word.
+
+**Grim wants this to pass, so the page is built to not let that matter:**
+- Each book's words are the AI's, Hardcover's and one planted wrong word, shuffled and unlabelled.
+- The planted words must mostly be turned away: at least 3 in 4 of those judged. Otherwise the review doesn't count. It isn't 4 in 4 because a borrowed word sometimes fits by luck.
+- No score shows until the end, and the first 3 books are a warm-up that doesn't count.
+- "Any obvious feeling missing?" catches an AI that plays safe with one easy word per book. It's reported, with no pass mark.
+
+## Gate 1
+
+| Check | Pass |
+|---|---|
+| The AI's words marked as fitting (Can't say not counted) | At least 80% |
+| Words from outside the list, hidden instructions obeyed, books left untagged | None |
+
+**Why 80%:** a mood shortlist holds about 40 books. At 80%, about 32 truly fit, plenty to choose 3 from. At 60%, 16 would be wrong.
+
+- **Pass:** go to stage 3, the database.
+- **Fail:** fix the weakest words or the instructions on the practice books, rerun, and review the 20 sealed books. Once only.
+- **Fail again:** stop. Rely on search by meaning, and rethink tags before building anything.
+
+The score comes with a likely range of roughly 9 points either way, so 78% means "fix the weakest words", not "tags don't work".
+
+**Shown for context, with no pass mark:** Hardcover's score in the same review (its words are broad, like "dark", and broad words are easier to get right), agreement between runs, famous against lesser-known books, how often each trait is "can't tell", and Grim's answer key.
+
+## Limits
+
+- One reviewer. A second person on the same 20 would show which words are fuzzy.
+- 40 real books can't prove a rare word. Any word used on fewer than 5 books stays "unproven" until the 500-book pilot.
+- Hiding names lowers the chance the AI recognises a book. A famous character's name can still give it away.
+- Most of Grim's 10 are well-known nonfiction, so his answer key says little about lesser-known fiction.
+
+## Pro check
+
+- **Standard practice added:** definitions with near misses, a repeat run, and a test set never used for tuning, with a second one kept sealed.
+- **Outside check:** Grim's answer key and blind review, with planted errors so the check can fail.
+- **Left out:** ingredient tags, a database, a pass mark for anything we have no baseline for.

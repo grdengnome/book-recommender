@@ -65,9 +65,9 @@ The book index is our own database of books: the engine's backbone (decision 6.1
 The question flow and the book tags use the same word list, so a reader's answer matches a book's tag directly. No model has to translate between two vocabularies (the problem with Hardcover's tags).
 
 - **Fixed-choice traits** take their words from the taste profile: pace, people or plot, writing style, think or escape, ending, audience, category, series.
-- **Mood** gets a fuller list (about 30–40 words), built from what readers actually say (question-flow options, the tuning readers (never held-out ones, 3.28), the October audit), checked for gaps against established mood lists (Hardcover, StoryGraph, librarians' appeal terms), and extended by testing.
+- **Mood** gets a fuller list (60 candidates in the first version, to be trimmed by the stage 2 trial; [6.31](../decisions.md)), built from what readers actually say (question-flow options, the tuning readers (never held-out ones, 3.28), the October audit), checked for gaps against established mood lists (Hardcover, StoryGraph, librarians' appeal terms), and extended by testing.
 - **Setting and ingredients** stay open; subjects and search by meaning handle them.
-- **The list is one data file in the repo.** Every change goes through a pull request. It has a version number, and every tag records the version that made it. An automatic check fails if a question-flow option has no tag, or the reverse.
+- **The list is one data file in the repo.** It's `lib/tags/vocabulary.json`. Every change goes through a pull request. It has a version number, and every tag records the version that made it. An automatic check fails if a question-flow option has no tag, or the reverse.
 
 ### Three sources of evidence for a tag
 
@@ -79,7 +79,7 @@ The question flow and the book tags use the same word list, so a reader's answer
 
 Each tag keeps its evidence. The model's tag stands at first; once enough readers have tagged a book, their votes outweigh it. Our tags must be able to replace Hardcover's moods completely.
 
-**Accuracy:** tags come only from the fixed list · a thin description gets fewer tags and a "thin" status, never invented ones · a 20-book test (model tags against Hardcover moods, plus Grim's read of a sample) runs before any batch · the real proof is the eval, with and without tags.
+**Accuracy:** tags come only from the fixed list · a thin description gets fewer tags and a "thin" status, never invented ones · a trial (Gate 1; [plan](../quality/tag-vocabulary-plan.md)) with Grim's blind review of 20 books runs before any batch · the real proof is the eval, with and without tags.
 
 ### Search by meaning
 
@@ -358,8 +358,8 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 | 0 | Docs: Parts 6 and 7 recorded | Grim's review |
 | 0b | Review and safety tooling (decision 11.11): scanners; the reviewer as one versioned file (Anthropic's code-review plugin plus our checklist and output format); `/security-review`; review on every code PR; the escaped-bug log; a baseline review of existing code | Tools running; baseline findings triaged with Grim |
 | 1 | Test readers v2 (about 60 new held-out readers as replayable question-flow answers, versioned, split; 3.26) | Grim's review; every profile valid |
-| 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 50–100 book tag test against Hardcover moods, plus Grim's blind read |
-| **Gate 1** | **Are tags worth it?** | Pass threshold set in the stage 2 PR; if it fails, fix the vocabulary or prompt before building infrastructure |
+| 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 80-book trial with Grim's blind review ([plan](../quality/tag-vocabulary-plan.md)); Hardcover moods for context |
+| **Gate 1** | **Are tags worth it?** | At least 80% of the AI's moods fit, in Grim's blind review, with no rule broken (6.31); if it fails, fix the vocabulary or prompt before building infrastructure |
 | 3 | Database foundation: Neon, the books and reader-data contracts with test stand-ins, setup scripts, read-only and no-delete logins | Offline contract tests; the "can't delete" test; wake-up and query times from Vercel |
 | 4 | Pipeline, a ~50-book dry run, then the 500-book pilot: import, tags, summaries, cover links with sources, fame numbers | Bytes and dollars per book; cover counts by source; a 20-cover spot-check |
 | 4b | Thin end-to-end run on pilot books, behind a setting, not judged for quality | It works end to end; real timings |

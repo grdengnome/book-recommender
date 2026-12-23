@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book tags</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#22201d;--soft:#68625a;--line:#e3ddd3;--on:#2f4a3f;--onink:#fff;--bad:#a3341f}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#252321;--ink:#ece8e1;--soft:#aaa297;--line:#3b3733;--on:#a9cbb9;--onink:#17241d;--bad:#f0967f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 64px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}
+.bar{height:4px;border-radius:2px;background:var(--line);margin:10px 0 24px;overflow:hidden}.bar i{display:block;height:100%;background:var(--on);width:0}
+.text{font:19px/1.65 Georgia,"Times New Roman",serif;margin:0 0 28px;white-space:pre-line}
+h1{font:500 26px/1.3 Georgia,serif;margin:0 0 4px}h2{font-size:16px;font-weight:600;margin:28px 0 4px}
+.soft{color:var(--soft);font-size:14px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
+.word{flex:1 1 250px;min-width:0}.word b{font-weight:600;text-transform:capitalize}.word span{display:block;font-size:14px;color:var(--soft)}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+button[aria-pressed=true],button.main{background:var(--on);color:var(--onink);border-color:var(--on)}
+input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-top:6px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}summary em{font-style:normal;font-weight:400;color:var(--soft);font-size:14px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:20px;flex-wrap:wrap}.err{color:var(--bad);min-height:24px;font-size:14px;margin:14px 0 0}
+label{display:block;margin-top:20px;font-size:15px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="data" type="application/json">__SHEET_DATA__</script>
+<script>
+"use strict";
+const S = JSON.parse(document.getElementById("data").textContent);
+const KEY = "book-tags:" + S.sheet, MAX = 5, app = document.getElementById("app");
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
+const blank = () => ({ sheet: S.sheet, at: -1, books: {} });
+let st = blank(), saved = true;
+// Only this page's own answers are accepted, from the browser or a pasted backup.
+function valid(x) { return x && typeof x === "object" && x.sheet === S.sheet && x.books && typeof x.books === "object" && Number.isInteger(x.at) && x.at >= -1 && x.at <= S.books.length; }
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (valid(x)) st = x; } catch { saved = false; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); saved = true; } catch { saved = false; } note(); }
+function note() { const n = document.getElementById("saved"); if (n) n.textContent = saved ? "Saved. Close this any time." : "Can't save here: copy a backup before you close."; }
+const ans = (n) => (st.books[n] ??= S.kind === "key" ? { moods: [], traits: {} } : { marks: {}, missing: "" });
+function left(b) {
+  const a = st.books[b.n];
+  if (S.kind === "key") return a?.skip ? 0 : (a?.moods?.length ? 0 : 1) + S.traits.filter((t) => !a?.traits?.[t.name]).length;
+  return b.words.filter((w) => !a?.marks?.[w.tag]).length;
+}
+const done = () => S.books.filter((b) => !left(b)).length;
+async function copy(btn) {
+  const text = JSON.stringify(st), was = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; setTimeout(() => (btn.textContent = was), 1500); }
+  catch { const t = el("textarea", { value: text, rows: 4, readOnly: true }); t.setAttribute("aria-label", "Your answers"); btn.after(t); t.select(); }
+}
+function backup() {
+  const d = el("details", {}, el("summary", {}, "Move to another device"));
+  const c = el("button", { type: "button", textContent: "Copy a backup" }); c.onclick = () => copy(c);
+  const t = el("textarea", { rows: 3 }), l = el("label", {}, "Paste a backup to carry on from it", t), e = el("p", { className: "err" }); e.setAttribute("aria-live", "polite");
+  const g = el("button", { type: "button", textContent: "Load it" });
+  g.onclick = () => { try { const x = JSON.parse(t.value); if (!valid(x)) throw 0; st = x; save(); draw(); } catch { e.textContent = "That isn't a backup from this page."; } };
+  d.append(el("p", { className: "soft" }, "Your answers save in this browser by themselves. A backup lets you finish somewhere else."), el("div", { className: "nav" }, c), l, e, g);
+  return d;
+}
+function start() {
+  const review = S.kind === "review", go = el("button", { className: "main", type: "button", textContent: done() ? "Carry on" : "Start" });
+  go.onclick = () => { const i = S.books.findIndex(left); move(i < 0 ? S.books.length : i); };
+  app.append(el("h1", {}, review ? "Does the word fit the book?" : "Tag the books you know"),
+    el("p", {}, review ? "Read each description, then mark each word. Judge the description, not the real book, even if you recognise it. Some words are wrong on purpose. The first few books are a warm-up and don't count."
+      : "For each book, pick up to five moods that match how it felt to read, then one answer for each trait. Go with your first instinct."),
+    el("p", { className: "soft" }, done() + " of " + S.books.length + " books done. Your answers save as you go, so stop whenever you like."), el("div", { className: "nav" }, go), el("h2", {}, ""), backup());
+}
+function finish() {
+  const n = S.books.length - done(), c = el("button", { className: "main", type: "button", textContent: "Copy my answers" }); c.onclick = () => copy(c);
+  const b = el("button", { type: "button", textContent: n ? "Go to the next unfinished book" : "Look back over them" }); b.onclick = () => move(n ? S.books.findIndex(left) : 0);
+  app.append(el("h1", {}, n ? n + (n === 1 ? " book" : " books") + " still to finish" : "All done"), el("p", {}, n ? "Everything so far is saved." : "Copy your answers and paste them to Claude."), el("div", { className: "nav" }, ...(n ? [b] : [c, b])));
+}
+function choice(opts, now, set) {
+  const g = el("div", { className: "opts" }); g.setAttribute("role", "group");
+  for (const [v, label, title] of opts) {
+    const b = el("button", { type: "button", textContent: label, title: title || "" }); b.setAttribute("aria-pressed", now() === v);
+    b.onclick = () => { set(now() === v ? undefined : v); [...g.children].forEach((x, i) => x.setAttribute("aria-pressed", now() === opts[i][0])); save(); clear(); };
+    g.append(b);
+  }
+  return g;
+}
+const clear = () => { const e = document.getElementById("err"); if (e) e.textContent = ""; };
+function review(b) {
+  app.append(el("p", { className: "text" }, b.text), el("h2", {}, "Does each word fit this description?"), el("p", { className: "soft" }, "It doesn't have to be the best word."), el("div", { style: "height:12px" }));
+  for (const w of b.words) {
+    const m = ans(b.n).marks, c = choice([["yes", "Fits"], ["no", "Doesn't"], ["unsure", "Can't say"]], () => m[w.tag], (v) => (v ? (m[w.tag] = v) : delete m[w.tag])); c.setAttribute("aria-label", w.tag);
+    app.append(el("div", { className: "row" }, el("div", { className: "word" }, el("b", {}, w.tag), el("span", {}, w.means)), c));
+  }
+  const i = el("input", { type: "text", value: ans(b.n).missing || "", maxLength: 200, placeholder: "Optional, a word or two" }); i.oninput = () => { ans(b.n).missing = i.value; save(); };
+  app.append(el("label", {}, "Any obvious feeling missing?", i));
+}
+function keyBook(b) {
+  const a = ans(b.n);
+  const skip = el("button", { type: "button", textContent: "I don't remember it well enough" }); skip.setAttribute("aria-pressed", !!a.skip);
+  skip.onclick = () => { a.skip = !a.skip; skip.setAttribute("aria-pressed", a.skip); save(); clear(); };
+  const count = el("p", { className: "soft" }); count.setAttribute("aria-live", "polite");
+  const tally = () => (count.textContent = a.moods.length + " of up to " + MAX + " picked" + (a.moods.length ? ": " + a.moods.join(", ") : "")); tally();
+  app.append(el("h1", {}, b.title), el("p", { className: "soft" }, b.author), el("div", { className: "nav" }, skip), el("h2", {}, "How did it feel to read?"), count, el("div", { style: "height:10px" }));
+  for (const f of S.families) {
+    const names = el("em", {}, " " + f.moods.map((m) => m.tag).join(", ")), d = el("details", { open: f.moods.some((m) => a.moods.includes(m.tag)) }, el("summary", {}, f.name, names));
+    for (const m of f.moods) {
+      const p = el("button", { type: "button", textContent: "Pick" }), show = () => { const on = a.moods.includes(m.tag); p.setAttribute("aria-pressed", on); p.textContent = on ? "Picked" : "Pick"; }; p.setAttribute("aria-label", "Pick " + m.tag); show();
+      p.onclick = () => { const at = a.moods.indexOf(m.tag); if (at >= 0) a.moods.splice(at, 1); else if (a.moods.length < MAX) a.moods.push(m.tag); else { count.textContent = "That's five already. Take one off first: " + a.moods.join(", "); return; } show(); tally(); save(); clear(); };
+      d.append(el("div", { className: "row" }, el("div", { className: "word" }, el("b", {}, m.tag), el("span", {}, m.means)), p));
+    }
+    app.append(d);
+  }
+  for (const t of S.traits) { const c = choice([...t.options.map((o) => [o.value, o.value, o.means]), ["can't tell", "can't say"]], () => a.traits[t.name], (v) => (v ? (a.traits[t.name] = v) : delete a.traits[t.name])); c.setAttribute("aria-label", t.label); app.append(el("h2", {}, t.label), c); }
+}
+function move(i) { st.at = i; save(); draw(); scrollTo(0, 0); }
+function draw() {
+  app.textContent = "";
+  if (st.at < 0) return start();
+  const pct = Math.round((done() / S.books.length) * 100), bar = el("div", { className: "bar" }, el("i", { style: "width:" + pct + "%" }));
+  const b = S.books[st.at];
+  const where = b ? (b.warmUp ? "Warm-up " + b.n + " of " + S.books.filter((x) => x.warmUp).length : "Book " + (b.n - S.books.filter((x) => x.warmUp).length) + " of " + S.books.filter((x) => !x.warmUp).length) : done() + " of " + S.books.length + " done";
+  app.append(el("div", { className: "top" }, el("span", {}, where), el("span", { id: "saved" })), bar); note();
+  if (!b) return finish();
+  (S.kind === "key" ? keyBook : review)(b);
+  const e = el("p", { className: "err", id: "err" }); e.setAttribute("aria-live", "polite");
+  const back = el("button", { type: "button", textContent: "Back" }), next = el("button", { type: "button", className: "main", textContent: st.at === S.books.length - 1 ? "Finish" : "Next book" });
+  back.onclick = () => move(st.at - 1);
+  next.onclick = () => { const n = left(b); if (n) { e.textContent = S.kind === "key" ? "Pick at least one mood and answer each trait. Can't say is fine." : n + (n === 1 ? " word" : " words") + " still to mark. Can't say is fine."; return; } move(st.at + 1); };
+  const pause = el("button", { type: "button", textContent: "Pause" }); pause.onclick = () => move(-1);
+  app.append(e, el("div", { className: "nav" }, back, pause, next));
+}
+draw();
+</script>
+</body>
+</html>
