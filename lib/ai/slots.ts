@@ -69,4 +69,9 @@ export const AI_SLOTS: Record<AiJob, AiSlot> = {
     envOverride: "AI_SLOT_EVAL_BASELINE",
     purpose: "Plain 'recommend 3 books' with no catalogs, the baseline the engine must beat (evals/judge/baseline.ts)",
   },
+  evalTagReviewer: {
+    model: "claude-opus-5-5",
+    envOverride: "AI_SLOT_EVAL_TAG_REVIEWER",
+    purpose: "Marks the tag trial's blind review as a second opinion: a stronger model than the taggers (evals/tags/reviewer.ts)",
+  },
 };

@@ -1517,3 +1517,12 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 1. Grim merges, collects the 80 books (free) and fills in his answer key.
 2. A smoke test, then the practice books, tuning the instructions there only.
 3. The main, repeat, shown and cheaper-model runs, then Grim's blind review and Gate 1.
+
+## December 26, 2026 — Index stage 2: a fair test for cheaper models, and a second opinion
+
+**Conclusion:** three additions to the tag trial, agreed Dec 22 before anything was tagged; no eval spend. Gate 1 and its 80% are unchanged.
+- **The cheaper model is judged by Grim, not by Sonnet.** Its words now sit in his blind review. Before, the trial only measured how often the two models agreed, which isn't quality.
+- **His marks are kept.** Any later model, open-weight ones included, is scored against them, and he only marks its new words.
+- **A stronger AI reviewer marks the same books after him.** It never decides Gate 1. If it matches him closely, it can check the 500-book pilot.
+
+**Next:** unchanged from Dec 22: collect the 80 books and fill in the answer key, then merge, then the paid runs.

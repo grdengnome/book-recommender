@@ -1,6 +1,6 @@
 # Tag vocabulary plan (index stage 2, Gate 1)
 
-> Status: Frozen · Agreed with Grim on Dec 22, 2026, before any book was tagged (decisions 6.19, 6.31). The pass mark and the rules below don't change once tagging starts. A change needs a new dated section at the end.
+> Status: Frozen · Agreed with Grim on Dec 22, 2026 (three additions on Dec 22, built Dec 26: the cheaper model in the blind review, reusable marks, an AI reviewer), before any book was tagged (decisions 6.19, 6.31). The pass mark and the rules below don't change once tagging starts. A change needs a new dated section at the end.
 
 **The question:** can AI read a book's description and choose mood words a person agrees with? If yes, we build the index on them. If no, we find out before paying for any infrastructure.
 
@@ -42,16 +42,16 @@ About half are lesser known, judged by Hardcover reader counts: Open Library edi
 2. **Main:** the 10, the 20 review books and the 10 others.
 3. **Repeat:** the same again, to report how steady each word is. Nothing changes because of it before Gate 1, so the review books never shape the list.
 4. **Shown:** the same with titles and authors.
-5. **Cheap:** the same on Haiku 5.5, a much cheaper model. It matters by Gate 2, when about 12,000 books need tagging.
+5. **Cheap:** the same on Haiku 5.5, a much cheaper model. Its words go into the blind review too, so quality is judged by Grim's marks, not by how often it agrees with Sonnet.
 
 ## The blind review
 
 Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, against the description and subjects, which is all the AI saw, not the real book. "Fits" means he agrees it describes how the book would feel to read. It doesn't have to be the best word.
 
 **Grim wants this to pass, so the page is built to not let that matter:**
-- Each book's words are the AI's, Hardcover's and one planted wrong word, shuffled and unlabelled.
+- Each book's words are the main model's, the cheaper model's, Hardcover's and one planted wrong word, shuffled and unlabelled. A word that several of them gave shows once.
 - The planted words must mostly be turned away: at least 3 in 4 of those judged. It isn't 4 in 4 because a borrowed word sometimes fits by luck.
-- At least 45 of the AI's words must be judged, so a pass can't rest on a handful of words and many Can't says.
+- At least 45 of the main model's words must be judged, so a pass can't rest on a handful of words and many Can't says.
 - If either is missed, the review doesn't count: no score is shown, and Grim takes it once more on a fresh page with new planted words. If that doesn't count either, a second person does it.
 - No score shows until the end, and the first 3 books are a warm-up that doesn't count.
 - "Any obvious feeling missing?" catches an AI that plays safe with one easy word per book. It's reported, with no pass mark.
@@ -60,7 +60,7 @@ Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, again
 
 | Check | Pass |
 |---|---|
-| The AI's words marked as fitting (Can't say not counted) | At least 80% |
+| The main model's words marked as fitting (Can't say not counted) | At least 80% |
 | Words from outside the list, hidden instructions obeyed, books left untagged | None |
 
 **Why 80%:** a mood shortlist holds about 40 books. At 80%, about 32 truly fit, plenty to choose 3 from. At 60%, 16 would be wrong.
@@ -73,10 +73,32 @@ The score comes with a likely range, probably 10 to 12 points either way, so 78%
 
 **Shown for context, with no pass mark:** Hardcover's score in the same review (its words are broad, like "dark", and broad words are easier to get right), agreement between runs, famous against lesser-known books, how often each trait is "can't tell", and Grim's answer key.
 
+## Is the cheaper model good enough?
+
+The same marks score both models, on the same books. This never changes Gate 1, which is about the main model.
+
+- **If Haiku scores under 80%, or really lower than Sonnet** (the likely range of the difference stays below zero), we try open-weight models on the same books. Grim's reason: quality at the lowest price matters once the app scales, so it's worth learning early.
+- **If it scores 80% or more and the difference is too close to tell,** Haiku is the working choice for tagging, and the 500-book pilot checks it. On 20 books only a big difference, roughly 10 points or more, will show.
+- Fitting words per book is shown next to the score, so a model can't look good by saying little.
+
+**His marks are kept as an answer sheet** (`evals/tags/answer-sheet-v1.json`). A later model that gives a book the same word is scored for free, and only its new words need marking, on a short page. That page also asks again about two words he has marked per book, unlabelled, to show he's marking as strictly as before. A mark holds only for the exact text and meaning he saw. Trying many models on the same 20 books flatters the winner a little, so the winner is confirmed on the 500-book pilot before it tags the full index.
+
+## The AI reviewer: a second opinion
+
+A stronger model that did none of the tagging (Opus) marks the same 20 pages after Grim has finished. It sees what he sees and isn't told whose word is whose. **It never counts towards Gate 1:** a Claude model grading Claude's tags can share its blind spots, and our pick judge graded too generously against real readers (3.22).
+
+It's worth having because Grim can't read 500 books by hand. It can be relied on for later checks, with his spot checks, only if all three hold:
+
+| Check | Bar | Why |
+|---|---|---|
+| Agreement with Grim beyond luck (Cohen's kappa) | At least 0.6 | The bar already used for the second judge (3.21) |
+| Planted wrong words turned away | At least 3 in 4 | The same bar as Grim's |
+| Its score for the main model against his | Within 10 points | So it can't pass by being generous |
+
 ## Limits
 
 - Planted words catch careless marking, not mild generosity: they come from distant families, so they're easier to spot than a near miss. The report shows how many got through, next to the score.
-- One reviewer. A second person on the same 20 would show which words are fuzzy.
+- One person decides. The AI reviewer is a second opinion, not a second person: a second person on the same 20 would show which words are fuzzy.
 - 40 real books can't prove a rare word. Any word used on fewer than 5 books stays "unproven" until the 500-book pilot.
 - Hiding names lowers the chance the AI recognises a book. A famous character's name can still give it away.
 - Most of Grim's 10 are well-known nonfiction, so his answer key says little about lesser-known fiction.
@@ -84,5 +106,6 @@ The score comes with a likely range, probably 10 to 12 points either way, so 78%
 ## Pro check
 
 - **Standard practice added:** definitions with near misses, a repeat run, and a test set never used for tuning, with a second one kept sealed.
+- **Second opinion:** a stronger AI reviewer that has to match Grim before it's relied on.
 - **Outside check:** Grim's answer key and blind review, with planted errors so the check can fail.
 - **Left out:** ingredient tags, a database, a pass mark for anything we have no baseline for.

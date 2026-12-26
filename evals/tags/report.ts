@@ -55,15 +55,50 @@ export function shareRange(perBook: Array<{ yes: number; no: number }>, seed = 7
   return [shares[Math.floor(shares.length * 0.025)], shares[Math.min(shares.length - 1, Math.floor(shares.length * 0.975))]];
 }
 
-export function scoreReview(key: SheetKey, answers: ReviewAnswers, broken: string[]): ReviewResult {
+interface Row { n: number; band: string; tag: string; sources: Source[]; mark: Mark }
+export const isMark = (m: unknown): m is Mark => m === "yes" || m === "no" || m === "unsure";
+export const countOf = (rows: Array<{ mark: Mark }>) => tally(rows.map((r) => r.mark));
+
+// Every marked word on the page's real books (never the warm-up), and how many are still unmarked.
+export function markedWords(key: SheetKey, answers: ReviewAnswers): { rows: Row[]; unmarked: number } {
   if (answers.sheet !== key.sheet) throw new Error(`These answers are for "${answers.sheet}", not "${key.sheet}"`);
+  const all = key.books.filter((b) => !b.warmUp).flatMap((b) => Object.entries(b.sources).map(([tag, sources]) => ({ n: b.n, band: b.band, tag, sources, mark: answers.books[b.n]?.marks?.[tag] })));
+  const rows = all.filter((r): r is Row => isMark(r.mark));
+  return { rows, unmarked: all.length - rows.length };
+}
+
+export interface ModelComparison {
+  main: Tally;
+  cheap: Tally;
+  // The cheaper model's share minus the main one's (0.05 is 5 points), with its 95% range.
+  gap: number | null;
+  range: [number, number] | null;
+  verdict: "worse" | "better" | "can't tell";
+  // Fitting words per book: a model can score well by saying little.
+  fitting: { main: number; cheap: number };
+}
+
+// The two models on the same books and the same marks. The range redraws whole books and keeps each
+// book's two results together, so an easy or hard book moves both.
+export function compareModels(key: SheetKey, answers: ReviewAnswers, seed = 11, draws = 4000): ModelComparison {
+  const { rows } = markedWords(key, answers);
+  const from = (s: Source, n?: number) => countOf(rows.filter((r) => r.sources.includes(s) && (n === undefined || r.n === n)));
+  const books = key.books.filter((b) => !b.warmUp).map((b) => ({ main: from("ai", b.n), cheap: from("cheap", b.n) }));
+  const gapOf = (bs: typeof books) => {
+    const share = (m: "main" | "cheap") => { const yes = bs.reduce((n, b) => n + b[m].yes, 0); const all = yes + bs.reduce((n, b) => n + b[m].no, 0); return all ? yes / all : null; };
+    const [a, c] = [share("main"), share("cheap")];
+    return a === null || c === null ? null : c - a;
+  };
+  const random = rng(seed);
+  const gaps = Array.from({ length: draws }, () => gapOf(books.map(() => books[Math.floor(random() * books.length)]))).filter((g): g is number => g !== null).sort((a, b) => a - b);
+  const range: [number, number] | null = gaps.length ? [gaps[Math.floor(gaps.length * 0.025)], gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * 0.975))]] : null;
+  const [main, cheap] = [from("ai"), from("cheap")];
+  return { main, cheap, gap: gapOf(books), range, verdict: range && range[1] < 0 ? "worse" : range && range[0] > 0 ? "better" : "can't tell", fitting: { main: main.yes / books.length, cheap: cheap.yes / books.length } };
+}
+
+export function scoreReview(key: SheetKey, answers: ReviewAnswers, broken: string[]): ReviewResult {
   const books = key.books.filter((b) => !b.warmUp);
-  let unmarked = 0;
-  const rows = books.flatMap((b) => Object.entries(b.sources).flatMap(([tag, sources]) => {
-    const mark = answers.books[b.n]?.marks?.[tag];
-    if (mark !== "yes" && mark !== "no" && mark !== "unsure") { unmarked++; return []; }
-    return [{ n: b.n, band: b.band, tag, sources, mark }];
-  }));
+  const { rows, unmarked } = markedWords(key, answers);
   const from = (s: Source) => rows.filter((r) => r.sources.includes(s));
   const marks = (rs: typeof rows) => tally(rs.map((r) => r.mark));
   const ai = marks(from("ai"));

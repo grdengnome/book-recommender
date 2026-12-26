@@ -7,7 +7,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRun, loadSample, OUT_DIR, PLANTED, readJson, runFile, type RunFile } from "./files";
-import { agreement, brokenRules, cantTell, compareKey, familyClashes, PASS_MARK, perBand, scoreReview, type KeyAnswers, type ReviewAnswers, type Tally } from "./report";
+import { agreement, brokenRules, cantTell, compareKey, familyClashes, PASS_MARK, perBand, scoreReview, compareModels, type KeyAnswers, type ReviewAnswers, type Tally } from "./report";
+import { checkReviewer, SCORE_GAP } from "./reviewer";
 import { VOCABULARY } from "@/lib/tags/vocabulary";
 import type { SheetKey } from "./sheet";
 
@@ -37,7 +38,8 @@ if (process.env.REVIEW) {
   const page = `${process.env.SECOND_REVIEW === "1" ? "review-2" : "review-1"}${process.env.RETAKE === "1" ? "-retake" : ""}`;
   const key = readJson<SheetKey>(path.join(OUT_DIR, `${page}-sources.json`), "make the review page first");
   if (key.run !== main.name || key.instructions !== main.instructions || key.model !== main.model) throw new Error(`The review page was made from run "${key.run}" (${key.instructions}), not this one`);
-  const r = scoreReview(key, readJson<ReviewAnswers>(process.env.REVIEW, "save the answers you copied into it"), broken);
+  const answers = readJson<ReviewAnswers>(process.env.REVIEW, "save the answers you copied into it");
+  const r = scoreReview(key, answers, broken);
   reviewed = r.status === "pass" || r.status === "fail";
   // No score until it can count: knowing it would colour the marks still to come.
   if (r.status === "unfinished") say("", `## Gate 1: UNFINISHED, ${r.unmarked} words still to mark`);
@@ -45,6 +47,23 @@ if (process.env.REVIEW) {
   else say("", `## Gate 1: ${r.status === "pass" ? "PASS" : "FAIL"}`, `- The AI's words: ${share(r.ai)}, needed ${pct(PASS_MARK)}${r.ai.range ? `; likely range ${pct(r.ai.range[0])} to ${pct(r.ai.range[1])}` : ""}`, ...(broken.length ? ["- A rule was broken (above), which fails it whatever the score"] : []), `- Words per book: ${r.ai.perBook.toFixed(1)}`,
     `- Planted wrong words let through: ${r.planted.yes} of ${r.planted.yes + r.planted.no}. The more there are, the more generous the score above`, `- Hardcover's words, for context: ${share(r.hardcover)}`, ...Object.entries(r.byBand).map(([b, t]) => `- ${b === "known" ? "Well-known" : "Lesser-known"} books: ${share(t)}`),
     `- Most often wrong: ${r.weakest.slice(0, 8).map((w) => `${w.tag} (${w.no} of ${w.of})`).join(", ") || "none"}`, `- Missing feelings noted: ${r.missing.join("; ") || "none"}`);
+  if (reviewed && key.cheap) {
+    const c = compareModels(key, answers);
+    const points = (n: number) => `${n > 0 ? "+" : ""}${Math.round(n * 100)}`;
+    say("", "## The cheaper model, in your blind review", `- ${key.cheap.model}: ${share(c.cheap)}; ${key.model}: ${share(c.main)}`,
+      `- Difference: ${c.gap === null || !c.range ? "n/a" : `${points(c.gap)} points (likely range ${points(c.range[0])} to ${points(c.range[1])})`}: ${{ worse: "really lower", better: "really higher", "can't tell": "too close to tell on 20 books" }[c.verdict]}`,
+      `- Fitting words per book: ${c.fitting.cheap.toFixed(1)} against ${c.fitting.main.toFixed(1)}`,
+      ...(c.verdict === "worse" || (c.cheap.share ?? 0) < PASS_MARK ? ["- Next: try open-weight models on the same books (marks.mts)"] : []));
+  }
+  const second = path.join(OUT_DIR, `${page}-ai.json`);
+  if (reviewed && existsSync(second)) {
+    const ai = readJson<ReviewAnswers & { model: string }>(second, "");
+    const v = checkReviewer(key, answers, ai);
+    const a = v.agreement;
+    say("", "## The AI reviewer (a second opinion; never counts towards Gate 1)", `- ${ai.model} gave your answer on ${a.agreed} of ${a.compared} words. Beyond luck: ${a.kappa?.toFixed(2) ?? "n/a"}${a.low !== null && a.high !== null ? ` (likely range ${a.low.toFixed(2)} to ${a.high.toFixed(2)})` : ""}, needed 0.6`,
+      `- Words you turned away that it turned away too: ${a.weakAgreed} of ${a.weakByMain}; planted words it caught: ${pct(v.plantedCaught)}`, `- Its score for the main model: ${pct(v.mainShare)}; yours: ${pct(v.ownerShare)} (needed within ${SCORE_GAP * 100} points)`,
+      `- ${v.trusted ? "Close enough to you to check books you can't read by hand, with spot checks" : "Not close enough to rely on alone"}`, `- Where you differed most: ${v.apart.slice(0, 6).map((w) => `${w.tag} (${w.times})`).join(", ") || "nowhere"}`);
+  }
 }
 
 const bands = (run: RunFile) => Object.entries(perBand(run, sample)).map(([b, v]) => `${b === "known" ? "well known" : "lesser known"} ${v.moods.toFixed(1)} moods (${v.strong.toFixed(1)} strong)`).join(", ");
@@ -58,7 +77,7 @@ if (repeat) {
     `- Least steady (5 or more books): ${a.tags.filter((t) => t.either >= 5).sort((x, y) => x.both / x.either - y.both / y.either).slice(0, 6).map((t) => `${t.tag} ${t.both} of ${t.either}`).join(", ") || "too few books per word to say"}`);
 }
 const cheap = other("CHEAP", "cheap");
-if (cheap) say("", "## Cheaper model", `- ${cheap.model} gives the same moods ${pct(agreement(main, cheap).overall)} of the time`, ...brokenRules(cheap, PLANTED).map((b) => `- BROKEN: ${b}`));
+if (cheap) say("", "## Cheaper model against the main one", `- ${cheap.model} gives the same moods ${pct(agreement(main, cheap).overall)} of the time. That's agreement, not quality: your blind review shows which is better`, ...brokenRules(cheap, PLANTED).map((b) => `- BROKEN: ${b}`));
 for (const run of [shown, repeat]) for (const b of run ? brokenRules(run, PLANTED) : []) say(`- BROKEN in run "${run!.name}": ${b}`);
 for (const why of skipped) say(`- Left out: ${why}`);
 const seen = new Map<string, number>();
