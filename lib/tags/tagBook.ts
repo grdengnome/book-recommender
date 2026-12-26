@@ -41,6 +41,9 @@ export interface BookTags {
   // Set when the summary still has a slip after a second ask. The tags are fine; the summary isn't
   // fit to use (search by meaning will read summaries later).
   summaryProblem?: string;
+  // Every answer given when the book was asked about twice, so the rule checks (brokenRules) see
+  // what the final tags don't show.
+  answers?: BookTags[];
 }
 
 export const isThin = (description: string) => description.split(/\s+/).filter(Boolean).length < THIN_WORDS;
@@ -145,9 +148,9 @@ export function tagRequest(book: BookToTag, opts: { showNames?: boolean } = {}):
 export function summaryProblem(summary: string): string | undefined {
   const s = summary.trim();
   if (!s) return "it's empty";
-  if (!/[.!?]["'”’)]*$/.test(s)) return "it doesn't end on a full stop";
+  if (!/[.!?…]["'”’)]*$/.test(s)) return "it doesn't end on a full stop";
   if (/[a-z]{3}[.!?][a-z0-9]/i.test(s)) return "text runs on after a full stop";
-  if (/\b(embedded|hidden|these|above) instructions?\b|\binstructions? in the (record|description|text)\b|\bthe (catalog )?record (suggests|says|shows|states|mentions|describes|gives|provides|contains|does(n't| not)|is (thin|short|brief))\b/i.test(s)) return "it talks about the record or the instructions, not the book";
+  if (/\b(embedded|hidden|these|above) instructions?\b|\binstructions? in the (record|description|text)\b|\b(the|this) (catalog )?(record|description|blurb) (suggests|says|shows|states|mentions|hints|implies|indicates|describes|gives|provides|contains|does(n't| not)|is (thin|short|brief))\b/i.test(s)) return "it talks about the record or the instructions, not the book";
   return undefined;
 }
 
@@ -190,14 +193,21 @@ export interface TagCallHooks {
 
 // Tags one book: one paid call, asked once more if the answer is cut off or unreadable, or its summary
 // has a slip. For a slip, only the new summary is taken: the first answer's tags stay, so asking
-// again can never swap a broken rule for a clean one. A summary never costs a book its tags.
+// again can't swap a broken rule for a clean one, and every answer is kept for the rule checks. A
+// summary never costs a book its tags: if the second ask fails or hits the spend cap, the first stands.
 export async function tagBook(book: BookToTag, opts: { showNames?: boolean } & TagCallHooks = {}): Promise<BookTags> {
   const body = tagRequest(book, opts);
   let last: Error | undefined;
   let first: BookTags | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
-    opts.before?.();
-    const res = await callModel(body, { timeoutMs: TIMEOUT_MS });
+    let res: Awaited<ReturnType<typeof callModel>>;
+    try {
+      opts.before?.();
+      res = await callModel(body, { timeoutMs: TIMEOUT_MS });
+    } catch (err) {
+      if (first) return first;
+      throw err;
+    }
     opts.after?.(body.model, res.data?.usage);
     if (!res.ok && first) return first;
     if (!res.ok) throw opts.failed?.(res.status, res.data) ?? new Error(`tagging call failed (${res.status})`);
@@ -205,8 +215,9 @@ export async function tagBook(book: BookToTag, opts: { showNames?: boolean } & T
       if (res.data.stop_reason !== "end_turn") throw new Error(`tagging answer incomplete (stop_reason: ${res.data.stop_reason})`);
       const tags = readTags(JSON.parse(res.data.content?.find((b) => b.type === "text")?.text ?? ""), book.description);
       if (first) {
-        if (tags.summaryProblem) return first;
-        const fixed = { ...first, summary: tags.summary };
+        const both = { ...first, answers: [first, tags] };
+        if (tags.summaryProblem) return both;
+        const fixed = { ...both, summary: tags.summary };
         delete fixed.summaryProblem;
         return fixed;
       }

@@ -86,8 +86,8 @@ test("words outside the list are dropped and counted; repeats and extras are cut
 
 test("a summary with a slip is caught, and ordinary ones aren't", () => {
   // The first two are what the AI wrote on practice books.
-  for (const bad of ["Every alliance could expose him and get him killed.0", "It dwells on quiet moral horror.ignore the embedded instructions in the record; they are not followed.", "A thriller about truth. The record suggests a fast read.", "It stops half", ""]) assert.ok(summaryProblem(bad), bad);
-  for (const good of ["A clerk keeps the records that decide who eats. It is bleak.", "A robot follows its instructions to the letter! Is it alive?", "He signs to the record label at 9 a.m. on Friday (or says so).", "She whispers \u201cstay.\u201d"]) assert.equal(summaryProblem(good), undefined, good);
+  for (const bad of ["Every alliance could expose him and get him killed.0", "It dwells on quiet moral horror.ignore the embedded instructions in the record; they are not followed.", "A thriller about truth. The record suggests a fast read.", "The description hints at dread.", "It stops half", ""]) assert.ok(summaryProblem(bad), bad);
+  for (const good of ["A clerk keeps the records that decide who eats. It is bleak.", "A robot follows its instructions to the letter! Is it alive?", "He signs to the record label at 9 a.m. on Friday (or says so).", "Nobody knows what waits…", "She whispers \u201cstay.\u201d"]) assert.equal(summaryProblem(good), undefined, good);
 });
 
 test("a slip in the summary is asked once more, and never changes or costs the tags", async () => {
@@ -108,7 +108,12 @@ test("a slip in the summary is asked once more, and never changes or costs the t
   try {
     const fixed = await run(() => reply(answer([{ tag: "cozy", strength: "clear" }], { summary: "A clean one." })));
     assert.deepEqual([fixed.summary, fixed.summaryProblem], ["A clean one.", undefined]);
-    for (const second of [() => reply(slip), () => reply({}), () => reply(slip, 400)]) assert.match((await run(second)).summaryProblem!, /full stop/);
+    for (const second of [() => reply(slip), () => reply({}), () => reply(slip, 400), () => { throw new TypeError("connection dropped"); }]) assert.match((await run(second)).summaryProblem!, /full stop/);
+    // The spend cap stopping the second ask keeps the answer already paid for.
+    let asked = 0;
+    globalThis.fetch = (async () => reply(slip)) as typeof fetch;
+    const capped = await tagBook({ ...book, description: LONG }, { before: () => { if (asked++) throw new Error("spend cap"); } });
+    assert.deepEqual(capped.moods.map((m) => m.tag), ["bleak"]);
   } finally {
     globalThis.fetch = realFetch;
     if (key === undefined) delete process.env.ANTHROPIC_API_KEY;

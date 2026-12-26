@@ -37,6 +37,7 @@ say(`# Tag trial: run "${main.name}"`, `${main.books.length} books · ${main.mod
 const slips = main.books.filter((b) => b.tags?.summaryProblem);
 if (slips.length) say(`- Summaries with a slip, even after asking again: ${slips.length} (their tags still count)`);
 const cheap = other("CHEAP", "cheap");
+if (process.env.CHEAP_REPEAT && !cheap) throw new Error("CHEAP_REPEAT needs the cheaper model's first run: set CHEAP too");
 const cheapRepeat = cheap && other("CHEAP_REPEAT", "cheap-repeat", true, cheap);
 
 let reviewed = false;

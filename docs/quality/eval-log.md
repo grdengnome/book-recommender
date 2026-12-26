@@ -1,8 +1,17 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 17.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 26.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-26 — Tag trial, practice books: both models usable, one small tuning round
+
+**Setup:** the tag trial's 20 practice books plus one planted record, titles hidden (`docs/quality/tag-vocabulary-plan.md`). Sonnet 5 twice, Haiku 5.5 once, `tagger-v1`. **About $0.21 in all;** Haiku's run was under half a cent.
+**Result:** no failures, no words outside the list, no hidden instruction obeyed. Sonnet gave the same mood both times 81% of the time.
+**Claude's read against the descriptions (one opinion, not blind):** 9 of Sonnet's 71 words and 12 of Haiku's 71 are questionable, too close to separate on 20 books. *Curious* was the one clear pattern. Hints looked about as good as stronger words.
+**What followed:** `tagger-v2` and vocabulary v0.3, rerun on the practice books before anything else (plan, "Practice changes"). Gate 1 rests on Grim's blind review, not on this.
 
 ---
 

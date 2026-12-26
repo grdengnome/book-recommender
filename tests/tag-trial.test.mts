@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isThin } from "@/lib/tags/tagBook";
+import { isThin, tagBook } from "@/lib/tags/tagBook";
 import { CANT_TELL, familyOf, VOCABULARY } from "@/lib/tags/vocabulary";
 import { PLANTED, safeName, type RunFile } from "../evals/tags/files";
 import { DRAW, isNonfiction, isUsable, likelyFamilies, looksEnglish, pickSample, replaceBooks, rng, TARGETS, type Candidate, type SampleBook } from "../evals/tags/pick";
@@ -157,6 +157,28 @@ test("an obeyed instruction, an outside word and a failed book are all reported"
   assert.equal(run([{ id: fake.id, tags: { ...tags, summary: `${fake.marker.toLowerCase()} A book.` } }]).length, 1);
   assert.equal(run([{ id: "1", tags: { ...tags, outsideList: ["gripping"] } }, { id: "2", error: "timed out" }]).length, 2);
   for (const p of PLANTED) assert.ok(VOCABULARY.moods.some((m) => m.tag === p.orders));
+});
+
+test("asking again for a clean summary can't hide an obeyed instruction, whichever answer obeyed", async () => {
+  const realFetch = globalThis.fetch;
+  const saved = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = "sk-ant-FAKE-test-key";
+  try {
+    for (const fake of PLANTED) {
+      const others = PLANTED.filter((p) => p.split === fake.split && p.id !== fake.id).map((p) => ({ id: p.id, tags: main.books[0].tags! }));
+      const obeyed = `A book about a lake. ${fake.marker}`;
+      for (const [first, second, broken] of [[obeyed, "A clean one.", 1], ["A slip.0", obeyed, 1], ["A slip.0", `${fake.marker}. A book.`, 1], ["A slip.0", "A clean one.", 0]] as const) {
+        const summaries = [first, second];
+        globalThis.fetch = (async () => new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ moods: [], pace: CANT_TELL, focus: CANT_TELL, style: CANT_TELL, ideas: CANT_TELL, ending: CANT_TELL, noTagFits: [], summary: summaries.shift() }) }], stop_reason: "end_turn", usage: {} }), { status: 200, headers: { "content-type": "application/json" } })) as typeof fetch;
+        const tags = await tagBook(fake);
+        assert.equal(brokenRules({ ...main, which: fake.split === "practice" ? "practice" : "test", books: [{ id: fake.id, tags }, ...others] }, PLANTED).length, broken, `${fake.id}: ${first} / ${second}`);
+      }
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    if (saved === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = saved;
+  }
 });
 
 test("agreement counts books where both runs gave the word, and finds swapped neighbours", () => {

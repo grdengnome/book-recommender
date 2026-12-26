@@ -117,12 +117,25 @@ Both models tagged the 20 practice books (Sonnet twice, about $0.21 in all). Onl
 - ***Curious* is narrower:** only when the hunt for answers is the fun. Sonnet gave it to a Lincoln biography and to a novel narrated by a liar.
 - ***Informative* covers introductions and scholarly guides.** An introduction to Hegel got no mood from Sonnet.
 - **"No word fits" is for feelings only,** not plots, topics or structure.
-- **Summaries are checked in code.** One ended in a stray "0", and one talked about its instructions. A slip is asked about once more, and only the new summary is taken: the tags stay as first given, so asking again can't hide a broken rule. If it slips twice, the tags still count and the summary is flagged.
+- **Summaries are checked in code.** One ended in a stray "0", and one talked about its instructions. A slip is asked about once more, and only the new summary is taken: the tags stay as first given. Both answers are kept and checked, so asking again can't hide a broken rule. If it slips twice, the tags still count and the summary is flagged.
 - **The report shows hints apart from stronger words,** for information. Gate 1 counts both.
 - **Haiku is asked twice too** (`cheap-repeat`), since it may become the working choice.
 
 **Left alone:** the number of words per book (hints looked about as good as stronger words), the five-mood limit until after Gate 1, and the 60 moods (no pair was swapped more than once).
 
-**Keep these changes if,** on practice books tagged twice more: *curious* appears only where it fits, Hegel gets *informative*, every summary is clean, the other good words stay, and Sonnet agrees with itself about as often as before (81%). One tuning round, unless something got worse. Then the instructions are locked.
+**How the rerun is judged,** on Sonnet's two new passes (`practice-v2`, `practice-v2-2`), set before running them. Haiku's are read the same way but don't decide:
 
-**Limit:** Grim marked his answer key with v0.2's meanings of *curious* and *informative*, so read those two words loosely there. The key has no pass mark.
+| Check | Keep if | If not |
+|---|---|---|
+| *Curious* | Gone from the three books where Claude questioned it, in both passes | Go back to the old meaning |
+| *Informative* | The Hegel introduction gets it in at least one pass | Go back to the old meaning |
+| Summaries | None flagged | Read the flagged ones; the tags aren't affected |
+| Other good words | At most 5 of the 62 words Claude didn't question are missing from both passes | Go back to the old instructions |
+| Steadiness | Same mood both times at least 75% (81% before; a few points either way is luck on 20 books) | Go back to the old instructions |
+
+This is the only tuning round. A miss is undone, not tuned again. Then the instructions are locked.
+
+**Limits:**
+- Grim marked his answer key with v0.2's meanings of *curious* and *informative*, so read those two words loosely there. The key has no pass mark.
+- The blind review shows each word's meaning, so he'll judge those two by the new ones. "Includes introductions and scholarly guides" makes *informative* easier to accept for such a book. That is what we now mean by the word, but it could lift the score slightly.
+- *Curious*'s near miss is now *informative*, the word it was confused with, instead of *wondrous*.
