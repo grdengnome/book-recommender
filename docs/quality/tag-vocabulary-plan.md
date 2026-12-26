@@ -152,7 +152,7 @@ Both models tagged the practice books twice more with `tagger-v2` (about $0.20).
 | Other good words | 6 of 62 missing from both passes; 4 of the 6 are *curious* or *informative* | Miss |
 | Steadiness | 76% | Pass |
 
-**So we go back, as the table says:** the old meanings and the old instructions, word for word (vocabulary v0.2, instructions `dc1b61718c`, the same fingerprint as the first practice runs). `tagger-v3` is those instructions plus the code-only summary check, which doesn't change what the AI is told on the first ask. The hint line in the report and Haiku's second run also stay.
+**So we go back, as the table says:** the old meanings and the old instructions, word for word (vocabulary v0.2, instructions `dc1b61718c`, the same fingerprint as the first practice runs). `tagger-v3` is those instructions plus the code-only summary check, which doesn't change what the AI is told. The hint line in the report and Haiku's second run also stay.
 
 **The instructions and the list are now locked** until Gate 1. The limits above about the new meanings no longer apply: the review page and the answer key both use v0.2's. The review's warm-ups come from the first practice run.
 

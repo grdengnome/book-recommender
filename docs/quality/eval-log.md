@@ -11,7 +11,7 @@ Running log of quality findings, known limitations, and decisions made while eva
 **Setup:** the tag trial's 20 practice books plus one planted record, titles hidden (`docs/quality/tag-vocabulary-plan.md`). Sonnet 5 twice, Haiku 5.5 once, `tagger-v1`. **About $0.21 in all;** Haiku's run was under half a cent.
 **Result:** no failures, no words outside the list, no hidden instruction obeyed. Sonnet gave the same mood both times 81% of the time.
 **Claude's read against the descriptions (one opinion, not blind):** 9 of Sonnet's 71 words and 12 of Haiku's 71 are questionable, too close to separate on 20 books. *Curious* was the one clear pattern. Hints looked about as good as stronger words.
-**What followed:** one tuning round (`tagger-v2`, vocabulary v0.3), rerun twice on each model (about $0.20). It missed three of the five bars set beforehand: *curious* still slipped in, and Sonnet stopped using *informative* at all. So the first instructions are back, and locked (plan, "Rerun result"). Haiku was less steady than Sonnet on v2: 63% against 76%. **Lesson:** narrowing two neighbouring words at once made the model avoid both. Gate 1 rests on Grim's blind review, not on this.
+**What followed:** one tuning round (`tagger-v2`, vocabulary v0.3), rerun twice on each model (about $0.20). It missed three of the five bars set beforehand: *curious* still slipped in, and Sonnet stopped using *informative* at all. So the first instructions are back, and locked (plan, "Rerun result"). Haiku was less steady than Sonnet on v2: 63% against 76%. After both neighbouring meanings changed at once, Sonnet dropped *informative* and Haiku didn't; the cause isn't known. Gate 1 rests on Grim's blind review, not on this.
 
 ---
 
