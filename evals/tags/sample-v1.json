@@ -1,0 +1,567 @@
+{
+ "about": "The tag trial's sample (docs/quality/tag-vocabulary-plan.md), drawn once by collect.mts. Sealed books aren't tagged or read unless the first review fails. Descriptions stay out of the repo.",
+ "seed": 20261222,
+ "windows": 40,
+ "books": [
+  {
+   "id": 446681,
+   "title": "Dungeon Crawler Carl",
+   "author": "Matt Dinniman",
+   "split": "key",
+   "band": "known"
+  },
+  {
+   "id": 1577527,
+   "title": "Everything Is Tuberculosis",
+   "author": "John Green",
+   "split": "key",
+   "band": "known"
+  },
+  {
+   "id": 217156,
+   "title": "Stalingrad: The Fateful Siege",
+   "author": "Antony Beevor",
+   "split": "key",
+   "band": "lesser"
+  },
+  {
+   "id": 375422,
+   "title": "Stoner",
+   "author": "John Williams",
+   "split": "key",
+   "band": "known"
+  },
+  {
+   "id": 427578,
+   "title": "Project Hail Mary",
+   "author": "Andy Weir",
+   "split": "key",
+   "band": "known"
+  },
+  {
+   "id": 2048100,
+   "title": "The Uncool: A Memoir",
+   "author": "Cameron Crowe",
+   "split": "key",
+   "band": "lesser"
+  },
+  {
+   "id": 706185,
+   "title": "The Wager: A Tale of Shipwreck, Mutiny and Murder",
+   "author": "David Grann",
+   "split": "key",
+   "band": "known"
+  },
+  {
+   "id": 1176304,
+   "title": "Co-Intelligence: Living and Working with AI",
+   "author": "Ethan Mollick",
+   "split": "key",
+   "band": "lesser"
+  },
+  {
+   "id": 1940562,
+   "title": "The Gods of New York: Egotists, Idealists, Opportunists",
+   "author": "Jonathan Mahler",
+   "split": "key",
+   "band": "lesser"
+  },
+  {
+   "id": 2082100,
+   "title": "Midnight on the Potomac: The Last Year of the Civil War",
+   "author": "Scott Ellsworth",
+   "split": "key",
+   "band": "lesser"
+  },
+  {
+   "id": 1938541,
+   "title": "Origin",
+   "author": "Dan Brown",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 1661894,
+   "title": "Frankenstein: The 1818 Text",
+   "author": "Mary Shelley",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 2332122,
+   "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+   "author": "Robert Louis Stevenson",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 1363747,
+   "title": "Blood Meridian: Or the Evening Redness in the West",
+   "author": "Cormac McCarthy",
+   "split": "other",
+   "band": "known"
+  },
+  {
+   "id": 1817542,
+   "title": "A Parade of Horribles",
+   "author": "Matt Dinniman",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 455735,
+   "title": "There Is No Antimemetics Division",
+   "author": "qntm",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 144950,
+   "title": "The Neverending Story",
+   "author": "Michael Ende",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 345034,
+   "title": "The First Fifteen Lives of Harry August",
+   "author": "Claire North",
+   "split": "other",
+   "band": "known"
+  },
+  {
+   "id": 1121118,
+   "title": "When the Moon Hatched",
+   "author": "Sarah A. Parker",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 454061,
+   "title": "The Lost Apothecary",
+   "author": "Sarah Penner",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 1026526,
+   "title": "Welcome to the Hyunam-Dong Bookshop",
+   "author": "Shanna Tan",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 594985,
+   "title": "The Will of the Many",
+   "author": "James Islington",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 349240,
+   "title": "Cosmos",
+   "author": "Carl Sagan",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 2371526,
+   "title": "He Who Fights with Monsters",
+   "author": "Travis Deverell",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 575349,
+   "title": "Twisted Games",
+   "author": "Ana Huang",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 357003,
+   "title": "Convenience Store Woman",
+   "author": "Sayaka Murata",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 624232,
+   "title": "Bookshops & Bonedust",
+   "author": "Travis Baldree",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 775856,
+   "title": "Orbital",
+   "author": "Samantha Harvey",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 2769384,
+   "title": "Threshing Day",
+   "author": "Rebecca Yarros",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 654026,
+   "title": "The Inmate",
+   "author": "Freida McFadden",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 1463951,
+   "title": "Fire & Blood",
+   "author": "George R.R. Martin",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 82662,
+   "title": "The Diamond Age: Or, A Young Lady's Illustrated Primer",
+   "author": "Neal Stephenson",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 2974618,
+   "title": "Big Little Lies",
+   "author": "Liane Moriarty",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 460562,
+   "title": "White Nights",
+   "author": "Fyodor Dostoevsky",
+   "split": "practice",
+   "band": "known"
+  },
+  {
+   "id": 357813,
+   "title": "Trainspotting",
+   "author": "Irvine Welsh",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 592537,
+   "title": "The Turn of the Screw",
+   "author": "Henry James",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 584791,
+   "title": "Children of Memory",
+   "author": "Adrian Tchaikovsky",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 344210,
+   "title": "A Walk in the Woods: Rediscovering America on the Appalachian Trail",
+   "author": "Bill Bryson",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 157096,
+   "title": "Meditations",
+   "author": "Marcus Aurelius",
+   "split": "review",
+   "band": "known"
+  },
+  {
+   "id": 463072,
+   "title": "The Man Who Mistook His Wife for a Hat",
+   "author": "Oliver Sacks",
+   "split": "sealed",
+   "band": "known"
+  },
+  {
+   "id": 440680,
+   "title": "Moonshine Kiss",
+   "author": "Lucy Score",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 2518742,
+   "title": "Seaside Lovers",
+   "author": "Melissa Foster",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 1246401,
+   "title": "Beware of Geeks Bearing Gifts",
+   "author": "Charlie Cochet",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 2779586,
+   "title": "Worm Meat",
+   "author": "Enoli Lee",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 553096,
+   "title": "Until I'm Yours",
+   "author": "Kennedy Ryan",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 2829918,
+   "title": "Star Thrust",
+   "author": "Virgil Knightley",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 1905895,
+   "title": "A Box Full of Darkness",
+   "author": "Simone St. James",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 2902165,
+   "title": "Family Friends",
+   "author": "Chloë Ashby",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 2902031,
+   "title": "Attention-Seeking Behaviour",
+   "author": "Aea Varfis-van Warmelo",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1250711,
+   "title": "Doll Parts",
+   "author": "Penny Zang",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 1249903,
+   "title": "Looking for Love in All the Haunted Places",
+   "author": "Claire Kann",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 2388017,
+   "title": "The Reanimator's Fate",
+   "author": "Kara Jorgensen",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 986962,
+   "title": "Differ We Must: How Lincoln Succeeded in a Divided America",
+   "author": "Steve Inskeep",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1687587,
+   "title": "The Flavor Thesaurus: More Flavors—Plant-Led Pairings, Recipes, and Ideas for Cooks",
+   "author": "Niki Segnit",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 641237,
+   "title": "Baby Daddy",
+   "author": "Kendall Ryan",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 459620,
+   "title": "After: Nineteen Stories of Apocalypse and Dystopia",
+   "author": "Ellen Datlow",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 2780406,
+   "title": "M.Y.T.H. Inc. in Action",
+   "author": "Robert Asprin",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1534640,
+   "title": "The Number File",
+   "author": "Franklin W. Dixon",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 440690,
+   "title": "Deadly Waters",
+   "author": "Dot Hutchison",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 339965,
+   "title": "Keepsake Crimes",
+   "author": "Laura Childs",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 953327,
+   "title": "The Shadow",
+   "author": "Melanie Raabe",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1249659,
+   "title": "Blood Rubies",
+   "author": "Mailan Doquang",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 976157,
+   "title": "Keep Away",
+   "author": "M.R. Forbes",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 576252,
+   "title": "The Forbidden Tomb",
+   "author": "Chris Kuzneski",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 589704,
+   "title": "Create Dangerously",
+   "author": "Justin O'Brien",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 880346,
+   "title": "Homes A Refugee Story",
+   "author": "Abu Bakr al Rabeeah",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 589537,
+   "title": "The Eighteenth Brumaire of Louis Bonaparte",
+   "author": "Karl Marx",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 27586,
+   "title": "Writings from the late notebooks",
+   "author": "Friedrich Nietzsche",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 711828,
+   "title": "The Once and Future Sex: Going Medieval on Women's Roles in Society",
+   "author": "Eleanor Janega",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 340023,
+   "title": "Medical Apartheid: The Dark History of Medical Experimentation on Black Americans from Colonial Times to the Present",
+   "author": "Harriet A. Washington",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 286068,
+   "title": "Raising a Sensory Smart Child: The Definitive Handbook for Helping Your Child with Sensory Processing Issues",
+   "author": "Nancy Peske",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 711924,
+   "title": "The Imperial Mode of Living: Everyday Life and the Ecological Crisis of Capitalism",
+   "author": "Ulrich Brand",
+   "split": "other",
+   "band": "lesser"
+  },
+  {
+   "id": 1488149,
+   "title": "Impossible City: Paris in the Twenty-First Century",
+   "author": "Simon Kuper",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1535044,
+   "title": "The Summit: How Triumph Turned To Tragedy On K2’s Deadliest Days",
+   "author": "Pat Falvey",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 589501,
+   "title": "Democracy Against Capitalism: Renewing Historical Materialism",
+   "author": "Ellen Meiksins Wood",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 2018699,
+   "title": "Coming Up Short: A Memoir of My America",
+   "author": "Robert B. Reich",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1488000,
+   "title": "Book and Dagger",
+   "author": "Elyse Graham",
+   "split": "review",
+   "band": "lesser"
+  },
+  {
+   "id": 986802,
+   "title": "Eclipse of Reason",
+   "author": "Max Horkheimer",
+   "split": "sealed",
+   "band": "lesser"
+  },
+  {
+   "id": 2387129,
+   "title": "The Poetic Edda: Essays on Old Norse Mythology",
+   "author": "Paul L. Acker",
+   "split": "practice",
+   "band": "lesser"
+  },
+  {
+   "id": 1022622,
+   "title": "Hegel",
+   "author": "Frederick C. Beiser",
+   "split": "practice",
+   "band": "lesser"
+  }
+ ]
+}
