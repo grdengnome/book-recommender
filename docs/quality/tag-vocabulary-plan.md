@@ -6,7 +6,7 @@
 
 ## The word list
 
-`lib/tags/vocabulary.json`, version v0.2 (v0.3 after practice, see the last section): 60 moods in 11 families, plus the 16 values of the five other tapped traits (pace, people or plot, style, think or escape, ending).
+`lib/tags/vocabulary.json`, version v0.2 (v0.3 was tried on the practice books and dropped, see the end): 60 moods in 11 families, plus the 16 values of the five other tapped traits (pace, people or plot, style, think or escape, ending).
 
 - Every mood has a meaning, a made-up example and a near miss. Real titles would favour famous books.
 - A reader's word points to exactly one tag, through the synonym list. "Gripping" points at pace, not mood.
@@ -139,3 +139,23 @@ This is the only tuning round. A miss is undone, not tuned again. If only one me
 - Grim marked his answer key with v0.2's meanings of *curious* and *informative*, so read those two words loosely there. The key has no pass mark.
 - The blind review shows each word's meaning, so he'll judge those two by the new ones. "Includes introductions and scholarly guides" makes *informative* easier to accept for such a book. That is what we now mean by the word, but it could lift the score slightly.
 - *Curious*'s near miss is now *informative*, the word it was confused with, instead of *wondrous*.
+
+## Rerun result, Dec 26, 2026: the new wording is dropped, and the instructions are locked
+
+Both models tagged the practice books twice more with `tagger-v2` (about $0.20). No rule was broken. Against the table above:
+
+| Check | Result | |
+|---|---|---|
+| *Curious* | Still on *Origin* in one of the two passes | Miss |
+| *Informative* | Hegel got no mood in either pass, and Sonnet stopped using the word altogether (it was on two books before) | Miss |
+| Summaries | None flagged | Pass |
+| Other good words | 6 of 62 missing from both passes; 4 of the 6 are *curious* or *informative* | Miss |
+| Steadiness | 76% | Pass |
+
+**So we go back, as the table says:** the old meanings and the old instructions, word for word (vocabulary v0.2, instructions `dc1b61718c`, the same fingerprint as the first practice runs). `tagger-v3` is those instructions plus the code-only summary check, which doesn't change what the AI is told. The hint line in the report and Haiku's second run also stay.
+
+**The instructions and the list are now locked** until Gate 1. The limits above about the new meanings no longer apply: the review page and the answer key both use v0.2's. The review's warm-ups come from the first practice run.
+
+**Known weak spots going in,** left for Gate 1 to measure: Sonnet uses *curious* too loosely, and a short scholarly book may get no mood.
+
+**Also learned:** Haiku was less steady than Sonnet, giving the same mood both times 63% of the time against 76% (on v2). The trial's `cheap-repeat` run measures it on the real books. A less steady model isn't necessarily a worse one, since several words can fit a book, but its tags depend more on luck.

@@ -1529,5 +1529,6 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **The 80 books are collected,** and the first real run of the catalog script worked. Reading the titles caught four that didn't belong, one of them a book Grim had asked to keep out, so they're swapped before anything is tagged.
 - **First paid runs, on practice books only (about $0.21):** both models work, and no hidden instruction was obeyed. Sonnet gave the same mood both times 81% of the time. Haiku's words looked nearly as good for a fraction of the cost, but that's Claude's unblinded read; Grim's review decides.
 - **One small tuning round:** *curious* and *informative* made clearer, summaries checked in code, and Haiku asked twice as well. Details in the [plan](./quality/tag-vocabulary-plan.md), "Practice changes".
+- **The tuning round was undone.** Rerun on the practice books (about $0.20), it missed three of the five bars set beforehand, so the first instructions are back and locked. The code check on summaries stays.
 
-**Next:** rerun the practice books, lock the instructions, then the main runs and Grim's blind review.
+**Next:** the five trial runs, then Grim's blind review.
