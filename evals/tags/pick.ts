@@ -63,8 +63,8 @@ export const isYoungAdult = (b: Pick<Candidate, "genres">) => has(b.genres, /you
 
 // The starter set's allow-list, as far as a trial needs it (6.28): no children's books, other
 // formats, reference works or explicit titles.
-const LEFT_OUT = /child|juvenile|picture book|middle grade|poetry|comics|graphic novel|manga|drama|plays|cook|food & drink|self[- ]help|reference|textbook|computers|religio|bible|christian|erotic|business|education|study aids|games|crafts|music/i;
-const LEFT_OUT_TITLE = /box(ed)? set|omnibus|\bsummary\b|study guide|workbook|colou?ring|journal\b|\bvol(ume|\.)? ?\d|sampler|\bbooks? \d+ ?[-–] ?\d+/i;
+const LEFT_OUT = /child|juvenile|picture book|middle grade|poetry|comics|graphic novel|manga|drama|plays|cook|food & drink|self[- ]help|reference|textbook|computers|religio|bible|christian|erotic|harem|business|education|study aids|games|crafts|music/i;
+const LEFT_OUT_TITLE = /box(ed)? set|omnibus|\bsummary\b|study guide|workbook|colou?ring|journal\b|\bvol(ume|\.)? ?\d|sampler|\brecipes?\b|cookbook|\bhandbook\b|\bbooks? \d+ ?[-–] ?\d+/i;
 const COMMON = /\b(the|and|of|a|to|in|is|her|his|with|for|that)\b/gi;
 export function looksEnglish(text: string): boolean {
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -85,6 +85,24 @@ export function likelyFamilies(b: Pick<Candidate, "genres" | "moods">): string[]
   }
   for (const m of b.moods) for (const t of tagsFor(m)) if (t.trait === "mood") out.add(familyOf(t.tag)!);
   return [...out];
+}
+
+// Swaps books out of a drawn sample without touching the rest: each is replaced by one from the same
+// reader group, nonfiction or not, with a thin description or not, sharing a likely mood family where
+// one exists. It takes the same place (split), and no author appears twice.
+export function replaceBooks(kept: Array<Candidate & { split: Split; band: Band }>, out: Array<Candidate & { split: Split; band: Band }>, candidates: Candidate[], seed: number): Array<Candidate & { split: Split; band: Band }> {
+  const ids = new Set([...kept, ...out].map((b) => b.id));
+  const authors = new Set([...kept, ...out].map((b) => b.author.toLowerCase()));
+  const pool = shuffle(candidates.filter(isUsable), rng(seed));
+  return out.map((gone) => {
+    const fits = pool.filter((b) => !ids.has(b.id) && !authors.has(b.author.toLowerCase()) && b.readers >= BANDS[gone.band].min && b.readers <= BANDS[gone.band].max && isThin(b.description) === isThin(gone.description) && isNonfiction(b) === isNonfiction(gone));
+    const families = likelyFamilies(gone);
+    const pick = fits.find((b) => likelyFamilies(b).some((f) => families.includes(f))) ?? fits[0];
+    if (!pick) throw new Error(`No replacement of the same kind for "${gone.title}". Raise WINDOWS and run again.`);
+    ids.add(pick.id);
+    authors.add(pick.author.toLowerCase());
+    return { ...pick, split: gone.split, band: gone.band };
+  });
 }
 
 const SPLITS = ["practice", "review", "sealed", "other"] as const;

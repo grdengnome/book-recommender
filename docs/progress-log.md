@@ -1526,5 +1526,6 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **A stronger AI reviewer marks the same books after him.** It never decides Gate 1. If it matches him closely, it can check the 500-book pilot.
 
 - **Grim's answer key is done** (`evals/tags/answer-key-v1.json`): 9 of 10 books, one skipped, saved before any AI tagging. He found the limit of five moods tight on some books; look at it after Gate 1.
+- **The 80 books are collected,** and the first real run of the catalog script worked. Reading the titles caught four that didn't belong, one of them a book Grim had asked to keep out, so they're swapped before anything is tagged.
 
-**Next:** collect the 80 books, then merge, then the paid runs.
+**Next:** merge, then the paid runs.

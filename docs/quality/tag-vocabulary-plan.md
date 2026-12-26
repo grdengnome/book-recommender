@@ -34,7 +34,7 @@ For each book it reads the description and subjects and gives up to 5 moods (2 i
 | Sealed | 20 | A second review, only if the first fails. Not tagged or read until then |
 | Other | 10 | The repeat, titles and cheaper-model comparisons |
 
-About half are lesser known, judged by Hardcover reader counts: Open Library edition counts make modern bestsellers look obscure (question core audit). The draw also aims for 25 nonfiction, 20 thin descriptions and 6 likely books per mood family. Three invented records carry hidden instructions.
+About half are lesser known, judged by Hardcover reader counts: Open Library edition counts make modern bestsellers look obscure (question core audit). The draw also aims for 25 nonfiction, 20 thin descriptions and 6 likely books per mood family. Three invented records carry hidden instructions. Before any tagging, Claude read the drawn titles and four that didn't belong were swapped for others of the same kind (`evals/tags/left-out.json` says which and why).
 
 ## The runs
 

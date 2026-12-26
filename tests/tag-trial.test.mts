@@ -8,8 +8,8 @@ import assert from "node:assert/strict";
 import { isThin } from "@/lib/tags/tagBook";
 import { CANT_TELL, familyOf, VOCABULARY } from "@/lib/tags/vocabulary";
 import { PLANTED, safeName, type RunFile } from "../evals/tags/files";
-import { DRAW, isNonfiction, isUsable, looksEnglish, pickSample, rng, TARGETS, type Candidate, type SampleBook } from "../evals/tags/pick";
-import { agreement, brokenRules, compareKey, scoreReview, shareRange, type Mark, type ReviewAnswers } from "../evals/tags/report";
+import { DRAW, isNonfiction, isUsable, likelyFamilies, looksEnglish, pickSample, replaceBooks, rng, TARGETS, type Candidate, type SampleBook } from "../evals/tags/pick";
+import { agreement, brokenRules, compareKey, perBand, scoreReview, shareRange, type Mark, type ReviewAnswers } from "../evals/tags/report";
 import { buildAnswerKey, buildReview, renderPage, WARM_UPS } from "../evals/tags/sheet";
 
 const GENRES = [["Romance", "Fiction"], ["Horror", "Fiction"], ["Thriller", "Fiction"], ["Fantasy"], ["History", "Nonfiction"], ["Humor", "Fiction"], ["Memoir", "Nonfiction"], ["Science Fiction"], ["Cozy", "Fiction"], ["Literary", "Fiction"], ["Crime", "Fiction"], ["Young Adult", "Fantasy"]];
@@ -29,10 +29,31 @@ test("the draw is repeatable and fills its quotas", () => {
   assert.throws(() => pickSample(candidates(60), 1), /WINDOWS/);
 });
 
+test("swapping a few books keeps the rest, and each new one is the same kind in the same place", () => {
+  const all = candidates(600);
+  const before = pickSample(all, 1).books;
+  const out = [before[0], before[35], before.find((b) => isNonfiction(b) && b.split === "review")!];
+  const kept = before.filter((b) => !out.includes(b));
+  const fresh = replaceBooks(kept, out, all, 1);
+  assert.deepEqual(fresh.map((b) => [b.split, b.band, isNonfiction(b), isThin(b.description)]), out.map((b) => [b.split, b.band, isNonfiction(b), isThin(b.description)]));
+  for (const [i, b] of fresh.entries()) assert.ok(likelyFamilies(b).some((f) => likelyFamilies(out[i]).includes(f)) || !likelyFamilies(out[i]).length);
+  const everyone = [...kept, ...fresh];
+  assert.equal(new Set(everyone.map((b) => b.id)).size, before.length);
+  assert.equal(new Set(everyone.map((b) => b.author)).size, before.length);
+  assert.ok(!fresh.some((b) => out.some((o) => o.id === b.id)));
+  assert.throws(() => replaceBooks(kept, out, [], 1), /No replacement/);
+});
+
+test("the owner's own books stay out of the famous-against-lesser-known comparison", () => {
+  const own = sample.slice(0, 4).map((b) => ({ ...b, split: "key" as const }));
+  const bands = perBand(runOf("main", [...own, ...sample.slice(4, 10)]), [...own, ...sample.slice(4)]);
+  assert.equal(bands.known.books + bands.lesser.books, 6);
+});
+
 test("children's books, other formats, sets and other languages aren't drawn", () => {
   const ok = candidates(2)[1];
   assert.ok(isUsable(ok));
-  for (const bad of [{ genres: ["Juvenile Fiction"] }, { genres: ["Manga"] }, { title: "The Complete Box Set" }, { author: "" }, { description: "Too short." }, { description: "Une femme retourne dans son village natal après vingt ans et découvre que rien ne correspond à ses souvenirs." }]) assert.ok(!isUsable({ ...ok, ...bad }), JSON.stringify(bad));
+  for (const bad of [{ genres: ["Juvenile Fiction"] }, { genres: ["Manga"] }, { title: "The Complete Box Set" }, { title: "Suppers: Recipes for Two" }, { author: "" }, { description: "Too short." }, { description: "Une femme retourne dans son village natal après vingt ans et découvre que rien ne correspond à ses souvenirs." }]) assert.ok(!isUsable({ ...ok, ...bad }), JSON.stringify(bad));
   assert.ok(looksEnglish("A woman returns to the village of her birth."));
   assert.ok(!isNonfiction({ genres: ["Historical Fiction", "History"] }));
   assert.ok(isNonfiction({ genres: ["Non-Fiction", "Science"] }));

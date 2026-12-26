@@ -156,8 +156,9 @@ export function agreement(a: RunFile, b: RunFile): { overall: number | null; tag
 
 export function perBand(run: RunFile, sample: SampleBook[]): Record<string, { books: number; moods: number; strong: number }> {
   const out: Record<string, { books: number; moods: number; strong: number }> = {};
+  // The drawn books only: some of the owner's own are in between, neither well known nor lesser known.
   for (const band of ["known", "lesser"]) {
-    const tags = run.books.filter((b) => b.tags && sample.find((s) => String(s.id) === b.id)?.band === band).map((b) => b.tags!);
+    const tags = run.books.filter((b) => b.tags && sample.some((s) => String(s.id) === b.id && s.split !== "key" && s.band === band)).map((b) => b.tags!);
     const avg = (f: (t: (typeof tags)[number]) => number) => (tags.length ? tags.reduce((n, t) => n + f(t), 0) / tags.length : 0);
     out[band] = { books: tags.length, moods: avg((t) => t.moods.length), strong: avg((t) => t.moods.filter((m) => m.strength === "strong").length) };
   }
