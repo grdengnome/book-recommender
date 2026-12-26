@@ -7,7 +7,7 @@ import { CANT_TELL, familyOf, VOCABULARY } from "@/lib/tags/vocabulary";
 import type { RunFile } from "../evals/tags/files";
 import { addExtra, addMarks, buildExtra, emptySheet, scoreRun } from "../evals/tags/marks";
 import type { SampleBook } from "../evals/tags/pick";
-import { compareModels, scoreReview, type Mark, type ReviewAnswers } from "../evals/tags/report";
+import { byStrength, compareModels, scoreReview, type Mark, type ReviewAnswers } from "../evals/tags/report";
 import { checkReviewer, readVerdicts, reviewBook, reviewRequest, REVIEWER_PROMPT } from "../evals/tags/reviewer";
 import { buildReview, type SheetKey } from "../evals/tags/sheet";
 
@@ -64,6 +64,18 @@ test("Gate 1 is the main model's score, whatever the cheaper one's words get", (
   const c = compareModels(key, cheapBad);
   assert.deepEqual([c.main.share, c.cheap.share, c.gap, c.verdict], [1, 0.5, -0.5, "worse"]);
   assert.deepEqual(c.fitting, { main: 4, cheap: 2 });
+});
+
+test("hints are scored apart from stronger words, for each model, and Gate 1 still counts both", () => {
+  const hinted = (r: RunFile): RunFile => ({ ...r, books: r.books.map((b) => ({ ...b, tags: { ...b.tags!, moods: b.tags!.moods.map((m, i) => ({ ...m, strength: i === 0 ? "hint" as const : i === 1 ? "strong" as const : m.strength })) } })) });
+  const [m, c] = [hinted(main), hinted(cheap)];
+  const firstWord = new Map(key.books.map((b) => [b.n, m.books.find((x) => x.id === b.id)?.tags?.moods[0].tag]));
+  const marks = answers((s, n, t) => (s.includes("planted") || firstWord.get(n) === t ? "no" : "yes"));
+  for (const [run, source] of [[m, "ai"], [c, "cheap"]] as const) {
+    const s = byStrength(key, marks, run, source);
+    assert.deepEqual([s.hint.yes, s.hint.no, s.stronger.yes, s.stronger.no], [0, 20, 60, 0]);
+  }
+  assert.equal(scoreReview(key, marks, []).ai.share, 0.75);
 });
 
 test("a small difference on 20 books reads as too close to tell", () => {

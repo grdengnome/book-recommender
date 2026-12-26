@@ -1,5 +1,5 @@
 {
-  "version": "v0.2",
+  "version": "v0.3",
   "about": "The shared tag vocabulary (decisions 6.19 and 6.31): the one word list the question flow and the book tags both use. Every change goes through a pull request and bumps the version. Rules: a tag has a meaning, a made-up example (never a real title, which would favour famous books) and a near miss; a reader's word maps to exactly one tag, never several. Trait values are the taste profile's own (lib/engine/profile/slots.ts).",
   "strengths": ["hint", "clear", "strong"],
   "dial": {"1": "hint", "2": "hint", "3": "clear", "4": "strong", "5": "strong"},
@@ -57,8 +57,8 @@
     {"tag": "intoxicating", "family": "Love and desire", "means": "Seductive and glamorous; pulls you under", "example": "A scholarship student is drawn into a gilded circle", "nearMiss": {"tag": "sultry", "because": "is physical heat specifically"}},
     {"tag": "juicy", "family": "Love and desire", "means": "Scandal, secrets and bad behaviour you can't look away from", "example": "A newspaper dynasty tears itself apart in public", "nearMiss": {"tag": "twisty", "because": "is about plot turns, not gossip"}},
     {"tag": "eye-opening", "family": "Learning and insight", "means": "Changes how you see something real", "example": "What a city's rubbish says about who holds power", "nearMiss": {"tag": "informative", "because": "teaches you without changing your view"}},
-    {"tag": "informative", "family": "Learning and insight", "means": "You come away knowing a lot more", "example": "How bridges are built, from surveying to the last bolt", "nearMiss": {"tag": "curious", "because": "is the fun of the hunt, not how much you learn"}},
-    {"tag": "curious", "family": "Learning and insight", "means": "Delight in finding things out", "example": "An amateur chases the origin of one odd word", "nearMiss": {"tag": "wondrous", "because": "is awe rather than discovery"}},
+    {"tag": "informative", "family": "Learning and insight", "means": "Teaches you a lot; includes introductions and scholarly guides", "example": "How bridges are built, from surveying to the last bolt", "nearMiss": {"tag": "curious", "because": "is the fun of the hunt, not how much you learn"}},
+    {"tag": "curious", "family": "Learning and insight", "means": "The fun is in the hunt for answers, not just an interesting subject", "example": "An amateur chases the origin of one odd word", "nearMiss": {"tag": "informative", "because": "teaches you a lot without the chase"}},
     {"tag": "sobering", "family": "Learning and insight", "means": "A serious truth that stays with you", "example": "How a preventable outbreak was allowed to spread", "nearMiss": {"tag": "bleak", "because": "has no hope, and isn't necessarily true to life"}},
     {"tag": "inspiring", "family": "Learning and insight", "means": "Makes you want to do or be more", "example": "A self-taught engineer brings water to her valley", "nearMiss": {"tag": "uplifting", "because": "lifts your mood, not your ambition"}},
     {"tag": "mind-bending", "family": "Mind and edge", "means": "Rewires how reality seems to work", "example": "A city where each district runs at its own speed of time", "nearMiss": {"tag": "twisty", "because": "turns the plot, not reality"}},

@@ -1527,5 +1527,7 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 
 - **Grim's answer key is done** (`evals/tags/answer-key-v1.json`): 9 of 10 books, one skipped, saved before any AI tagging. He found the limit of five moods tight on some books; look at it after Gate 1.
 - **The 80 books are collected,** and the first real run of the catalog script worked. Reading the titles caught four that didn't belong, one of them a book Grim had asked to keep out, so they're swapped before anything is tagged.
+- **First paid runs, on practice books only (about $0.21):** both models work, and no hidden instruction was obeyed. Sonnet gave the same mood both times 81% of the time. Haiku's words looked nearly as good for a fraction of the cost, but that's Claude's unblinded read; Grim's review decides.
+- **One small tuning round:** *curious* and *informative* made clearer, summaries checked in code, and Haiku asked twice as well. Details in the [plan](./quality/tag-vocabulary-plan.md), "Practice changes".
 
-**Next:** merge, then the paid runs.
+**Next:** rerun the practice books, lock the instructions, then the main runs and Grim's blind review.
