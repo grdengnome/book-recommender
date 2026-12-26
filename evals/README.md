@@ -136,9 +136,9 @@ Can AI tag books in our own words well enough to build the index on? The plan an
 7. **Save the marks (free):** `REVIEW=<file> NODE evals/tags/marks.mts`, and commit `evals/tags/answer-sheet-v1.json`.
 8. **The report (free):** `RUN=main REVIEW=<file> ANSWER_KEY=<file> NODE evals/tags/report.mts`, with the answers copied from each page saved in those files.
 
-**Trying another model later:** tag the same books with it (step 4 with a new `RUN`), then `RUN=<name> NODE evals/tags/marks.mts`. If it gave words Grim hasn't marked, that writes a short page with only those; finish with `EXTRA=<file>` added.
+**Trying another model later:** tag the same books with it (step 4 with a new `RUN`), then `RUN=<name> NODE evals/tags/marks.mts`. If it gave words Grim hasn't marked, that writes a short page with only those; finish with `EXTRA=<file>` added. If it says the page was marked differently, use `RETAKE=1` for a fresh one.
 
-`MAX_USD` caps each run (default $1 here). Answers are remembered, so a rerun only pays for what's missing; a new `RUN` name asks afresh. `AI_SLOT_BOOK_TAGGING` sets the tagging model. The sealed books load only with `SECOND_REVIEW=1`, after a first review that failed. `RETAKE=1` (on both the page and the report) is for one fresh page after a review that didn't count.
+`MAX_USD` caps each run (default $1 here). Answers are remembered, so a rerun only pays for what's missing; a new `RUN` name asks afresh. `AI_SLOT_BOOK_TAGGING` sets the tagging model. The sealed books load only with `SECOND_REVIEW=1`, after a first review that failed. A second review needs its own cheaper run on those books (`CHEAP=<name>`), or `CHEAP=none`. `RETAKE=1` (on both the page and the report) is for one fresh page after a review that didn't count. For either, tell steps 6 and 7 which page it was: `PAGE=review-2`, `PAGE=review-1-retake`.
 
 ## D3c: the noise check (decision 3.25)
 

@@ -122,8 +122,15 @@ test("the AI reviewer is relied on only when it matches the owner, not when it's
   assert.equal(checkReviewer(key, owner, owner).trusted, true);
   const allYes = checkReviewer(key, owner, answers(() => "yes"));
   assert.deepEqual([allYes.trusted, allYes.agreement.kappa, allYes.plantedCaught], [false, 0, 0]);
-  // Catching the planted words but nodding everything else through isn't enough either.
-  assert.equal(checkReviewer(key, owner, good).trusted, false);
+  // Catching every planted word while approving all the models' wrong ones is worth nothing later,
+  // when there are no plants. He turns away 1 in 10 here, so its overall score is within 10 points.
+  let j = 0;
+  const lenient = answers((s) => (s.includes("planted") || (!s.includes("planted") && j++ % 10 === 0) ? "no" : "yes"));
+  const plantsOnly = checkReviewer(key, lenient, good);
+  assert.deepEqual([plantsOnly.plantedCaught, plantsOnly.trusted, plantsOnly.agreement.kappa], [1, false, 0]);
+  // With almost nothing turned away there's no telling, even for a perfect match.
+  const nothing = checkReviewer(key, good, good);
+  assert.deepEqual([nothing.tooFew, nothing.trusted], [true, false]);
   const unfinished = structuredClone(owner);
   delete unfinished.books[key.books.at(-1)!.n];
   assert.throws(() => checkReviewer(key, unfinished, owner), /finished/);
@@ -160,6 +167,26 @@ test("the extra page asks only new words plus two he has marked, and rejects a m
   assert.deepEqual([done.same, done.of], [40, 40]);
   const s = scoreRun(done.sheet, open, sample);
   assert.deepEqual([s.unmarked.length, s.tally.yes, s.tally.no], [0, 40, 40]);
-  assert.throws(() => addExtra(saved, x.key, mark(() => "yes"), sample), /generously/);
+  // More generous, stricter, or avoiding the question: none of them is saved.
+  for (const m of ["yes", "no", "unsure"] as const) assert.throws(() => addExtra(saved, x.key, mark(() => m), sample), /differently/);
+  // A fresh page after that isn't the same page, so the browser can't bring the old answers back.
+  assert.notEqual(buildExtra("extra-open-retake", saved, open, sample, 2).page.sheet, x.page.sheet);
+  // Another page marked the same new word first: that first mark stays.
+  const first = addExtra(saved, x.key, mark((m) => m ?? "yes"), sample).sheet;
+  assert.equal(scoreRun(addExtra(first, x.key, mark((m) => m ?? "no"), sample).sheet, open, sample).tally.yes, 80);
   assert.throws(() => addExtra(saved, x.key, { sheet: x.key.sheet, books: {} }, sample), /nothing was saved/);
+});
+
+test("after a second review, each run is scored on the books it covers", () => {
+  const more = [...sample, ...Array.from({ length: 20 }, (_, i) => book(i + 201, "sealed"))];
+  const sealedBooks = more.filter((b) => b.split === "sealed");
+  const second = { ...runOf("second", "big", sealedBooks), which: "sealed" as const, instructions: "new" };
+  const p2 = buildReview("review-2", more, second, warm, "sealed", 2);
+  const both = addMarks(saved, p2.key, answers((s) => (s.includes("planted") ? "no" : "yes"), p2.key), more);
+  assert.equal(Object.keys(both.books).length, 40);
+  assert.deepEqual([scoreRun(both, main, more).books, scoreRun(both, second, more).books], [20, 20]);
+  // Still an error when a book the run should cover is missing.
+  assert.throws(() => scoreRun(both, { ...main, books: main.books.slice(1) }, more), /finish the run first/);
+  // A run under other instructions is labelled: a gap might be the instructions, not the model.
+  assert.deepEqual([scoreRun(both, main, more).otherSetup, scoreRun(both, { ...main, instructions: "new" }, more).otherSetup], [false, true]);
 });

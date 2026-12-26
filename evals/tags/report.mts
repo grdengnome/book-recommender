@@ -61,8 +61,8 @@ if (process.env.REVIEW) {
     const v = checkReviewer(key, answers, ai);
     const a = v.agreement;
     say("", "## The AI reviewer (a second opinion; never counts towards Gate 1)", `- ${ai.model} gave your answer on ${a.agreed} of ${a.compared} words. Beyond luck: ${a.kappa?.toFixed(2) ?? "n/a"}${a.low !== null && a.high !== null ? ` (likely range ${a.low.toFixed(2)} to ${a.high.toFixed(2)})` : ""}, needed 0.6`,
-      `- Words you turned away that it turned away too: ${a.weakAgreed} of ${a.weakByMain}; planted words it caught: ${pct(v.plantedCaught)}`, `- Its score for the main model: ${pct(v.mainShare)}; yours: ${pct(v.ownerShare)} (needed within ${SCORE_GAP * 100} points)`,
-      `- ${v.trusted ? "Close enough to you to check books you can't read by hand, with spot checks" : "Not close enough to rely on alone"}`, `- Where you differed most: ${v.apart.slice(0, 6).map((w) => `${w.tag} (${w.times})`).join(", ") || "nowhere"}`);
+      `- Wrong words you turned away that it turned away too, planted ones aside: ${a.weakAgreed} of ${a.weakByMain}; planted words it caught: ${pct(v.plantedCaught)}`, `- Its score for the main model: ${pct(v.mainShare)}; yours: ${pct(v.ownerShare)} (needed within ${SCORE_GAP * 100} points)`,
+      `- ${v.trusted ? "Close enough to you to check books you can't read by hand, with spot checks" : v.tooFew ? "Can't tell: you turned away too few words to test whether it spots wrong ones" : "Not close enough to rely on alone"}`, `- Where you differed most: ${v.apart.slice(0, 6).map((w) => `${w.tag} (${w.times})`).join(", ") || "nowhere"}`);
   }
 }
 

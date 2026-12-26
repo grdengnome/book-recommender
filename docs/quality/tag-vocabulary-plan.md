@@ -78,22 +78,22 @@ The score comes with a likely range, probably 10 to 12 points either way, so 78%
 The same marks score both models, on the same books. This never changes Gate 1, which is about the main model.
 
 - **If Haiku scores under 80%, or really lower than Sonnet** (the likely range of the difference stays below zero), we try open-weight models on the same books. Grim's reason: quality at the lowest price matters once the app scales, so it's worth learning early.
-- **If it scores 80% or more and the difference is too close to tell,** Haiku is the working choice for tagging, and the 500-book pilot checks it. On 20 books only a big difference, roughly 10 points or more, will show.
+- **If it scores 80% or more and the difference is too close to tell,** Haiku is the working choice for tagging, and the 500-book pilot checks it. On 20 books a true 10-point difference shows only about half the time, and 15 points usually.
 - Fitting words per book is shown next to the score, so a model can't look good by saying little.
 
-**His marks are kept as an answer sheet** (`evals/tags/answer-sheet-v1.json`). A later model that gives a book the same word is scored for free, and only its new words need marking, on a short page. That page also asks again about two words he has marked per book, unlabelled, to show he's marking as strictly as before. A mark holds only for the exact text and meaning he saw. Trying many models on the same 20 books flatters the winner a little, so the winner is confirmed on the 500-book pilot before it tags the full index.
+**His marks are kept as an answer sheet** (`evals/tags/answer-sheet-v1.json`). A later model that gives a book the same word is scored for free, and only its new words need marking, on a short page. That page also asks again about two words he has marked per book, unlabelled; if at least 3 in 4 of each kind don't get the same answer, the page isn't saved. A mark holds only for the exact text and meaning he saw. Trying many models on the same 20 books flatters the winner a little, so the winner is confirmed on the 500-book pilot before it tags the full index.
 
 ## The AI reviewer: a second opinion
 
 A stronger model that did none of the tagging (Opus) marks the same 20 pages after Grim has finished. It sees what he sees and isn't told whose word is whose. **It never counts towards Gate 1:** a Claude model grading Claude's tags can share its blind spots, and our pick judge graded too generously against real readers (3.22).
 
-It's worth having because Grim can't read 500 books by hand. It can be relied on for later checks, with his spot checks, only if all three hold:
+It's worth having because Grim can't read 500 books by hand. It can be relied on for later checks, with his spot checks, only if all three hold. If Grim turns away fewer than 8 real words, the answer is "can't tell":
 
 | Check | Bar | Why |
 |---|---|---|
-| Agreement with Grim beyond luck (Cohen's kappa) | At least 0.6 | The bar already used for the second judge (3.21) |
+| Agreement with Grim beyond luck (Cohen's kappa), planted words left out | At least 0.6, with at least 8 real words he turned away | The bar already used for the second judge (3.21). Planted words are easy, so counting them would flatter it |
 | Planted wrong words turned away | At least 3 in 4 | The same bar as Grim's |
-| Its score for the main model against his | Within 10 points | So it can't pass by being generous |
+| Its score for the main model against his | Within 10 points | So it isn't more generous or stricter overall |
 
 ## Limits
 

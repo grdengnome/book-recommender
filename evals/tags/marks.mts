@@ -2,7 +2,8 @@
 //   Save a finished review:  REVIEW=<answers> node --no-warnings --import ./tests/support/resolve.mts evals/tags/marks.mts
 //   Score another model:     RUN=<run> node --no-warnings --import ./tests/support/resolve.mts evals/tags/marks.mts
 //   Save the extra page:     RUN=<run> EXTRA=<answers> node ... evals/tags/marks.mts
-// Settings: PAGE, the reviewed page's name (default review-1). Scoring a model with new words writes
+// Settings: PAGE, the reviewed page's name (default review-1); RETAKE=1, a fresh extra page after one
+// that was marked differently (on both the scoring and the saving command). Scoring a model with new words writes
 // a short page with only those words, results/tags/extra-<run>.html.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -30,7 +31,8 @@ if (process.env.REVIEW) {
   console.log(`Saved: ${total()} marks on ${Object.keys(sheet.books).length} books in ${path.relative(process.cwd(), FILE)}.`);
 } else if (process.env.RUN) {
   const run = loadRun(process.env.RUN);
-  const name = `extra-${run.name}`;
+  const retake = process.env.RETAKE === "1";
+  const name = `extra-${run.name}${retake ? "-retake" : ""}`;
   const sources = path.join(OUT_DIR, `${name}-sources.json`);
   if (process.env.EXTRA) {
     const added = addExtra(sheet, readJson<ExtraKey>(sources, "score the run first"), readJson<ReviewAnswers>(process.env.EXTRA, "save the answers you copied into it"), sample);
@@ -42,13 +44,15 @@ if (process.env.REVIEW) {
   const s = scoreRun(sheet, run, sample);
   const fresh = s.unmarked.reduce((n, b) => n + b.tags.length, 0);
   for (const b of brokenRules(run, PLANTED)) console.log(`BROKEN: ${b}`);
-  if (!fresh) console.log(`${run.model} (run "${run.name}"): ${pct(s.tally.share)} of its words fit (${s.tally.yes} fit, ${s.tally.no} don't, ${s.tally.unsure} can't say) on ${s.books} books, ${s.perBook.toFixed(1)} words a book.`);
+  if (s.otherSetup) console.log("NOTE: this run used other instructions or settings than the ones you reviewed, so a difference may not be the model.");
+  if (!s.books) throw new Error(`You haven't marked any of the books in run "${run.name}" (${run.which})`);
+  if (!fresh) console.log(`${run.model} (run "${run.name}", ${run.which} books): ${pct(s.tally.share)} of its words fit (${s.tally.yes} fit, ${s.tally.no} don't, ${s.tally.unsure} can't say)${s.range ? `, likely range ${pct(s.range[0])} to ${pct(s.range[1])}` : ""}, on ${s.books} books; ${s.fitting.toFixed(1)} fitting words a book.`);
   else {
     // No part-score: the words already marked are the ones earlier models also gave, so they flatter it.
-    const { page, key } = buildExtra(name, sheet, run, sample, 1);
+    const { page, key } = buildExtra(name, sheet, run, sample, retake ? 2 : 1);
     if (existsSync(sources) && readJson<ExtraKey>(sources, "").sheet !== key.sheet) throw new Error(`${name} was already made with other words, so answers may exist for it. Tell Claude before deleting ${name}-sources.json.`);
     writeFile(sources, JSON.stringify(key, null, 1));
     writeFile(path.join(OUT_DIR, `${name}.html`), renderPage(readFileSync(path.join(here, "sheet-template.html"), "utf8"), page));
-    console.log(`${run.model} gave ${fresh} words you haven't marked, on ${s.unmarked.length} of ${s.books} books. Mark them in ${path.relative(process.cwd(), path.join(OUT_DIR, `${name}.html`))}, then run this again with EXTRA=<your answers>.`);
+    console.log(`${run.model} gave ${fresh} words you haven't marked, on ${s.unmarked.length} of ${s.books} books. Mark them in ${path.relative(process.cwd(), path.join(OUT_DIR, `${name}.html`))}, then run this again with EXTRA=<your answers>${retake ? " and RETAKE=1" : ""}.`);
   }
 } else throw new Error("Set REVIEW to save a review, or RUN to score a model");

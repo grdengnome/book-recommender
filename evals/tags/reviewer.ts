@@ -83,16 +83,20 @@ export async function reviewBook(book: PageBook, hooks: ReviewHooks = {}): Promi
   throw last ?? new Error("no usable review answer");
 }
 
-// How close its score for the main model must be to the owner's, so it can't pass by agreeing on
-// easy words while being more generous overall.
+// How close its score for the main model must be to the owner's.
 export const SCORE_GAP = 0.1;
+// Fewer real words turned away than this says too little about whether it spots wrong ones.
+export const MIN_REJECTED = 8;
 export interface ReviewerCheck {
-  // Agreement beyond luck (Cohen's kappa), with the second judge's pass mark of 0.6 (3.21).
+  // Agreement beyond luck (Cohen's kappa), with the second judge's pass mark of 0.6 (3.21). Only on
+  // words a model or Hardcover really gave: planted words are easy, and counting them would let a
+  // reviewer that approves everything else look like a match.
   agreement: Agreement;
   plantedCaught: number | null;
   mainShare: number | null;
   ownerShare: number | null;
   trusted: boolean;
+  tooFew: boolean;
   apart: Array<{ tag: string; times: number }>;
 }
 export function checkReviewer(key: SheetKey, owner: ReviewAnswers, ai: ReviewAnswers): ReviewerCheck {
@@ -100,16 +104,17 @@ export function checkReviewer(key: SheetKey, owner: ReviewAnswers, ai: ReviewAns
   const its = markedWords(key, ai);
   if (mine.unmarked || its.unmarked) throw new Error("Both reviews must be finished before they're compared");
   const other = new Map(its.rows.map((r) => [`${r.n}|${r.tag}`, r.mark]));
-  const both = mine.rows.map((r) => ({ n: r.n, tag: r.tag, mark: r.mark, its: other.get(`${r.n}|${r.tag}`)! })).filter((r) => r.mark !== "unsure" && r.its !== "unsure");
+  const both = mine.rows.filter((r) => !r.sources.includes("planted")).map((r) => ({ n: r.n, tag: r.tag, mark: r.mark, its: other.get(`${r.n}|${r.tag}`)! })).filter((r) => r.mark !== "unsure" && r.its !== "unsure");
   const agreement = agreementOf(key.books.filter((b) => !b.warmUp).map((b) => both.filter((r) => r.n === b.n).map((r): Pair => [r.mark === "yes", r.its === "yes"])));
   const share = (rows: typeof mine.rows, s: "ai" | "planted") => countOf(rows.filter((r) => r.sources.includes(s))).share;
   const planted = share(its.rows, "planted");
   const [ownerShare, mainShare] = [share(mine.rows, "ai"), share(its.rows, "ai")];
   const times = new Map<string, number>();
   for (const r of both) if (r.mark !== r.its) times.set(r.tag, (times.get(r.tag) ?? 0) + 1);
+  const tooFew = agreement.weakByMain < MIN_REJECTED;
   return {
-    agreement, ownerShare, mainShare, plantedCaught: planted === null ? null : 1 - planted,
-    trusted: agreement.passed === true && planted !== null && 1 - planted >= PLANTED_MARK && ownerShare !== null && mainShare !== null && Math.abs(ownerShare - mainShare) <= SCORE_GAP,
+    tooFew, agreement, ownerShare, mainShare, plantedCaught: planted === null ? null : 1 - planted,
+    trusted: !tooFew && agreement.passed === true && planted !== null && 1 - planted >= PLANTED_MARK && ownerShare !== null && mainShare !== null && Math.abs(ownerShare - mainShare) <= SCORE_GAP + 1e-9,
     apart: [...times].map(([tag, n]) => ({ tag, times: n })).sort((a, b) => b.times - a.times),
   };
 }

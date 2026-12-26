@@ -10,7 +10,7 @@ import { callFailed, StopScoringError } from "../judge/errors";
 import { pool } from "../judge/pool";
 import { beforePaidCall, recordPaidCall, scoringLimit, spendSummary } from "../judge/spend";
 import { OUT_DIR, readJson, safeName, writeFile } from "./files";
-import { markedWords, type ReviewAnswers } from "./report";
+import { scoreReview, type ReviewAnswers } from "./report";
 import { reviewBook, reviewRequest } from "./reviewer";
 import type { SheetKey, SheetPage } from "./sheet";
 
@@ -20,7 +20,8 @@ const name = safeName(process.env.PAGE ?? "review-1");
 const key = readJson<SheetKey>(path.join(OUT_DIR, `${name}-sources.json`), "make the review page first");
 const page = readJson<SheetPage>(path.join(OUT_DIR, `${name}-page.json`), "make the review page first");
 if (!process.env.REVIEW) throw new Error("REVIEW is the file with your finished answers: the AI reviewer goes second");
-const { unmarked } = markedWords(key, readJson<ReviewAnswers>(process.env.REVIEW, "save the answers you copied into it"));
+const { unmarked, status } = scoreReview(key, readJson<ReviewAnswers>(process.env.REVIEW, "save the answers you copied into it"), []);
+if (status === "doesn't count") throw new Error("That review doesn't count (see the report), so there's nothing to compare the AI reviewer with. Nothing was spent.");
 if (unmarked) throw new Error(`You still have ${unmarked} words to mark. The AI reviewer goes second, so it can't influence you.`);
 if (page.sheet !== key.sheet) throw new Error("The page and its sources don't match: make the page again");
 const models = [key.model, key.cheap?.model];
