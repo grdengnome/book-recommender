@@ -128,13 +128,13 @@ The plan's steps, with the kit in `evals/readers/`. Each command runs from the r
 Can AI tag books in our own words well enough to build the index on? The plan and pass mark are in [`docs/quality/tag-vocabulary-plan.md`](../docs/quality/tag-vocabulary-plan.md); the code is in `tags/`. Records, runs and pages go to `results/tags/` (gitignored, since descriptions are other people's text). Every command starts with `node --no-warnings --env-file=.env.local --import ./tests/support/resolve.mts`, shown as `NODE` here; settings go in front.
 
 1. **Collect the books (free, about 5 minutes):** `NODE evals/tags/collect.mts`. Commit `evals/tags/sample-v1.json`, the list of which books. The draw happens once.
-2. **The answer key (free), before any tagging:** `KIND=key NODE evals/tags/make-sheet.mts`, then open `results/tags/answer-key.html`.
+2. **The answer key (free), before any tagging:** `KIND=key NODE evals/tags/make-sheet.mts`, then open `results/tags/answer-key.html`. Done Dec 26: his answers are in `tags/answer-key-v1.json`. Never tune the instructions on them.
 3. **Practice (paid):** `RUN=practice SMOKE=2 NODE evals/tags/run.mts`, then without `SMOKE`. Tune the instructions on these books only, and bump `TAGGER_VERSION` with each change. Then ask twice: `RUN=practice-2`, and compare with `RUN=practice REPEAT=practice-2 NODE evals/tags/report.mts`.
 4. **The trial (paid), once the instructions are settled:** `RUN=main BOOKS=test`, `RUN=repeat BOOKS=test`, `RUN=shown BOOKS=test NAMES=shown`, and `RUN=cheap BOOKS=test AI_SLOT_BOOK_TAGGING=claude-haiku-5-5`, each before `NODE evals/tags/run.mts`.
 5. **The blind review (free):** `KIND=review RUN=main CHEAP=cheap NODE evals/tags/make-sheet.mts`, then open `results/tags/review-1.html`. Don't open `review-1-sources.json` first.
 6. **The AI reviewer (paid, about $0.25), only after the review is finished:** `REVIEW=<file> NODE evals/tags/review-ai.mts`.
 7. **Save the marks (free):** `REVIEW=<file> NODE evals/tags/marks.mts`, and commit `evals/tags/answer-sheet-v1.json`.
-8. **The report (free):** `RUN=main REVIEW=<file> ANSWER_KEY=<file> NODE evals/tags/report.mts`, with the answers copied from each page saved in those files.
+8. **The report (free):** `RUN=main REVIEW=<file> ANSWER_KEY=evals/tags/answer-key-v1.json NODE evals/tags/report.mts`, with the review answers copied from the page saved in that file.
 
 **Trying another model later:** tag the same books with it (step 4 with a new `RUN`), then `RUN=<name> NODE evals/tags/marks.mts`. If it gave words Grim hasn't marked, that writes a short page with only those; finish with `EXTRA=<file>` added. If it says the page was marked differently, use `RETAKE=1` for a fresh one.
 

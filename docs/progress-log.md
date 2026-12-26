@@ -1525,4 +1525,6 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **His marks are kept.** Any later model, open-weight ones included, is scored against them, and he only marks its new words.
 - **A stronger AI reviewer marks the same books after him.** It never decides Gate 1. If it matches him closely, it can check the 500-book pilot.
 
-**Next:** unchanged from Dec 22: collect the 80 books and fill in the answer key, then merge, then the paid runs.
+- **Grim's answer key is done** (`evals/tags/answer-key-v1.json`): 9 of 10 books, one skipped, saved before any AI tagging. He found the limit of five moods tight on some books; look at it after Gate 1.
+
+**Next:** collect the 80 books, then merge, then the paid runs.

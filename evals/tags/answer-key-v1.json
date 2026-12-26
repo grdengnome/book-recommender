@@ -1,0 +1,155 @@
+{
+ "about": "The owner's own tags for the books in answer-key-books.json (numbered in that order), written Dec 26, 2026, before any AI tagging. His test labels, not a reader's data. Never used to tune the tagger's instructions; don't edit.",
+ "sheet": "answer-key",
+ "books": {
+  "1": {
+   "moods": [
+    "thrilling",
+    "sinister",
+    "dark",
+    "epic",
+    "adventurous"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "both",
+    "style": "witty",
+    "ideas": "escape",
+    "ending": "open"
+   }
+  },
+  "2": {
+   "moods": [
+    "contemplative",
+    "melancholy",
+    "eye-opening",
+    "informative",
+    "sobering"
+   ],
+   "traits": {
+    "pace": "steady",
+    "focus": "people",
+    "style": "can't tell",
+    "ideas": "think",
+    "ending": "bittersweet"
+   }
+  },
+  "3": {
+   "moods": [
+    "dark",
+    "bleak",
+    "brutal",
+    "informative",
+    "frightening"
+   ],
+   "traits": {
+    "pace": "slow",
+    "focus": "plot",
+    "style": "lush",
+    "ideas": "think",
+    "ending": "bittersweet"
+   }
+  },
+  "4": {
+   "moods": [
+    "wry",
+    "contemplative",
+    "quiet",
+    "yearning",
+    "cozy"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "both",
+    "style": "witty",
+    "ideas": "both",
+    "ending": "gut-punch"
+   }
+  },
+  "5": {
+   "moods": [
+    "funny",
+    "fun",
+    "tense",
+    "adventurous",
+    "raw"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "both",
+    "style": "witty",
+    "ideas": "escape",
+    "ending": "happy"
+   }
+  },
+  "6": {
+   "moods": [
+    "eye-opening",
+    "curious",
+    "adventurous",
+    "exuberant",
+    "inspiring"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "both",
+    "style": "lush",
+    "ideas": "escape",
+    "ending": "happy"
+   }
+  },
+  "7": {
+   "moods": [
+    "bleak",
+    "gritty",
+    "adventurous",
+    "claustrophobic",
+    "restless"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "plot",
+    "style": "spare",
+    "ideas": "can't tell",
+    "ending": "bittersweet"
+   }
+  },
+  "8": {
+   "moods": [],
+   "traits": {},
+   "skip": true
+  },
+  "9": {
+   "moods": [
+    "eye-opening",
+    "informative",
+    "curious",
+    "provocative",
+    "raw"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "people",
+    "style": "spare",
+    "ideas": "both",
+    "ending": "can't tell"
+   }
+  },
+  "10": {
+   "moods": [
+    "informative",
+    "sobering",
+    "dark",
+    "eerie",
+    "thrilling"
+   ],
+   "traits": {
+    "pace": "page-turner",
+    "focus": "both",
+    "style": "can't tell",
+    "ideas": "think",
+    "ending": "bittersweet"
+   }
+  }
+ }
+}
