@@ -46,6 +46,12 @@ export const AI_SLOTS: Record<AiJob, AiSlot> = {
     envOverride: "AI_SLOT_DESCRIPTION_CHECK",
     purpose: "Checks flagged picks' card text against catalog facts (lib/engine/verify/checkPickDescriptions.ts)",
   },
+  // Build-time job (decision 6.31): run once per book when the index is built, never for a reader.
+  bookTagging: {
+    model: "claude-sonnet-5",
+    envOverride: "AI_SLOT_BOOK_TAGGING",
+    purpose: "Tags a book from its catalog record with our own vocabulary, plus a short summary (lib/tags/tagBook.ts)",
+  },
   // Eval jobs (decision 3.8). The judge is a stronger model than the one choosing the picks, so
   // the engine isn't grading itself; the second judge cross-checks a sample.
   evalJudge: {
@@ -62,5 +68,10 @@ export const AI_SLOTS: Record<AiJob, AiSlot> = {
     model: "claude-sonnet-5",
     envOverride: "AI_SLOT_EVAL_BASELINE",
     purpose: "Plain 'recommend 3 books' with no catalogs, the baseline the engine must beat (evals/judge/baseline.ts)",
+  },
+  evalTagReviewer: {
+    model: "claude-opus-5-5",
+    envOverride: "AI_SLOT_EVAL_TAG_REVIEWER",
+    purpose: "Marks the tag trial's blind review as a second opinion: a stronger model than the taggers (evals/tags/reviewer.ts)",
   },
 };

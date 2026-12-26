@@ -1,0 +1,25 @@
+{
+ "about": "Books taken out of the drawn sample before any tagging, with the reason (plan: docs/quality/tag-vocabulary-plan.md). collect.mts swaps each for one of the same kind and keeps the rest. Reasons are about the kind of book, never its tags.",
+ "books": [
+  {
+   "id": 1817542,
+   "title": "A Parade of Horribles",
+   "why": "Dungeon Crawler Carl book 8: the owner hasn't read it and asked for books 4 to 8 to stay out"
+  },
+  {
+   "id": 1687587,
+   "title": "The Flavor Thesaurus",
+   "why": "a cookbook: reference works are outside the starter set (6.28)"
+  },
+  {
+   "id": 286068,
+   "title": "Raising a Sensory Smart Child",
+   "why": "a parenting handbook: reference works are outside the starter set (6.28)"
+  },
+  {
+   "id": 2829918,
+   "title": "Star Thrust",
+   "why": "by an author of explicit adult fiction: outside the starter set (6.28)"
+  }
+ ]
+}

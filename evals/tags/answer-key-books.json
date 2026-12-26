@@ -1,0 +1,15 @@
+{
+  "about": "Books the owner knows well (Dec 22, 2026). He tags these himself before the AI does. Dungeon Crawler Carl stands for books 1 to 3.",
+  "books": [
+    { "title": "Dungeon Crawler Carl", "author": "Matt Dinniman" },
+    { "title": "Everything Is Tuberculosis", "author": "John Green" },
+    { "title": "Stalingrad: The Fateful Siege", "author": "Antony Beevor" },
+    { "title": "Stoner", "author": "John Williams" },
+    { "title": "Project Hail Mary", "author": "Andy Weir" },
+    { "title": "The Uncool: A Memoir", "author": "Cameron Crowe" },
+    { "title": "The Wager: A Tale of Shipwreck, Mutiny and Murder", "author": "David Grann" },
+    { "title": "Co-Intelligence: Living and Working with AI", "author": "Ethan Mollick" },
+    { "title": "The Gods of New York: Egotists, Idealists, Opportunists", "author": "Jonathan Mahler" },
+    { "title": "Midnight on the Potomac: The Last Year of the Civil War", "author": "Scott Ellsworth" }
+  ]
+}

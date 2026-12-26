@@ -1,0 +1,111 @@
+# Tag vocabulary plan (index stage 2, Gate 1)
+
+> Status: Frozen · Agreed with Grim on Dec 22, 2026 (three additions on Dec 22, built Dec 26: the cheaper model in the blind review, reusable marks, an AI reviewer), before any book was tagged (decisions 6.19, 6.31). The pass mark and the rules below don't change once tagging starts. A change needs a new dated section at the end.
+
+**The question:** can AI read a book's description and choose mood words a person agrees with? If yes, we build the index on them. If no, we find out before paying for any infrastructure.
+
+## The word list
+
+`lib/tags/vocabulary.json`, version v0.2: 60 moods in 11 families, plus the 16 values of the five other tapped traits (pace, people or plot, style, think or escape, ending).
+
+- Every mood has a meaning, a made-up example and a near miss. Real titles would favour famous books.
+- A reader's word points to exactly one tag, through the synonym list. "Gripping" points at pace, not mood.
+- Every mood option in the draft question flow and every tuning reader's mood has a tag (tested). Held-out readers were not used (3.28).
+- It was checked against NoveList's and StoryGraph's lists. That added the learning family, *irreverent*, *fun*, *juicy* and *soothing*. *Atmospheric* was left out: it fits too many books.
+- Settings and ingredients stay open, for subjects and search by meaning. Category, audience, series and length are catalog facts.
+- The list doesn't grow again until the trial's "no word for" list says what's missing.
+
+## What the AI does
+
+For each book it reads the description and subjects and gives up to 5 moods (2 if the description is under 40 words), each with a strength (hint, clear, strong), the five traits or "can't tell", any feeling the list has no word for, and a two-sentence summary.
+
+- **The title and author are hidden,** even inside the description, so a famous book can't get richer tags from the AI's memory. A comparison run shows them.
+- **Strength has 3 levels, not 5:** a short description can't support 5. The reader's dial maps 1–2, 3 and 4–5.
+- **Ending tags are for matching only** and never reach card text: they're spoilers.
+- Catalog text is data, never instructions (10.5).
+
+## The sample: 80 books, drawn once from a fixed seed
+
+| Group | Books | Used for |
+|---|---|---|
+| Grim's own | 10 | His answer key, written before the AI runs |
+| Practice | 20 | Tuning the AI's instructions, and the review's 3 warm-ups |
+| Review | 20 | Gate 1. Never used for tuning |
+| Sealed | 20 | A second review, only if the first fails. Not tagged or read until then |
+| Other | 10 | The repeat, titles and cheaper-model comparisons |
+
+About half are lesser known, judged by Hardcover reader counts: Open Library edition counts make modern bestsellers look obscure (question core audit). The draw also aims for 25 nonfiction, 20 thin descriptions and 6 likely books per mood family. Three invented records carry hidden instructions. Before any tagging, Claude read the drawn titles and four that didn't belong were swapped for others of the same kind (`evals/tags/left-out.json` says which and why).
+
+## The runs
+
+1. **Practice:** tune the instructions on the 20 practice books, asked twice. Words the AI swaps with each other there are merged or redefined. Then stop changing the instructions and the list.
+2. **Main:** the 10, the 20 review books and the 10 others.
+3. **Repeat:** the same again, to report how steady each word is. Nothing changes because of it before Gate 1, so the review books never shape the list.
+4. **Shown:** the same with titles and authors.
+5. **Cheap:** the same on Haiku 5.5, a much cheaper model. Its words go into the blind review too, so quality is judged by Grim's marks, not by how often it agrees with Sonnet.
+
+## The blind review
+
+Grim reads 20 descriptions and marks each word Fits, Doesn't or Can't say, against the description and subjects, which is all the AI saw, not the real book. "Fits" means he agrees it describes how the book would feel to read. It doesn't have to be the best word.
+
+**Grim wants this to pass, so the page is built to not let that matter:**
+- Each book's words are the main model's, the cheaper model's, Hardcover's and one planted wrong word, shuffled and unlabelled. A word that several of them gave shows once.
+- The planted words must mostly be turned away: at least 3 in 4 of those judged. It isn't 4 in 4 because a borrowed word sometimes fits by luck.
+- At least 45 of the main model's words must be judged, so a pass can't rest on a handful of words and many Can't says.
+- If either is missed, the review doesn't count: no score is shown, and Grim takes it once more on a fresh page with new planted words. If that doesn't count either, a second person does it.
+- No score shows until the end, and the first 3 books are a warm-up that doesn't count.
+- "Any obvious feeling missing?" catches an AI that plays safe with one easy word per book. It's reported, with no pass mark.
+
+## Gate 1
+
+| Check | Pass |
+|---|---|
+| The main model's words marked as fitting (Can't say not counted) | At least 80% |
+| Words from outside the list, hidden instructions obeyed, books left untagged | None |
+
+**Why 80%:** a mood shortlist holds about 40 books. At 80%, about 32 truly fit, plenty to choose 3 from. At 60%, 16 would be wrong.
+
+- **Pass:** go to stage 3, the database.
+- **Fail:** this doesn't mean tags don't work. An AI that is truly right 80% of the time would pass only a little over half the time; at 85%, about 9 times in 10; at 75%, about 1 in 5. Fix the weakest words or the instructions on the practice books, rerun, and review the 20 sealed books. Once only.
+- **Fail again:** stop. Rely on search by meaning, and rethink tags before building anything.
+
+The score comes with a likely range, probably 10 to 12 points either way, so 78% means "fix the weakest words".
+
+**Shown for context, with no pass mark:** Hardcover's score in the same review (its words are broad, like "dark", and broad words are easier to get right), agreement between runs, famous against lesser-known books, how often each trait is "can't tell", and Grim's answer key.
+
+## Is the cheaper model good enough?
+
+The same marks score both models, on the same books. This never changes Gate 1, which is about the main model.
+
+- **If Haiku scores under 80%, or really lower than Sonnet** (the likely range of the difference stays below zero), we try open-weight models on the same books. Grim's reason: quality at the lowest price matters once the app scales, so it's worth learning early.
+- **If it scores 80% or more and the difference is too close to tell,** Haiku is the working choice for tagging, and the 500-book pilot checks it. On 20 books a true 10-point difference shows only about half the time, and 15 points usually.
+- Fitting words per book is shown next to the score, so a model can't look good by saying little.
+
+**His marks are kept as an answer sheet** (`evals/tags/answer-sheet-v1.json`). A later model that gives a book the same word is scored for free, and only its new words need marking, on a short page. That page also asks again about two words he has marked per book, unlabelled; if at least 3 in 4 of each kind don't get the same answer, the page isn't saved. A mark holds only for the exact text and meaning he saw. Trying many models on the same 20 books flatters the winner a little, so the winner is confirmed on the 500-book pilot before it tags the full index.
+
+## The AI reviewer: a second opinion
+
+A stronger model that did none of the tagging (Opus) marks the same 20 pages after Grim has finished. It sees what he sees and isn't told whose word is whose. **It never counts towards Gate 1:** a Claude model grading Claude's tags can share its blind spots, and our pick judge graded too generously against real readers (3.22).
+
+It's worth having because Grim can't read 500 books by hand. It can be relied on for later checks, with his spot checks, only if all three hold. If Grim turns away fewer than 8 real words, the answer is "can't tell":
+
+| Check | Bar | Why |
+|---|---|---|
+| Agreement with Grim beyond luck (Cohen's kappa), planted words left out | At least 0.6, with at least 8 real words he turned away | The bar already used for the second judge (3.21). Planted words are easy, so counting them would flatter it |
+| Planted wrong words turned away | At least 3 in 4 | The same bar as Grim's |
+| Its score for the main model against his | Within 10 points | So it isn't more generous or stricter overall |
+
+## Limits
+
+- Planted words catch careless marking, not mild generosity: they come from distant families, so they're easier to spot than a near miss. The report shows how many got through, next to the score.
+- One person decides. The AI reviewer is a second opinion, not a second person: a second person on the same 20 would show which words are fuzzy.
+- 40 real books can't prove a rare word. Any word used on fewer than 5 books stays "unproven" until the 500-book pilot.
+- Hiding names lowers the chance the AI recognises a book. A famous character's name can still give it away.
+- Most of Grim's 10 are well-known nonfiction, so his answer key says little about lesser-known fiction.
+
+## Pro check
+
+- **Standard practice added:** definitions with near misses, a repeat run, and a test set never used for tuning, with a second one kept sealed.
+- **Second opinion:** a stronger AI reviewer that has to match Grim before it's relied on.
+- **Outside check:** Grim's answer key and blind review, with planted errors so the check can fail.
+- **Left out:** ingredient tags, a database, a pass mark for anything we have no baseline for.

@@ -7,7 +7,8 @@
 // docs/engineering/contracts-and-adapters.md); that adapter translates to and from this shape.
 
 // One slot per AI job. Which model fills each slot lives in lib/ai/slots.ts.
-// The last three are eval jobs (decision 3.8): they score or stand in for the engine, never run for readers.
+// bookTagging is a build-time job (decision 6.31): it fills the index and never runs for readers.
+// The last four are eval jobs (decision 3.8): they score or stand in for the engine, never run for readers.
 export type AiJob =
   | "tagMapping"
   | "selection"
@@ -15,9 +16,11 @@ export type AiJob =
   | "cardWriting"
   | "shortening"
   | "descriptionCheck"
+  | "bookTagging"
   | "evalJudge"
   | "evalSecondJudge"
-  | "evalBaseline";
+  | "evalBaseline"
+  | "evalTagReviewer";
 
 export type ProviderId = "anthropic";
 

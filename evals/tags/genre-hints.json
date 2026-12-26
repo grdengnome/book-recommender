@@ -1,0 +1,33 @@
+{
+  "about": "Which mood families a book of each genre is likely to suit. Used only to spread the trial's sample across families (evals/tags/pick.ts); never shown to the tagger.",
+  "genres": {
+    "romance": "Love and desire",
+    "erotica": "Love and desire",
+    "horror": "Unease",
+    "ghost": "Unease",
+    "gothic": "Unease",
+    "thriller": "Suspense",
+    "mystery": "Suspense",
+    "crime": "Dark",
+    "noir": "Dark",
+    "true crime": "Dark",
+    "war": "Dark",
+    "humor": "Humour and play",
+    "humour": "Humour and play",
+    "comedy": "Humour and play",
+    "satire": "Humour and play",
+    "fantasy": "Big and wild",
+    "adventure": "Big and wild",
+    "science fiction": "Mind and edge",
+    "magical realism": "Mind and edge",
+    "history": "Learning and insight",
+    "science": "Learning and insight",
+    "biography": "Learning and insight",
+    "nature": "Learning and insight",
+    "memoir": "Strong feeling",
+    "literary": "Quiet and inward",
+    "family life": "Quiet and inward",
+    "women's fiction": "Comfort and warmth",
+    "cozy": "Comfort and warmth"
+  }
+}

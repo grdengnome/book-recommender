@@ -1504,3 +1504,28 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Limits, unchanged:** the readers are made up, and Claude helped write them while also working on the engine. The friend test is the real answer.
 
 **Next:** index build stage 2, the tag vocabulary: tried on 50 to 100 sample books with no database, up to Gate 1 ("are tags worth it?").
+
+## December 22, 2026 — Index stage 2: the tag vocabulary and its trial are built
+
+**Conclusion:** the free part of stage 2 is done; no eval spend. The first shared word list exists (60 moods in 11 families), with the AI's tagging instructions, an 80-book trial, and two review pages for Grim. Gate 1's pass mark was agreed first: at least 80% of the AI's moods fit in his blind review ([plan](./quality/tag-vocabulary-plan.md), decision 6.31).
+- **The list changed twice in review:** Grim asked for "informative or eye-opening", which exposed a list built for fiction. A check against librarians' lists added a learning family, then *fun*, *juicy* and *soothing*.
+- **Guards against fooling ourselves:** titles hidden from the AI, separate practice, review and sealed books, planted wrong words, and no score until the end.
+- **The pages save as he goes,** so he can stop and carry on later, or move to another device with a backup.
+- **Not yet proven:** the catalog collection was tested with stand-ins only, since this workspace can't reach Hardcover or Open Library.
+
+**Next:**
+1. Grim merges, collects the 80 books (free) and fills in his answer key.
+2. A smoke test, then the practice books, tuning the instructions there only.
+3. The main, repeat, shown and cheaper-model runs, then Grim's blind review and Gate 1.
+
+## December 26, 2026 — Index stage 2: a fair test for cheaper models, and a second opinion
+
+**Conclusion:** three additions to the tag trial, agreed Dec 22 before anything was tagged; no eval spend. Gate 1 and its 80% are unchanged.
+- **The cheaper model is judged by Grim, not by Sonnet.** Its words now sit in his blind review. Before, the trial only measured how often the two models agreed, which isn't quality.
+- **His marks are kept.** Any later model, open-weight ones included, is scored against them, and he only marks its new words.
+- **A stronger AI reviewer marks the same books after him.** It never decides Gate 1. If it matches him closely, it can check the 500-book pilot.
+
+- **Grim's answer key is done** (`evals/tags/answer-key-v1.json`): 9 of 10 books, one skipped, saved before any AI tagging. He found the limit of five moods tight on some books; look at it after Gate 1.
+- **The 80 books are collected,** and the first real run of the catalog script worked. Reading the titles caught four that didn't belong, one of them a book Grim had asked to keep out, so they're swapped before anything is tagged.
+
+**Next:** merge, then the paid runs.
