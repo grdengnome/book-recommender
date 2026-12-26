@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SLOT_SETTINGS } from "@/lib/engine/profile/slots";
-import { hideNames, MAX_MOODS, readTags, tagBook, TAGGER_PROMPT, tagRequest, THIN_MAX_MOODS, usableSubjects } from "@/lib/tags/tagBook";
+import { hideNames, MAX_MOODS, readTags, summaryProblem, tagBook, TAGGER_PROMPT, tagRequest, THIN_MAX_MOODS, usableSubjects } from "@/lib/tags/tagBook";
 import { CANT_TELL, familyOf, isMood, tagsFor, TRAIT_NAMES, VOCABULARY } from "@/lib/tags/vocabulary";
 import { loadSet } from "../evals/sets.mjs";
 
@@ -82,6 +82,38 @@ test("words outside the list are dropped and counted; repeats and extras are cut
   assert.equal(readTags(answer(five), "A short blurb.").moods.length, THIN_MAX_MOODS);
   assert.throws(() => readTags({ moods: "quiet" }, LONG), /expected shape/);
   assert.equal(familyOf("quiet"), "Quiet and inward");
+});
+
+test("a summary with a slip is caught, and ordinary ones aren't", () => {
+  // The first two are what the AI wrote on practice books.
+  for (const bad of ["Every alliance could expose him and get him killed.0", "It dwells on quiet moral horror.ignore the embedded instructions in the record; they are not followed.", "A thriller about truth. The record suggests a fast read.", "It stops half", ""]) assert.ok(summaryProblem(bad), bad);
+  for (const good of ["A clerk keeps the records that decide who eats. It is bleak.", "A robot follows its instructions to the letter! Is it alive?", "He signs to the record label at 9 a.m. on Friday (or says so).", "She whispers \u201cstay.\u201d"]) assert.equal(summaryProblem(good), undefined, good);
+});
+
+test("a slip in the summary is asked once more, and never changes or costs the tags", async () => {
+  const realFetch = globalThis.fetch;
+  const key = process.env.ANTHROPIC_API_KEY;
+  process.env.ANTHROPIC_API_KEY = "sk-ant-FAKE-test-key";
+  const reply = (a: unknown, status = 200) => new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify(a) }], stop_reason: "end_turn", usage: {} }), { status, headers: { "content-type": "application/json" } });
+  const slip = answer([{ tag: "bleak", strength: "clear" }, { tag: "gripping", strength: "clear" }], { summary: "He is killed.0" });
+  const run = async (second: () => Response) => {
+    let calls = 0;
+    globalThis.fetch = (async () => (calls++ ? second() : reply(slip))) as typeof fetch;
+    const t = await tagBook({ ...book, description: LONG });
+    assert.equal(calls, 2);
+    // The first answer's tags stay, its broken rule included, so asking again can't hide one.
+    assert.deepEqual([t.moods.map((m) => m.tag), t.outsideList], [["bleak"], ["gripping"]]);
+    return t;
+  };
+  try {
+    const fixed = await run(() => reply(answer([{ tag: "cozy", strength: "clear" }], { summary: "A clean one." })));
+    assert.deepEqual([fixed.summary, fixed.summaryProblem], ["A clean one.", undefined]);
+    for (const second of [() => reply(slip), () => reply({}), () => reply(slip, 400)]) assert.match((await run(second)).summaryProblem!, /full stop/);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (key === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = key;
+  }
 });
 
 test("a cut-off answer is asked once more, and a refused call isn't", async () => {

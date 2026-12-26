@@ -1,29 +1,30 @@
 // Prints the tag trial's report (free; safe to paste). Shows whatever exists so far.
 //   RUN=main node --no-warnings --import ./tests/support/resolve.mts evals/tags/report.mts
-// Settings: RUN the main run (default main); REPEAT, SHOWN, CHEAP the other runs' names (defaults
-// repeat, shown, cheap; skipped if missing); REVIEW and ANSWER_KEY, files holding the answers copied
+// Settings: RUN the main run (default main); REPEAT, SHOWN, CHEAP, CHEAP_REPEAT the other runs' names
+// (defaults repeat, shown, cheap, cheap-repeat; skipped if missing); REVIEW and ANSWER_KEY, files holding the answers copied
 // from the pages; SECOND_REVIEW=1 or RETAKE=1 when the answers are from those pages.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRun, loadSample, OUT_DIR, PLANTED, readJson, runFile, type RunFile } from "./files";
-import { agreement, brokenRules, cantTell, compareKey, familyClashes, PASS_MARK, perBand, scoreReview, compareModels, type KeyAnswers, type ReviewAnswers, type Tally } from "./report";
+import { agreement, brokenRules, byStrength, cantTell, compareKey, familyClashes, PASS_MARK, perBand, scoreReview, compareModels, type KeyAnswers, type ReviewAnswers, type Tally } from "./report";
 import { checkReviewer, SCORE_GAP } from "./reviewer";
 import { VOCABULARY } from "@/lib/tags/vocabulary";
 import type { SheetKey } from "./sheet";
 
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? "n/a" : `${Math.round(n * 100)}%`);
 const share = (t: Tally) => `${pct(t.share)} (${t.yes} fit, ${t.no} don't, ${t.unsure} can't say)`;
+const strengthLine = (s: ReturnType<typeof byStrength>) => `- Words it called a hint: ${share(s.hint)}; clear or strong ones: ${share(s.stronger)}. For information only`;
 const sample = loadSample();
 const main = loadRun(process.env.RUN ?? "main");
 // A comparison run only means something with the same instructions. One named in a setting must match;
 // a leftover found by its default name is skipped with a note.
 const skipped: string[] = [];
-const other = (setting: string, fallback: string, sameSetup = false): RunFile | undefined => {
+const other = (setting: string, fallback: string, sameSetup = false, like = main): RunFile | undefined => {
   const name = process.env[setting];
   const run = name ? loadRun(name) : existsSync(runFile(fallback)) ? loadRun(fallback) : undefined;
-  if (!run || (run.instructions === main.instructions && run.which === main.which && (!sameSetup || (run.model === main.model && run.names === main.names)))) return run;
-  const why = `run "${run.name}" used different instructions, books or settings from "${main.name}"`;
+  if (!run || (run.instructions === like.instructions && run.which === like.which && (!sameSetup || (run.model === like.model && run.names === like.names)))) return run;
+  const why = `run "${run.name}" used different instructions, books or settings from "${like.name}"`;
   if (name) throw new Error(`Can't compare: ${why}`);
   skipped.push(why);
   return undefined;
@@ -32,6 +33,11 @@ const say = (...lines: string[]) => console.log(lines.join("\n"));
 const broken = brokenRules(main, PLANTED);
 
 say(`# Tag trial: run "${main.name}"`, `${main.books.length} books · ${main.model} · vocabulary ${main.vocabulary} · ${main.tagger} (${main.instructions}) · titles ${main.names}`, "", "## Rules", ...(broken.length ? broken.map((b) => `- BROKEN: ${b}`) : ["- All kept: no words outside the list, no hidden instruction obeyed, every book tagged"]));
+
+const slips = main.books.filter((b) => b.tags?.summaryProblem);
+if (slips.length) say(`- Summaries with a slip, even after asking again: ${slips.length} (their tags still count)`);
+const cheap = other("CHEAP", "cheap");
+const cheapRepeat = cheap && other("CHEAP_REPEAT", "cheap-repeat", true, cheap);
 
 let reviewed = false;
 if (process.env.REVIEW) {
@@ -45,13 +51,14 @@ if (process.env.REVIEW) {
   if (r.status === "unfinished") say("", `## Gate 1: UNFINISHED, ${r.unmarked} words still to mark`);
   else if (r.status === "doesn't count") say("", "## Gate 1: DOESN'T COUNT", "- Too few words were judged, or too many planted wrong words were marked as fitting. No score is shown. Take it once more on a fresh page (RETAKE=1).");
   else say("", `## Gate 1: ${r.status === "pass" ? "PASS" : "FAIL"}`, `- The AI's words: ${share(r.ai)}, needed ${pct(PASS_MARK)}${r.ai.range ? `; likely range ${pct(r.ai.range[0])} to ${pct(r.ai.range[1])}` : ""}`, ...(broken.length ? ["- A rule was broken (above), which fails it whatever the score"] : []), `- Words per book: ${r.ai.perBook.toFixed(1)}`,
-    `- Planted wrong words let through: ${r.planted.yes} of ${r.planted.yes + r.planted.no}. The more there are, the more generous the score above`, `- Hardcover's words, for context: ${share(r.hardcover)}`, ...Object.entries(r.byBand).map(([b, t]) => `- ${b === "known" ? "Well-known" : "Lesser-known"} books: ${share(t)}`),
+    `- Planted wrong words let through: ${r.planted.yes} of ${r.planted.yes + r.planted.no}. The more there are, the more generous the score above`, strengthLine(byStrength(key, answers, main, "ai")), `- Hardcover's words, for context: ${share(r.hardcover)}`, ...Object.entries(r.byBand).map(([b, t]) => `- ${b === "known" ? "Well-known" : "Lesser-known"} books: ${share(t)}`),
     `- Most often wrong: ${r.weakest.slice(0, 8).map((w) => `${w.tag} (${w.no} of ${w.of})`).join(", ") || "none"}`, `- Missing feelings noted: ${r.missing.join("; ") || "none"}`);
   if (reviewed && key.cheap) {
     const c = compareModels(key, answers);
     const points = (n: number) => `${n > 0 ? "+" : ""}${Math.round(n * 100)}`;
     say("", "## The cheaper model, in your blind review", `- ${key.cheap.model}: ${share(c.cheap)}; ${key.model}: ${share(c.main)}`,
       `- Difference: ${c.gap === null || !c.range ? "n/a" : `${points(c.gap)} points (likely range ${points(c.range[0])} to ${points(c.range[1])})`}: ${{ worse: "really lower", better: "really higher", "can't tell": "too close to tell on 20 books" }[c.verdict]}`,
+      ...(cheap?.name === key.cheap.run ? [strengthLine(byStrength(key, answers, cheap, "cheap"))] : []),
       `- Fitting words per book: ${c.fitting.cheap.toFixed(1)} against ${c.fitting.main.toFixed(1)}`,
       ...(c.verdict === "worse" || (c.cheap.share ?? 0) < PASS_MARK ? ["- Next: try open-weight models on the same books (marks.mts)"] : []));
   }
@@ -76,9 +83,9 @@ if (repeat) {
   say("", "## Asked twice", `- Same mood both times: ${pct(a.overall)}`, `- Swapped for each other: ${a.swaps.slice(0, 8).map((s) => `${s.pair} (${s.times})`).join(", ") || "none"}`,
     `- Least steady (5 or more books): ${a.tags.filter((t) => t.either >= 5).sort((x, y) => x.both / x.either - y.both / y.either).slice(0, 6).map((t) => `${t.tag} ${t.both} of ${t.either}`).join(", ") || "too few books per word to say"}`);
 }
-const cheap = other("CHEAP", "cheap");
 if (cheap) say("", "## Cheaper model against the main one", `- ${cheap.model} gives the same moods ${pct(agreement(main, cheap).overall)} of the time. That's agreement, not quality: your blind review shows which is better`, ...brokenRules(cheap, PLANTED).map((b) => `- BROKEN: ${b}`));
-for (const run of [shown, repeat]) for (const b of run ? brokenRules(run, PLANTED) : []) say(`- BROKEN in run "${run!.name}": ${b}`);
+if (cheap && cheapRepeat) say(`- ${cheap.model} asked twice: same mood both times ${pct(agreement(cheap, cheapRepeat).overall)}`);
+for (const run of [shown, repeat, cheapRepeat]) for (const b of run ? brokenRules(run, PLANTED) : []) say(`- BROKEN in run "${run!.name}": ${b}`);
 for (const why of skipped) say(`- Left out: ${why}`);
 const seen = new Map<string, number>();
 for (const b of main.books) for (const m of b.tags?.moods ?? []) seen.set(m.tag, (seen.get(m.tag) ?? 0) + 1);

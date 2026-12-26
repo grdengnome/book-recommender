@@ -67,6 +67,14 @@ export function markedWords(key: SheetKey, answers: ReviewAnswers): { rows: Row[
   return { rows, unmarked: all.length - rows.length };
 }
 
+// One model's words by how strongly it said them, from the owner's marks. For information: Gate 1
+// counts every word alike. The page itself never shows strengths.
+export function byStrength(key: SheetKey, answers: ReviewAnswers, run: RunFile, source: "ai" | "cheap"): { hint: Tally; stronger: Tally } {
+  const rows = markedWords(key, answers).rows.filter((r) => r.sources.includes(source));
+  const strength = (r: Row) => run.books.find((b) => b.id === key.books.find((k) => k.n === r.n)!.id)?.tags?.moods.find((m) => m.tag === r.tag)?.strength;
+  return { hint: countOf(rows.filter((r) => strength(r) === "hint")), stronger: countOf(rows.filter((r) => { const s = strength(r); return s === "clear" || s === "strong"; })) };
+}
+
 export interface ModelComparison {
   main: Tally;
   cheap: Tally;
