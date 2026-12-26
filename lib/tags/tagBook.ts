@@ -41,7 +41,7 @@ export interface BookTags {
   // Set when the summary still has a slip after a second ask. The tags are fine; the summary isn't
   // fit to use (search by meaning will read summaries later).
   summaryProblem?: string;
-  // Every answer given when the book was asked about twice, so the rule checks (brokenRules) see
+  // Every complete answer given when the book was asked about twice, so the rule checks (brokenRules) see
   // what the final tags don't show.
   answers?: BookTags[];
 }
@@ -193,7 +193,7 @@ export interface TagCallHooks {
 
 // Tags one book: one paid call, asked once more if the answer is cut off or unreadable, or its summary
 // has a slip. For a slip, only the new summary is taken: the first answer's tags stay, so asking
-// again can't swap a broken rule for a clean one, and every answer is kept for the rule checks. A
+// again can't swap a broken rule for a clean one, and every complete answer is kept for the rule checks. A
 // summary never costs a book its tags: if the second ask fails or hits the spend cap, the first stands.
 export async function tagBook(book: BookToTag, opts: { showNames?: boolean } & TagCallHooks = {}): Promise<BookTags> {
   const body = tagRequest(book, opts);

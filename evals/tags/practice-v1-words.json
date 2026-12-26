@@ -1,0 +1,25 @@
+{
+ "about": "Sonnet's words for the practice books under tagger-v1, and which ones Claude questioned against the descriptions (one opinion, not blind). Fixed before the tagger-v2 rerun, which is judged against it (docs/quality/tag-vocabulary-plan.md, Practice changes).",
+ "books": [
+  {"id": 1938541, "title": "Origin", "fine": ["thrilling", "tense", "mysterious", "sinister"], "questioned": ["curious"]},
+  {"id": 1217638, "title": "All Fours", "fine": ["wry", "absurd", "restless", "provocative", "tender"], "questioned": []},
+  {"id": 1121118, "title": "When the Moon Hatched", "fine": ["romantic", "intense", "thrilling", "yearning", "mysterious"], "questioned": []},
+  {"id": 594985, "title": "The Will of the Many", "fine": ["tense", "mysterious", "thrilling", "angry", "epic"], "questioned": []},
+  {"id": 575349, "title": "Twisted Games", "fine": ["sultry", "yearning", "tense", "romantic"], "questioned": ["intoxicating"]},
+  {"id": 775856, "title": "Orbital", "fine": ["contemplative", "wondrous", "quiet", "melancholy", "tender"], "questioned": []},
+  {"id": 1463951, "title": "Fire & Blood", "fine": ["epic"], "questioned": ["dark"]},
+  {"id": 460562, "title": "White Nights", "fine": ["melancholy", "yearning"], "questioned": []},
+  {"id": 440680, "title": "Moonshine Kiss", "fine": ["funny", "romantic", "yearning", "mysterious"], "questioned": []},
+  {"id": 553096, "title": "Until I'm Yours", "fine": ["romantic", "yearning", "moving"], "questioned": ["intoxicating"]},
+  {"id": 2902031, "title": "Attention-Seeking Behaviour", "fine": ["unsettling", "mysterious", "provocative", "wry"], "questioned": ["curious"]},
+  {"id": 986962, "title": "Differ We Must: How Lincoln Succeeded in a Divided America", "fine": ["informative", "inspiring"], "questioned": ["curious"]},
+  {"id": 2780406, "title": "M.Y.T.H. Inc. in Action", "fine": ["adventurous", "funny"], "questioned": []},
+  {"id": 953327, "title": "The Shadow", "fine": ["tense", "mysterious"], "questioned": []},
+  {"id": 589704, "title": "Create Dangerously", "fine": ["provocative", "inspiring"], "questioned": []},
+  {"id": 711828, "title": "The Once and Future Sex: Going Medieval on Women's Roles in Society", "fine": ["eye-opening", "curious", "provocative", "informative"], "questioned": []},
+  {"id": 1488149, "title": "Impossible City: Paris in the Twenty-First Century", "fine": ["wry", "curious", "eye-opening"], "questioned": ["nostalgic"]},
+  {"id": 2018699, "title": "Coming Up Short: A Memoir of My America", "fine": ["contemplative", "hopeful", "wry", "sobering"], "questioned": ["nostalgic"]},
+  {"id": 2387129, "title": "The Poetic Edda: Essays on Old Norse Mythology", "fine": ["epic"], "questioned": ["mysterious"]},
+  {"id": 1022622, "title": "Hegel", "fine": [], "questioned": []}
+ ]
+}
