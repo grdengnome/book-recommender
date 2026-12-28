@@ -72,6 +72,6 @@ export const AI_SLOTS: Record<AiJob, AiSlot> = {
   evalTagReviewer: {
     model: "claude-opus-5-5",
     envOverride: "AI_SLOT_EVAL_TAG_REVIEWER",
-    purpose: "Marks the tag trial's blind review as a second opinion: a stronger model than the taggers (evals/tags/reviewer.ts)",
+    purpose: "Confirms the tag trial's planted wrong words, and marks its blind review as a second opinion: a stronger model than the taggers (evals/tags/reviewer.ts)",
   },
 };

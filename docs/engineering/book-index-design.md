@@ -358,7 +358,7 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 | 0 | Docs: Parts 6 and 7 recorded | Grim's review |
 | 0b | Review and safety tooling (decision 11.11): scanners; the reviewer as one versioned file (Anthropic's code-review plugin plus our checklist and output format); `/security-review`; review on every code PR; the escaped-bug log; a baseline review of existing code | Tools running; baseline findings triaged with Grim |
 | 1 | Test readers v2 (about 60 new held-out readers as replayable question-flow answers, versioned, split; 3.26) | Grim's review; every profile valid |
-| 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 80-book trial with Grim's blind review ([plan](../quality/tag-vocabulary-plan.md)); Hardcover moods for context |
+| 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 80-book trial with Grim's blind review ([plan](../quality/tag-vocabulary-plan.md)) |
 | **Gate 1** | **Are tags worth it?** | At least 80% of the AI's moods fit, in Grim's blind review, with no rule broken (6.31); if it fails, fix the vocabulary or prompt before building infrastructure |
 | 3 | Database foundation: Neon, the books and reader-data contracts with test stand-ins, setup scripts, read-only and no-delete logins | Offline contract tests; the "can't delete" test; wake-up and query times from Vercel |
 | 4 | Pipeline, a ~50-book dry run, then the 500-book pilot: import, tags, summaries, cover links with sources, fame numbers | Bytes and dollars per book; cover counts by source; a 20-cover spot-check |

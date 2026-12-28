@@ -75,6 +75,14 @@ export function byStrength(key: SheetKey, answers: ReviewAnswers, run: RunFile, 
   return { hint: countOf(rows.filter((r) => strength(r) === "hint")), stronger: countOf(rows.filter((r) => { const s = strength(r); return s === "clear" || s === "strong"; })) };
 }
 
+// How many books each word was used on, most used first. A word on most books can be right every
+// time and still not help tell books apart.
+export function mostUsed(run: RunFile): Array<{ tag: string; books: number }> {
+  const n = new Map<string, number>();
+  for (const b of run.books) if (!b.id.startsWith("fake-")) for (const m of b.tags?.moods ?? []) n.set(m.tag, (n.get(m.tag) ?? 0) + 1);
+  return [...n].map(([tag, books]) => ({ tag, books })).sort((a, b) => b.books - a.books || a.tag.localeCompare(b.tag));
+}
+
 export interface ModelComparison {
   main: Tally;
   cheap: Tally;
