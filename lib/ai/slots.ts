@@ -47,8 +47,10 @@ export const AI_SLOTS: Record<AiJob, AiSlot> = {
     purpose: "Checks flagged picks' card text against catalog facts (lib/engine/verify/checkPickDescriptions.ts)",
   },
   // Build-time job (decision 6.31): run once per book when the index is built, never for a reader.
+  // Haiku matched Sonnet in the owner's blind review (76% against 77%) for about a twentieth of the
+  // price; the 500-book pilot checks it (decision 6.32).
   bookTagging: {
-    model: "claude-sonnet-5",
+    model: "claude-haiku-5-5",
     envOverride: "AI_SLOT_BOOK_TAGGING",
     purpose: "Tags a book from its catalog record with our own vocabulary, plus a short summary (lib/tags/tagBook.ts)",
   },
