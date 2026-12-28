@@ -1,0 +1,673 @@
+{
+ "about": "The owner's own blind marks on the tag trial's books (yes: the word fits), for scoring later models. Labels he made for testing, not a reader's data. Written by marks.mts; don't edit by hand.",
+ "books": {
+  "82662": {
+   "seen": "a7035a1811",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "wondrous": {
+     "mark": "no",
+     "meaning": "f2fbf1a9e1"
+    },
+    "curious": {
+     "mark": "yes",
+     "meaning": "9fcc90fde2"
+    },
+    "hopeful": {
+     "mark": "no",
+     "meaning": "3c3f31d598"
+    },
+    "adventurous": {
+     "mark": "no",
+     "meaning": "917447c90d"
+    },
+    "mysterious": {
+     "mark": "yes",
+     "meaning": "96af2affef",
+     "planted": true
+    }
+   }
+  },
+  "157096": {
+   "seen": "1487d13110",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "contemplative": {
+     "mark": "yes",
+     "meaning": "9dd815bf31"
+    },
+    "quiet": {
+     "mark": "no",
+     "meaning": "bf90d16c64"
+    },
+    "sobering": {
+     "mark": "no",
+     "meaning": "5d6f46232e"
+    },
+    "hopeful": {
+     "mark": "no",
+     "meaning": "3c3f31d598"
+    },
+    "tender": {
+     "mark": "no",
+     "meaning": "c7e66b6e94"
+    },
+    "tense": {
+     "mark": "no",
+     "meaning": "0cfd360ed5",
+     "planted": true
+    }
+   }
+  },
+  "340023": {
+   "seen": "a40f35e5a2",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "sobering": {
+     "mark": "yes",
+     "meaning": "5d6f46232e"
+    },
+    "disturbing": {
+     "mark": "yes",
+     "meaning": "b4f81cc3f4"
+    },
+    "angry": {
+     "mark": "no",
+     "meaning": "0ee545b008"
+    },
+    "eye-opening": {
+     "mark": "yes",
+     "meaning": "facea691e1"
+    },
+    "bleak": {
+     "mark": "yes",
+     "meaning": "7d1b870333"
+    },
+    "tense": {
+     "mark": "no",
+     "meaning": "0cfd360ed5",
+     "planted": true
+    }
+   }
+  },
+  "349240": {
+   "seen": "188b45e0d4",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "wondrous": {
+     "mark": "yes",
+     "meaning": "f2fbf1a9e1"
+    },
+    "epic": {
+     "mark": "yes",
+     "meaning": "3f8f055e71"
+    },
+    "curious": {
+     "mark": "yes",
+     "meaning": "9fcc90fde2"
+    },
+    "informative": {
+     "mark": "yes",
+     "meaning": "7c909befc7"
+    },
+    "eye-opening": {
+     "mark": "yes",
+     "meaning": "facea691e1"
+    },
+    "contemplative": {
+     "mark": "yes",
+     "meaning": "9dd815bf31"
+    },
+    "sultry": {
+     "mark": "no",
+     "meaning": "7f38dae2bc",
+     "planted": true
+    }
+   }
+  },
+  "357003": {
+   "seen": "9d5c5568f8",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "wry": {
+     "mark": "yes",
+     "meaning": "4c17be951c"
+    },
+    "strange": {
+     "mark": "no",
+     "meaning": "5d90f4ecae"
+    },
+    "quiet": {
+     "mark": "yes",
+     "meaning": "bf90d16c64"
+    },
+    "provocative": {
+     "mark": "no",
+     "meaning": "06377acb65"
+    },
+    "darkly funny": {
+     "mark": "no",
+     "meaning": "149d65959f"
+    },
+    "heartwarming": {
+     "mark": "yes",
+     "meaning": "0bd7505176"
+    },
+    "tender": {
+     "mark": "yes",
+     "meaning": "c7e66b6e94"
+    },
+    "unsettling": {
+     "mark": "no",
+     "meaning": "b03b29d2e4"
+    },
+    "tense": {
+     "mark": "no",
+     "meaning": "0cfd360ed5",
+     "planted": true
+    }
+   }
+  },
+  "357813": {
+   "seen": "0c426b02be",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "gritty": {
+     "mark": "yes",
+     "meaning": "10fb0a11a9"
+    },
+    "dark": {
+     "mark": "yes",
+     "meaning": "ee8a0e0b3e"
+    },
+    "raw": {
+     "mark": "yes",
+     "meaning": "2fce7c4061"
+    },
+    "funny": {
+     "mark": "no",
+     "meaning": "8910885440",
+     "planted": true
+    }
+   }
+  },
+  "454061": {
+   "seen": "4c351c4959",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "mysterious": {
+     "mark": "yes",
+     "meaning": "96af2affef"
+    },
+    "twisty": {
+     "mark": "yes",
+     "meaning": "6f2c2a55c2"
+    },
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "sinister": {
+     "mark": "yes",
+     "meaning": "b046b17ba8"
+    },
+    "juicy": {
+     "mark": "yes",
+     "meaning": "214e119ce1"
+    },
+    "dark": {
+     "mark": "yes",
+     "meaning": "ee8a0e0b3e"
+    },
+    "raw": {
+     "mark": "no",
+     "meaning": "2fce7c4061"
+    },
+    "adventurous": {
+     "mark": "no",
+     "meaning": "917447c90d",
+     "planted": true
+    }
+   }
+  },
+  "455735": {
+   "seen": "5ecb99662f",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "mind-bending": {
+     "mark": "yes",
+     "meaning": "0684bfe335"
+    },
+    "unsettling": {
+     "mark": "yes",
+     "meaning": "b03b29d2e4"
+    },
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "eerie": {
+     "mark": "yes",
+     "meaning": "aa47a4d0da"
+    },
+    "claustrophobic": {
+     "mark": "yes",
+     "meaning": "5415d4a7c9"
+    },
+    "frightening": {
+     "mark": "yes",
+     "meaning": "6e25c8fb2e"
+    },
+    "haunting": {
+     "mark": "yes",
+     "meaning": "752d85356f"
+    },
+    "hopeful": {
+     "mark": "no",
+     "meaning": "3c3f31d598",
+     "planted": true
+    }
+   }
+  },
+  "584791": {
+   "seen": "2e528cf81c",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "wondrous": {
+     "mark": "yes",
+     "meaning": "f2fbf1a9e1"
+    },
+    "epic": {
+     "mark": "no",
+     "meaning": "3f8f055e71"
+    },
+    "curious": {
+     "mark": "yes",
+     "meaning": "9fcc90fde2"
+    },
+    "contemplative": {
+     "mark": "no",
+     "meaning": "9dd815bf31",
+     "planted": true
+    }
+   }
+  },
+  "880346": {
+   "seen": "6ef3a8b097",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "sobering": {
+     "mark": "yes",
+     "meaning": "5d6f46232e"
+    },
+    "hopeful": {
+     "mark": "yes",
+     "meaning": "3c3f31d598"
+    },
+    "moving": {
+     "mark": "yes",
+     "meaning": "04a4398474"
+    },
+    "raw": {
+     "mark": "yes",
+     "meaning": "2fce7c4061"
+    },
+    "eye-opening": {
+     "mark": "yes",
+     "meaning": "facea691e1"
+    },
+    "haunting": {
+     "mark": "no",
+     "meaning": "752d85356f"
+    },
+    "nostalgic": {
+     "mark": "no",
+     "meaning": "934d05ddc3",
+     "planted": true
+    },
+    "intense": {
+     "mark": "yes",
+     "meaning": "a591e31e32"
+    }
+   }
+  },
+  "1249659": {
+   "seen": "f4dcb87020",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "thrilling": {
+     "mark": "yes",
+     "meaning": "1ffa574cca"
+    },
+    "twisty": {
+     "mark": "yes",
+     "meaning": "6f2c2a55c2"
+    },
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "hopeful": {
+     "mark": "no",
+     "meaning": "3c3f31d598",
+     "planted": true
+    }
+   }
+  },
+  "1250711": {
+   "seen": "e56e3a9a4a",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "twisty": {
+     "mark": "no",
+     "meaning": "6f2c2a55c2"
+    },
+    "mysterious": {
+     "mark": "yes",
+     "meaning": "96af2affef"
+    },
+    "eerie": {
+     "mark": "yes",
+     "meaning": "aa47a4d0da"
+    },
+    "haunting": {
+     "mark": "yes",
+     "meaning": "752d85356f"
+    },
+    "unsettling": {
+     "mark": "yes",
+     "meaning": "b03b29d2e4"
+    },
+    "dark": {
+     "mark": "yes",
+     "meaning": "ee8a0e0b3e"
+    },
+    "melancholy": {
+     "mark": "yes",
+     "meaning": "21bdbcf94f"
+    },
+    "tender": {
+     "mark": "no",
+     "meaning": "c7e66b6e94",
+     "planted": true
+    },
+    "sinister": {
+     "mark": "yes",
+     "meaning": "b046b17ba8"
+    }
+   }
+  },
+  "1488000": {
+   "seen": "96741ed7f7",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "curious": {
+     "mark": "yes",
+     "meaning": "9fcc90fde2"
+    },
+    "adventurous": {
+     "mark": "yes",
+     "meaning": "917447c90d"
+    },
+    "informative": {
+     "mark": "yes",
+     "meaning": "7c909befc7"
+    },
+    "thrilling": {
+     "mark": "yes",
+     "meaning": "1ffa574cca"
+    },
+    "inspiring": {
+     "mark": "yes",
+     "meaning": "798fda846e"
+    },
+    "gritty": {
+     "mark": "no",
+     "meaning": "10fb0a11a9",
+     "planted": true
+    },
+    "eye-opening": {
+     "mark": "yes",
+     "meaning": "facea691e1"
+    }
+   }
+  },
+  "1534640": {
+   "seen": "2b6f0cb612",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "thrilling": {
+     "mark": "yes",
+     "meaning": "1ffa574cca"
+    },
+    "adventurous": {
+     "mark": "no",
+     "meaning": "917447c90d"
+    },
+    "fun": {
+     "mark": "no",
+     "meaning": "97dd0a31cc"
+    },
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "eye-opening": {
+     "mark": "no",
+     "meaning": "facea691e1",
+     "planted": true
+    },
+    "mysterious": {
+     "mark": "yes",
+     "meaning": "96af2affef"
+    }
+   }
+  },
+  "1535044": {
+   "seen": "aeec120e19",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "tense": {
+     "mark": "no",
+     "meaning": "0cfd360ed5"
+    },
+    "devastating": {
+     "mark": "yes",
+     "meaning": "fc963c0253"
+    },
+    "sobering": {
+     "mark": "no",
+     "meaning": "5d6f46232e"
+    },
+    "gritty": {
+     "mark": "no",
+     "meaning": "10fb0a11a9"
+    },
+    "eye-opening": {
+     "mark": "yes",
+     "meaning": "facea691e1"
+    },
+    "hopeful": {
+     "mark": "no",
+     "meaning": "3c3f31d598",
+     "planted": true
+    }
+   }
+  },
+  "1661894": {
+   "seen": "cef81afd18",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "dark": {
+     "mark": "no",
+     "meaning": "ee8a0e0b3e"
+    },
+    "provocative": {
+     "mark": "yes",
+     "meaning": "06377acb65"
+    },
+    "angry": {
+     "mark": "no",
+     "meaning": "0ee545b008"
+    },
+    "irreverent": {
+     "mark": "yes",
+     "meaning": "ff7823e123"
+    },
+    "melancholy": {
+     "mark": "no",
+     "meaning": "21bdbcf94f",
+     "planted": true
+    }
+   }
+  },
+  "1740556": {
+   "seen": "eceaca2bb5",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "mysterious": {
+     "mark": "no",
+     "meaning": "96af2affef"
+    },
+    "yearning": {
+     "mark": "no",
+     "meaning": "a1c89e4b36"
+    },
+    "dark": {
+     "mark": "yes",
+     "meaning": "ee8a0e0b3e"
+    },
+    "angry": {
+     "mark": "yes",
+     "meaning": "0ee545b008"
+    },
+    "tender": {
+     "mark": "no",
+     "meaning": "c7e66b6e94"
+    },
+    "adventurous": {
+     "mark": "no",
+     "meaning": "917447c90d",
+     "planted": true
+    }
+   }
+  },
+  "2518742": {
+   "seen": "635a189fc2",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "romantic": {
+     "mark": "yes",
+     "meaning": "7b96ee1009"
+    },
+    "sultry": {
+     "mark": "yes",
+     "meaning": "7f38dae2bc"
+    },
+    "yearning": {
+     "mark": "yes",
+     "meaning": "a1c89e4b36"
+    },
+    "moving": {
+     "mark": "yes",
+     "meaning": "04a4398474"
+    },
+    "heartwarming": {
+     "mark": "yes",
+     "meaning": "0bd7505176"
+    },
+    "tender": {
+     "mark": "yes",
+     "meaning": "c7e66b6e94"
+    },
+    "bittersweet": {
+     "mark": "yes",
+     "meaning": "dad58d2513"
+    },
+    "sobering": {
+     "mark": "no",
+     "meaning": "5d6f46232e",
+     "planted": true
+    }
+   }
+  },
+  "2769384": {
+   "seen": "72299a68f1",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "thrilling": {
+     "mark": "yes",
+     "meaning": "1ffa574cca"
+    },
+    "intense": {
+     "mark": "yes",
+     "meaning": "a591e31e32"
+    },
+    "brutal": {
+     "mark": "yes",
+     "meaning": "2a492ab27a"
+    },
+    "adventurous": {
+     "mark": "yes",
+     "meaning": "917447c90d"
+    },
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "informative": {
+     "mark": "no",
+     "meaning": "7c909befc7",
+     "planted": true
+    }
+   }
+  },
+  "2865387": {
+   "seen": "6a412043be",
+   "instructions": "dc1b61718c",
+   "marks": {
+    "romantic": {
+     "mark": "yes",
+     "meaning": "7b96ee1009"
+    },
+    "thrilling": {
+     "mark": "yes",
+     "meaning": "1ffa574cca"
+    },
+    "tense": {
+     "mark": "yes",
+     "meaning": "0cfd360ed5"
+    },
+    "adventurous": {
+     "mark": "yes",
+     "meaning": "917447c90d"
+    },
+    "mysterious": {
+     "mark": "no",
+     "meaning": "96af2affef"
+    },
+    "gritty": {
+     "mark": "no",
+     "meaning": "10fb0a11a9"
+    },
+    "yearning": {
+     "mark": "no",
+     "meaning": "a1c89e4b36"
+    },
+    "eerie": {
+     "mark": "yes",
+     "meaning": "aa47a4d0da"
+    },
+    "quiet": {
+     "mark": "no",
+     "meaning": "bf90d16c64",
+     "planted": true
+    }
+   }
+  }
+ }
+}
