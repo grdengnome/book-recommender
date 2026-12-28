@@ -12,7 +12,9 @@ import { rng, shuffle, type SampleBook } from "./pick";
 export const WARM_UPS = 3;
 // Wrong words offered per book for a separate model to check (make-sheet.mts).
 const CANDIDATES = 6;
-export type Source = "ai" | "cheap" | "hardcover" | "planted";
+// "filler" is a new word that does fit, added on a retake so a new word isn't always the wrong one.
+export type Source = "ai" | "cheap" | "hardcover" | "planted" | "filler";
+export interface Extras { planted?: string; filler?: string }
 export interface SheetKey { sheet: string; run: string; instructions: string; model: string; cheap?: { run: string; model: string }; books: Array<{ n: number; id: string; warmUp: boolean; band: string; sources: Record<string, Source[]> }> }
 export interface SheetPage {
   sheet: string;
@@ -35,21 +37,27 @@ const tagsOf = (r: RunFile, b: SampleBook) => {
 
 // Candidate wrong words for each book, in a drawn order: from families that no model and no
 // Hardcover label gave it, borrowed first from what the models said about the other books, so they look like the
-// rest. `seen` holds words he has already marked on a book (a retake needs new ones).
-export function wrongWords(books: SampleBook[], runs: RunFile[], seed: number, seen: Record<string, string[]> = {}): Record<string, string[]> {
+// rest. On a retake, `seen` holds the words from the first page: those no model gave come first,
+// because every model word is already familiar, so a new word would stand out as the wrong one.
+// `fitting` holds new words from the models' own families, to draw a filler from.
+export function extraWords(books: SampleBook[], runs: RunFile[], seed: number, seen?: Record<string, string[]>): Record<string, { wrong: string[]; fitting: string[] }> {
   const random = rng(seed);
   const said = books.flatMap((b) => runs.flatMap((r) => tagsOf(r, b)));
   return Object.fromEntries(books.map((b) => {
-    const near = new Set([...runs.flatMap((r) => tagsOf(r, b)), ...hardcoverMoods(b)].map(familyOf));
-    const far = shuffle([...said, ...VOCABULARY.moods.map((m) => m.tag)].filter((t) => !near.has(familyOf(t)) && !seen[String(b.id)]?.includes(t)), random);
-    return [String(b.id), [...new Set(far)].slice(0, CANDIDATES)];
+    const given = runs.flatMap((r) => tagsOf(r, b));
+    const [models, near] = [new Set(given.map(familyOf)), new Set([...given, ...hardcoverMoods(b)].map(familyOf))];
+    const old = seen?.[String(b.id)] ?? [];
+    const familiar = shuffle(old.filter((t) => !models.has(familyOf(t))), random);
+    const far = shuffle([...said, ...VOCABULARY.moods.map((m) => m.tag)].filter((t) => !near.has(familyOf(t)) && !old.includes(t)), random);
+    const fitting = seen ? shuffle(VOCABULARY.moods.map((m) => m.tag).filter((t) => near.has(familyOf(t)) && !given.includes(t) && !old.includes(t)), random).slice(0, CANDIDATES) : [];
+    return [String(b.id), { wrong: [...new Set([...familiar, ...far])].slice(0, CANDIDATES), fitting }];
   }));
 }
 
-// `wrong` is the checked wrong word for each real book; one with none gets no planted word.
+// `extras` holds each real book's checked wrong word, and its filler if it needs one.
 // The page's ID is a fingerprint of its content, so saved answers can only ever go with the page
 // they were given on.
-export function buildReview(name: string, sample: SampleBook[], run: RunFile, warmUpRun: RunFile, split: "review" | "sealed", seed: number, wrong: Record<string, string>, cheap?: RunFile): { page: SheetPage; key: SheetKey } {
+export function buildReview(name: string, sample: SampleBook[], run: RunFile, warmUpRun: RunFile, split: "review" | "sealed", seed: number, extras: Record<string, Extras>, cheap?: RunFile): { page: SheetPage; key: SheetKey } {
   const random = rng(seed);
   for (const r of cheap ? [run, cheap] : [run]) {
     const unfinished = r.books.filter((b) => b.error).length;
@@ -59,7 +67,7 @@ export function buildReview(name: string, sample: SampleBook[], run: RunFile, wa
   const warm = shuffle(sample.filter((b) => b.split === "practice" && b.description.length < 900), random).slice(0, WARM_UPS);
   const real = shuffle(sample.filter((b) => b.split === split), random);
   // Warm-ups don't count, so their wrong words aren't checked.
-  const warmWrong = wrongWords(warm, [warmUpRun], seed);
+  const warmExtras = extraWords(warm, [warmUpRun], seed);
   const page: SheetPage = { sheet: name, kind: "review", books: [] };
   const key: SheetKey = { sheet: name, run: run.name, instructions: run.instructions, model: run.model, ...(cheap ? { cheap: { run: cheap.name, model: cheap.model } } : {}), books: [] };
   for (const [i, b] of [...warm, ...real].entries()) {
@@ -68,9 +76,11 @@ export function buildReview(name: string, sample: SampleBook[], run: RunFile, wa
     const add = (tag: string, s: Source) => (sources[tag] ??= []).push(s);
     for (const t of tagsOf(warmUp ? warmUpRun : run, b)) add(t, "ai");
     if (cheap && !warmUp) for (const t of tagsOf(cheap, b)) add(t, "cheap");
-    const plant = warmUp ? warmWrong[String(b.id)][0] : wrong[String(b.id)];
-    if (plant && sources[plant]) throw new Error("A planted word is also a model's word");
-    if (plant) add(plant, "planted");
+    const { planted, filler }: Extras = warmUp ? { planted: warmExtras[String(b.id)].wrong[0] } : extras[String(b.id)] ?? {};
+    for (const [t, s] of [[planted, "planted"], [filler, "filler"]] as const) {
+      if (t && sources[t]) throw new Error("An added word is already on the page");
+      if (t) add(t, s);
+    }
     page.books.push({ n: i + 1, warmUp, text: b.description, subjects: usableSubjects(b.subjects), words: shuffle(Object.keys(sources), random).map((tag) => ({ tag, means: means(tag) })) });
     key.books.push({ n: i + 1, id: String(b.id), warmUp, band: b.band, sources });
   }
