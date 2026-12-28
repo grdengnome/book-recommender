@@ -71,7 +71,7 @@ function start() {
   const review = S.kind === "review", go = el("button", { className: "main", type: "button", textContent: done() ? "Carry on" : "Start" });
   go.onclick = () => { const i = S.books.findIndex(left); move(i < 0 ? S.books.length : i); };
   app.append(el("h1", {}, review ? "Does the word fit the book?" : "Tag the books you know"),
-    el("p", {}, review ? "Read each description, then mark each word. Judge what's on the page, not the real book, even if you recognise it. Some words are wrong on purpose." + (S.books.some((b) => b.warmUp) ? " The first few books are a warm-up and don't count." : "")
+    el("p", {}, review ? "Read each description, then mark each word. A word fits if you could point to something in the description or its subjects that supports it; it doesn't have to be the best word. Judge what's on the page, not the real book, even if you recognise it. Some words are wrong on purpose." + (S.books.some((b) => b.warmUp) ? " The first few books are a warm-up and don't count." : "")
       : "For each book, pick up to five moods that match how it felt to read, then one answer for each trait. Go with your first instinct."),
     el("p", { className: "soft" }, done() + " of " + S.books.length + " books done. Your answers save as you go, so stop whenever you like."), el("div", { className: "nav" }, go), el("h2", {}, ""), backup());
 }
@@ -91,7 +91,7 @@ function choice(opts, now, set) {
 }
 const clear = () => { const e = document.getElementById("err"); if (e) e.textContent = ""; };
 function review(b) {
-  app.append(el("p", { className: "text" }, b.text), ...(b.subjects?.length ? [el("p", { className: "soft", style: "margin:-12px 0 0" }, "Listed under: " + b.subjects.join(", "))] : []), el("h2", {}, "Does each word fit this description?"), el("p", { className: "soft" }, "It doesn't have to be the best word."), el("div", { style: "height:12px" }));
+  app.append(el("p", { className: "text" }, b.text), ...(b.subjects?.length ? [el("p", { className: "soft", style: "margin:-12px 0 0" }, "Listed under: " + b.subjects.join(", "))] : []), el("h2", {}, "Does each word fit this description?"), el("p", { className: "soft" }, "Fits: you could point to something above that supports it. Doesn't: nothing does. Can't say: it could go either way."), el("div", { style: "height:12px" }));
   for (const w of b.words) {
     const m = ans(b.n).marks, c = choice([["yes", "Fits"], ["no", "Doesn't"], ["unsure", "Can't say"]], () => m[w.tag], (v) => (v ? (m[w.tag] = v) : delete m[w.tag])); c.setAttribute("aria-label", w.tag);
     app.append(el("div", { className: "row" }, el("div", { className: "word" }, el("b", {}, w.tag), el("span", {}, w.means)), c));

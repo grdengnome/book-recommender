@@ -37,7 +37,7 @@ The eval jobs have their own overrides, read by the scoring scripts (they never 
 | `AI_SLOT_EVAL_JUDGE` | The judge that grades each pick |
 | `AI_SLOT_EVAL_SECOND_JUDGE` | The second judge that re-grades a sample, to measure agreement |
 | `AI_SLOT_EVAL_BASELINE` | The plain-Claude baseline the engine is compared against |
-| `AI_SLOT_EVAL_TAG_REVIEWER` | The AI reviewer that marks the tag trial's blind review after the owner |
+| `AI_SLOT_EVAL_TAG_REVIEWER` | The AI reviewer that marks the tag trial's blind review after the owner, and confirms the planted wrong words |
 
 ## Scoring against the readiness bar
 After a run, the judge scores it against the [readiness bar](../docs/quality/readiness-bar.md). Both commands cost money and need the API key; neither needs the dev server. `--env-file=.env.local` loads the key: the dev server reads `.env.local` by itself, standalone scripts don't.
@@ -131,7 +131,7 @@ Can AI tag books in our own words well enough to build the index on? The plan an
 2. **The answer key (free), before any tagging:** `KIND=key NODE evals/tags/make-sheet.mts`, then open `results/tags/answer-key.html`. Done Dec 26: his answers are in `tags/answer-key-v1.json`. Never tune the instructions on them.
 3. **Practice (paid; done Dec 26, instructions locked):** `RUN=practice SMOKE=2 NODE evals/tags/run.mts`, then without `SMOKE`. Tune the instructions on these books only, and bump `TAGGER_VERSION` with each change. Then ask twice: `RUN=practice-2`. After a change, use new names (`practice-v2`, `practice-v2-2`), so the earlier runs stay to compare with. Do the same on the cheaper model, with `AI_SLOT_BOOK_TAGGING=claude-haiku-5-5` and the names `practice-haiku` and `practice-haiku-2`. Compare them with `RUN=practice REPEAT=practice-2 CHEAP=practice-haiku CHEAP_REPEAT=practice-haiku-2 NODE evals/tags/report.mts`, and read every run's words side by side with `RUNS=practice,practice-2,practice-haiku,practice-haiku-2 NODE evals/tags/show-practice.mts` (practice books only; it says when the instructions differ).
 4. **The trial (paid):** `RUN=main BOOKS=test`, `RUN=repeat BOOKS=test`, `RUN=shown BOOKS=test NAMES=shown`, `RUN=cheap BOOKS=test AI_SLOT_BOOK_TAGGING=claude-haiku-5-5`, and the same again as `RUN=cheap-repeat`, each before `NODE evals/tags/run.mts`.
-5. **The blind review (free):** `KIND=review RUN=main CHEAP=cheap NODE evals/tags/make-sheet.mts`, then open `results/tags/review-1.html`. Don't open `review-1-sources.json` first.
+5. **The blind review (about $0.20, to check the planted words):** `KIND=review RUN=main CHEAP=cheap NODE evals/tags/make-sheet.mts`, then open `results/tags/review-1.html`. Don't open `review-1-sources.json` first. **Review 1 didn't count (Dec 27), so the page to use is the retake:** add `RETAKE=1`, open `review-1-retake.html`, and add `PAGE=review-1-retake` to steps 6 and 7 and `RETAKE=1` to step 8.
 6. **The AI reviewer (paid, about $0.25), only after the review is finished:** `REVIEW=<file> NODE evals/tags/review-ai.mts`.
 7. **Save the marks (free):** `REVIEW=<file> NODE evals/tags/marks.mts`, and commit `evals/tags/answer-sheet-v1.json`.
 8. **The report (free):** `RUN=main REVIEW=<file> ANSWER_KEY=evals/tags/answer-key-v1.json NODE evals/tags/report.mts`, with the review answers copied from the page saved in that file.

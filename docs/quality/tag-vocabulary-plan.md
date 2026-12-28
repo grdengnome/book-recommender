@@ -159,3 +159,26 @@ Both models tagged the practice books twice more with `tagger-v2` (about $0.20).
 **Known weak spots going in,** left for Gate 1 to measure: Sonnet uses *curious* too loosely, and a short scholarly book may get no mood.
 
 **Also learned:** Haiku was less steady than Sonnet, giving the same mood both times 63% of the time against 76% (on v2). The trial's `cheap-repeat` run measures it on the real books. A less steady model isn't necessarily a worse one, since several words can fit a book, but its tags depend more on luck.
+
+## Review 1 didn't count, and the retake's page is fixed, Dec 27, 2026
+
+**What happened:** Grim finished all 20 books. Three were marked all Fits, and only 8 had any Doesn't. With one planted word per book, at best 8 of 11 judged ones (73%) were turned away, under the 3 in 4 needed. **No score was worked out or shown, and the file saying whose word is whose wasn't opened.** The marks aren't saved to the answer sheet.
+
+**What was wrong with the page,** from Grim's feedback and a second look:
+- **Too many words:** 7 to 8 a book on average, up to 12, some of them Hardcover's, which decide nothing.
+- **The planted words were never checked.** They were drawn from unrelated families, but a general word can still fit, so the 3 in 4 bar was harder than intended.
+- **"Fits" was loose.** The page only said it needn't be the best word, and Claude's advice beforehand leaned the same way.
+
+**What changes, for the one retake and any review of the sealed books:**
+- Hardcover's words leave the page, and with them its score for context.
+- A model that did none of the tagging (Opus) confirms that nothing in the text supports a planted word before it's used, for about $0.20. None is a word he marked on that book before.
+- The page says what Fits means: he could point to something in the description or subjects that supports it. The AI reviewer gets the same rule.
+- After the review, the report lists the words each model used on the most books. A word can be right every time and still not help tell books apart. No pass mark.
+
+**What doesn't change:** at least 80% of the main model's words fit, at least 3 in 4 planted words turned away, at least 45 words judged, one retake, then a second person. The books, the tags and the instructions are the same.
+
+**Limits, said plainly:**
+- These changes came after a review that missed its check, though before any score was known. Checked wrong words are easier to spot, so passing that check now shows careful marking, not that he'd catch a near miss.
+- The clearer rule asks for evidence, so it may lower the AI's score as easily as raise it.
+- Grim has seen these 20 books and most of the words once.
+- Opus both checks the planted words and is the AI reviewer, so turning them away no longer says anything about it. Its agreement with Grim, which never counted planted words, is what decides.

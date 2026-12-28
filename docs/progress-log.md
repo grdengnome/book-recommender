@@ -1530,5 +1530,6 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **First paid runs, on practice books only (about $0.21):** both models work, and no hidden instruction was obeyed. Sonnet gave the same mood both times 81% of the time. Haiku's words looked nearly as good for a fraction of the cost, but that's Claude's unblinded read; Grim's review decides.
 - **One small tuning round:** *curious* and *informative* made clearer, summaries checked in code, and Haiku asked twice as well. Details in the [plan](./quality/tag-vocabulary-plan.md), "Practice changes".
 - **The tuning round was undone.** Rerun on the practice books (about $0.20), it missed three of the five bars set beforehand, so the first instructions are back and locked. The code check on summaries stays.
+- **The trial ran ($0.61), and Grim did the blind review (Dec 27). It didn't count:** too many planted words may have got through. The page was partly to blame, so the one retake has fewer words, checked wrong words and a clearer rule. Both bars stay.
 
-**Next:** the five trial runs, then Grim's blind review.
+**Next:** Grim's retake, then the AI reviewer and the Gate 1 report.

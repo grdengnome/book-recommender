@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRun, loadSample, OUT_DIR, PLANTED, readJson, runFile, type RunFile } from "./files";
-import { agreement, brokenRules, byStrength, cantTell, compareKey, familyClashes, PASS_MARK, perBand, scoreReview, compareModels, type KeyAnswers, type ReviewAnswers, type Tally } from "./report";
+import { agreement, brokenRules, byStrength, cantTell, compareKey, familyClashes, mostUsed, PASS_MARK, perBand, scoreReview, compareModels, type KeyAnswers, type ReviewAnswers, type Tally } from "./report";
 import { checkReviewer, SCORE_GAP } from "./reviewer";
 import { VOCABULARY } from "@/lib/tags/vocabulary";
 import type { SheetKey } from "./sheet";
@@ -52,7 +52,7 @@ if (process.env.REVIEW) {
   if (r.status === "unfinished") say("", `## Gate 1: UNFINISHED, ${r.unmarked} words still to mark`);
   else if (r.status === "doesn't count") say("", "## Gate 1: DOESN'T COUNT", "- Too few words were judged, or too many planted wrong words were marked as fitting. No score is shown. Take it once more on a fresh page (RETAKE=1).");
   else say("", `## Gate 1: ${r.status === "pass" ? "PASS" : "FAIL"}`, `- The AI's words: ${share(r.ai)}, needed ${pct(PASS_MARK)}${r.ai.range ? `; likely range ${pct(r.ai.range[0])} to ${pct(r.ai.range[1])}` : ""}`, ...(broken.length ? ["- A rule was broken (above), which fails it whatever the score"] : []), `- Words per book: ${r.ai.perBook.toFixed(1)}`,
-    `- Planted wrong words let through: ${r.planted.yes} of ${r.planted.yes + r.planted.no}. The more there are, the more generous the score above`, strengthLine(byStrength(key, answers, main, "ai")), `- Hardcover's words, for context: ${share(r.hardcover)}`, ...Object.entries(r.byBand).map(([b, t]) => `- ${b === "known" ? "Well-known" : "Lesser-known"} books: ${share(t)}`),
+    `- Planted wrong words let through: ${r.planted.yes} of ${r.planted.yes + r.planted.no}. The more there are, the more generous the score above`, strengthLine(byStrength(key, answers, main, "ai")), ...(r.hardcover.yes + r.hardcover.no ? [`- Hardcover's words, for context: ${share(r.hardcover)}`] : []), ...Object.entries(r.byBand).map(([b, t]) => `- ${b === "known" ? "Well-known" : "Lesser-known"} books: ${share(t)}`),
     `- Most often wrong: ${r.weakest.slice(0, 8).map((w) => `${w.tag} (${w.no} of ${w.of})`).join(", ") || "none"}`, `- Missing feelings noted: ${r.missing.join("; ") || "none"}`);
   if (reviewed && key.cheap) {
     const c = compareModels(key, answers);
@@ -95,6 +95,11 @@ say("", "## The list", `- Used on fewer than 5 books, so unproven: ${[...seen].f
   `- No family in common with Hardcover: ${clash.clashes.length} of ${clash.compared}`,
   // Naming a book's words before the review is finished would say which are the AI's.
   ...(reviewed || main.which === "practice" ? clash.clashes.slice(0, 5).map((c) => `  - ${c}`) : ["  - The books are named once the blind review is done"]));
+// Which words the models lean on would colour marks still to come, so this waits for the review too.
+if (reviewed || main.which === "practice") for (const run of [main, cheap]) if (run) {
+  const books = run.books.filter((b) => !PLANTED.some((p) => p.id === b.id)).length;
+  say(`- ${run.model} used most: ${mostUsed(run).slice(0, 8).map((w) => `${w.tag} (${w.books} of ${books} books)`).join(", ")}. A word on most books doesn't help tell them apart`);
+}
 if (process.env.ANSWER_KEY) {
   const books = (JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "answer-key-books.json"), "utf8")) as { books: Array<{ title: string }> }).books;
   const k = compareKey(readJson<KeyAnswers>(process.env.ANSWER_KEY, "save the answers you copied into it"), books, sample, main);

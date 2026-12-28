@@ -9,8 +9,8 @@ import { isThin, tagBook } from "@/lib/tags/tagBook";
 import { CANT_TELL, familyOf, VOCABULARY } from "@/lib/tags/vocabulary";
 import { PLANTED, safeName, type RunFile } from "../evals/tags/files";
 import { DRAW, isNonfiction, isUsable, likelyFamilies, looksEnglish, pickSample, replaceBooks, rng, TARGETS, type Candidate, type SampleBook } from "../evals/tags/pick";
-import { agreement, brokenRules, compareKey, perBand, scoreReview, shareRange, type Mark, type ReviewAnswers } from "../evals/tags/report";
-import { buildAnswerKey, buildReview, renderPage, WARM_UPS } from "../evals/tags/sheet";
+import { agreement, brokenRules, compareKey, mostUsed, perBand, scoreReview, shareRange, type Mark, type ReviewAnswers } from "../evals/tags/report";
+import { buildAnswerKey, buildReview, renderPage, WARM_UPS, wrongWords } from "../evals/tags/sheet";
 
 const GENRES = [["Romance", "Fiction"], ["Horror", "Fiction"], ["Thriller", "Fiction"], ["Fantasy"], ["History", "Nonfiction"], ["Humor", "Fiction"], ["Memoir", "Nonfiction"], ["Science Fiction"], ["Cozy", "Fiction"], ["Literary", "Fiction"], ["Crime", "Fiction"], ["Young Adult", "Fantasy"]];
 const candidates = (n: number): Candidate[] => Array.from({ length: n }, (_, i) => ({
@@ -66,7 +66,10 @@ const runOf = (name: string, books: SampleBook[], shift = 0): RunFile => ({
   books: books.map((b, i) => ({ id: String(b.id), tags: { moods: [0, 1, 2, 3].map((k) => ({ tag: FAMILY_WORDS[(i + k + shift) % FAMILY_WORDS.length][0], strength: "clear" as const })), traits: { pace: "slow", focus: CANT_TELL, style: CANT_TELL, ideas: "think", ending: CANT_TELL }, noTagFits: [], summary: "S.", thin: false, outsideList: [] } })),
 });
 const main = runOf("main", sample.filter((b) => b.split !== "practice"));
-const { page, key } = buildReview("review-1", sample, main, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1);
+const firstOf = (c: Record<string, string[]>) => Object.fromEntries(Object.entries(c).map(([id, w]) => [id, w[0]]));
+const reviewBooks = sample.filter((b) => b.split === "review");
+const wrong = firstOf(wrongWords(reviewBooks, [main], 1));
+const { page, key } = buildReview("review-1", sample, main, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1, wrong);
 
 test("the review page holds 20 books plus a warm-up, and nothing that says whose word is whose", () => {
   assert.equal(page.books.length, 20 + WARM_UPS);
@@ -77,10 +80,30 @@ test("the review page holds 20 books plus a warm-up, and nothing that says whose
   const counted = key.books.filter((b) => !b.warmUp).map((b) => sample.find((s) => String(s.id) === b.id)!.split);
   assert.deepEqual([...new Set(counted)], ["review"]);
   // The page's ID follows its content, so answers can't be paired with a different page.
-  const again = (run: RunFile) => buildReview("review-1", sample, run, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1).page.sheet;
+  const again = (run: RunFile) => buildReview("review-1", sample, run, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1, wrong).page.sheet;
   assert.equal(again(main), page.sheet);
   assert.notEqual(again({ ...main, model: "other" }), page.sheet);
   assert.throws(() => again({ ...main, books: [{ id: "x", error: "timed out" }, ...main.books] }), /failed/);
+});
+
+test("a retake offers only wrong words he hasn't marked, and a book can go without one", () => {
+  const seen = Object.fromEntries(key.books.map((b) => [b.id, Object.keys(b.sources)]));
+  const again = wrongWords(reviewBooks, [main], 11, seen);
+  for (const b of reviewBooks) {
+    assert.ok(again[b.id].length >= 3);
+    assert.ok(!again[b.id].some((t) => seen[b.id].includes(t)));
+  }
+  const rest = Object.fromEntries(Object.entries(wrong).filter(([id]) => id !== String(reviewBooks[0].id)));
+  const k = buildReview("r", sample, main, runOf("practice", sample.filter((b) => b.split === "practice")), "review", 1, rest).key;
+  assert.equal(k.books.filter((b) => !b.warmUp && Object.values(b.sources).some((s) => s.includes("planted"))).length, 19);
+  // Only the models' words and the wrong one are on the page, never Hardcover's.
+  assert.ok(!key.books.some((b) => Object.values(b.sources).flat().includes("hardcover")));
+});
+
+test("the most-used words count real books only", () => {
+  const used = mostUsed({ ...main, books: [...main.books, { ...main.books[0], id: "fake-1" }] });
+  assert.equal(used.reduce((n, w) => n + w.books, 0), main.books.reduce((n, b) => n + b.tags!.moods.length, 0));
+  assert.ok(used.every((w, i) => !i || used[i - 1].books >= w.books));
 });
 
 test("each planted word comes from a family nobody gave that book", () => {

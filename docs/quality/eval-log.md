@@ -1,8 +1,17 @@
 # Eval Log
 
-> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 26.
+> **Status:** Living · Findings from each eval run, newest first. Last reviewed Nov 7, 2026; newest entry Dec 27.
 
 Running log of quality findings, known limitations, and decisions made while evaluating recommendation output against docs/quality/eval-set.md's rubric. Newest entries at the top.
+
+---
+
+## 2026-12-27 — Tag trial, blind review 1: doesn't count
+
+**Setup:** the five trial runs (Dec 26, 42 records each, none failed, $0.61), then Grim's blind review of 20 books.
+**Result:** no Gate 1 result. At best 73% of the judged planted words were turned away, under the 75% needed. No score was worked out.
+**Why:** too many words a page, planted words nobody had checked were wrong, and a loose meaning of "fits". The retake fixes all three; the bars stay (plan, "Review 1 didn't count").
+**Lesson:** check that a planted mistake really is one before testing a person with it.
 
 ---
 

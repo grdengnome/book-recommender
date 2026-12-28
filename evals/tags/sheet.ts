@@ -1,7 +1,8 @@
 // Builds the owner's two review pages for the tag trial: the answer key (he tags his own books
 // before the AI does) and the blind review (he marks whether each mood fits a description). In the
-// blind review each book's words are the main model's ("ai"), the cheaper model's ("cheap"),
-// Hardcover's and one planted wrong word, shuffled and unlabelled; who said what goes in a separate file the page never contains.
+// blind review each book's words are the main model's ("ai"), the cheaper model's ("cheap") and one
+// planted wrong word, shuffled and unlabelled; who said what goes in a separate file the page never
+// contains. ("hardcover" is only in the first page's file: its words left the page on Dec 27, 2026.)
 import { familyOf, tagsFor, TRAIT_NAMES, VOCABULARY } from "@/lib/tags/vocabulary";
 import { createHash } from "node:crypto";
 import { usableSubjects } from "@/lib/tags/tagBook";
@@ -9,7 +10,8 @@ import type { RunFile } from "./files";
 import { rng, shuffle, type SampleBook } from "./pick";
 
 export const WARM_UPS = 3;
-const HARDCOVER_WORDS = 3;
+// Wrong words offered per book for a separate model to check (make-sheet.mts).
+const CANDIDATES = 6;
 export type Source = "ai" | "cheap" | "hardcover" | "planted";
 export interface SheetKey { sheet: string; run: string; instructions: string; model: string; cheap?: { run: string; model: string }; books: Array<{ n: number; id: string; warmUp: boolean; band: string; sources: Record<string, Source[]> }> }
 export interface SheetPage {
@@ -25,24 +27,39 @@ const means = (tag: string) => VOCABULARY.moods.find((m) => m.tag === tag)!.mean
 export const hardcoverMoods = (b: Pick<SampleBook, "moods">) =>
   [...new Set(b.moods.flatMap((m) => tagsFor(m)).filter((t) => t.trait === "mood").map((t) => t.tag))];
 
+const tagsOf = (r: RunFile, b: SampleBook) => {
+  const tags = r.books.find((x) => x.id === String(b.id))?.tags;
+  if (!tags) throw new Error(`Run "${r.name}" has no tags for "${b.title}": finish the run first`);
+  return tags.moods.map((m) => m.tag);
+};
+
+// Candidate wrong words for each book, in a drawn order: from families that no model and no
+// Hardcover label gave it, borrowed first from what the models said about the other books, so they look like the
+// rest. `seen` holds words he has already marked on a book (a retake needs new ones).
+export function wrongWords(books: SampleBook[], runs: RunFile[], seed: number, seen: Record<string, string[]> = {}): Record<string, string[]> {
+  const random = rng(seed);
+  const said = books.flatMap((b) => runs.flatMap((r) => tagsOf(r, b)));
+  return Object.fromEntries(books.map((b) => {
+    const near = new Set([...runs.flatMap((r) => tagsOf(r, b)), ...hardcoverMoods(b)].map(familyOf));
+    const far = shuffle([...said, ...VOCABULARY.moods.map((m) => m.tag)].filter((t) => !near.has(familyOf(t)) && !seen[String(b.id)]?.includes(t)), random);
+    return [String(b.id), [...new Set(far)].slice(0, CANDIDATES)];
+  }));
+}
+
+// `wrong` is the checked wrong word for each real book; one with none gets no planted word.
 // The page's ID is a fingerprint of its content, so saved answers can only ever go with the page
 // they were given on.
-export function buildReview(name: string, sample: SampleBook[], run: RunFile, warmUpRun: RunFile, split: "review" | "sealed", seed: number, cheap?: RunFile): { page: SheetPage; key: SheetKey } {
+export function buildReview(name: string, sample: SampleBook[], run: RunFile, warmUpRun: RunFile, split: "review" | "sealed", seed: number, wrong: Record<string, string>, cheap?: RunFile): { page: SheetPage; key: SheetKey } {
   const random = rng(seed);
   for (const r of cheap ? [run, cheap] : [run]) {
     const unfinished = r.books.filter((b) => b.error).length;
     if (unfinished) throw new Error(`Run "${r.name}" has ${unfinished} books that failed: run it again before making the page`);
   }
   if (cheap && (cheap.instructions !== run.instructions || cheap.which !== run.which || cheap.names !== run.names || cheap.model === run.model)) throw new Error(`Run "${cheap.name}" isn't the same test as "${run.name}" on another model, so comparing them would mean nothing`);
-  const tagsOf = (r: RunFile, b: SampleBook) => {
-    const tags = r.books.find((x) => x.id === String(b.id))?.tags;
-    if (!tags) throw new Error(`Run "${r.name}" has no tags for "${b.title}": finish the run first`);
-    return tags.moods.map((m) => m.tag);
-  };
   const warm = shuffle(sample.filter((b) => b.split === "practice" && b.description.length < 900), random).slice(0, WARM_UPS);
   const real = shuffle(sample.filter((b) => b.split === split), random);
-  // Planted words are borrowed from what the AI said about other books, so they look like the rest.
-  const said = real.flatMap((b) => [...tagsOf(run, b), ...(cheap ? tagsOf(cheap, b) : [])]);
+  // Warm-ups don't count, so their wrong words aren't checked.
+  const warmWrong = wrongWords(warm, [warmUpRun], seed);
   const page: SheetPage = { sheet: name, kind: "review", books: [] };
   const key: SheetKey = { sheet: name, run: run.name, instructions: run.instructions, model: run.model, ...(cheap ? { cheap: { run: cheap.name, model: cheap.model } } : {}), books: [] };
   for (const [i, b] of [...warm, ...real].entries()) {
@@ -51,12 +68,9 @@ export function buildReview(name: string, sample: SampleBook[], run: RunFile, wa
     const add = (tag: string, s: Source) => (sources[tag] ??= []).push(s);
     for (const t of tagsOf(warmUp ? warmUpRun : run, b)) add(t, "ai");
     if (cheap && !warmUp) for (const t of tagsOf(cheap, b)) add(t, "cheap");
-    const all = hardcoverMoods(b);
-    for (const t of all.slice(0, HARDCOVER_WORDS)) add(t, "hardcover");
-    // A wrong word comes from a family that neither model nor Hardcover gave this book.
-    const near = new Set([...Object.keys(sources), ...all].map(familyOf));
-    const wrong = shuffle([...said, ...VOCABULARY.moods.map((m) => m.tag)].filter((t) => !near.has(familyOf(t))), random)[0];
-    if (wrong) add(wrong, "planted");
+    const plant = warmUp ? warmWrong[String(b.id)][0] : wrong[String(b.id)];
+    if (plant && sources[plant]) throw new Error("A planted word is also a model's word");
+    if (plant) add(plant, "planted");
     page.books.push({ n: i + 1, warmUp, text: b.description, subjects: usableSubjects(b.subjects), words: shuffle(Object.keys(sources), random).map((tag) => ({ tag, means: means(tag) })) });
     key.books.push({ n: i + 1, id: String(b.id), warmUp, band: b.band, sources });
   }

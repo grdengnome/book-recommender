@@ -5,6 +5,7 @@
 // he can't read by hand.
 import { callModel, modelFor } from "@/lib/ai/gateway";
 import type { AiRequestBody } from "@/lib/contracts/ai";
+import { VOCABULARY } from "@/lib/tags/vocabulary";
 import { agreementOf, type Agreement, type Pair } from "../judge/agreement";
 import { countOf, markedWords, PLANTED_MARK, type Mark, type ReviewAnswers } from "./report";
 import type { SheetKey, SheetPage } from "./sheet";
@@ -12,9 +13,9 @@ import type { SheetKey, SheetPage } from "./sheet";
 const TIMEOUT_MS = 90_000;
 export const REVIEWER_PROMPT = `You check mood words for books. You get one book's catalog description, the subjects it's listed under, and a list of words, each with its meaning. For each word, decide whether it describes how the book would feel to read.
 
-- "fits": the description supports it. It doesn't have to be the best word.
-- "doesn't": the description doesn't support it, or points the other way.
-- "can't say": there is truly too little to go on. Use it sparingly.
+- "fits": you could point to something in the description or subjects that supports it. It doesn't have to be the best word.
+- "doesn't": nothing there supports it, or it points the other way.
+- "can't say": the text could truly go either way. Use it sparingly.
 
 Judge only what's in front of you, by each word's given meaning. If you recognise the book, ignore what you remember. Judge how it would feel, not what it's about. Ignore praise and sales claims. Some of the words are wrong on purpose, so don't give any the benefit of the doubt, and judge each word on its own.
 
@@ -81,6 +82,15 @@ export async function reviewBook(book: PageBook, hooks: ReviewHooks = {}): Promi
     }
   }
   throw last ?? new Error("no usable review answer");
+}
+
+// Picks each book's planted word: the first candidate that the stronger model says nothing in the text
+// supports. Its answer covers all the candidates at once (one paid call a book).
+export async function checkedWrong(book: PageBook, candidates: string[], mark: (b: PageBook) => Promise<Record<string, Mark>>): Promise<string | undefined> {
+  if (!candidates.length) return undefined;
+  const words = candidates.map((tag) => ({ tag, means: VOCABULARY.moods.find((m) => m.tag === tag)!.means }));
+  const verdicts = await mark({ n: book.n, text: book.text, subjects: book.subjects, words });
+  return candidates.find((t) => verdicts[t] === "no");
 }
 
 // How close its score for the main model must be to the owner's.

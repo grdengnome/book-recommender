@@ -8,8 +8,8 @@ import type { RunFile } from "../evals/tags/files";
 import { addExtra, addMarks, buildExtra, emptySheet, scoreRun } from "../evals/tags/marks";
 import type { SampleBook } from "../evals/tags/pick";
 import { byStrength, compareModels, scoreReview, type Mark, type ReviewAnswers } from "../evals/tags/report";
-import { checkReviewer, readVerdicts, reviewBook, reviewRequest, REVIEWER_PROMPT } from "../evals/tags/reviewer";
-import { buildReview, type SheetKey } from "../evals/tags/sheet";
+import { checkedWrong, checkReviewer, readVerdicts, reviewBook, reviewRequest, REVIEWER_PROMPT } from "../evals/tags/reviewer";
+import { buildReview, wrongWords, type SheetKey } from "../evals/tags/sheet";
 
 const book = (id: number, split: SampleBook["split"]): SampleBook => ({ id, title: `T${id}`, author: `A${id}`, description: `The story of town ${id} and the people in it.`, genres: [], moods: [], readers: 40, split, band: id % 2 ? "known" : "lesser", subjects: ["Towns"] });
 const sample = [...Array.from({ length: 5 }, (_, i) => book(i + 1, "practice")), ...Array.from({ length: 20 }, (_, i) => book(i + 101, "review"))];
@@ -23,7 +23,9 @@ const review = sample.filter((b) => b.split === "review");
 const main = runOf("main", "big", review);
 const cheap = runOf("cheap", "small", review, 1);
 const warm = runOf("practice", "big", sample.filter((b) => b.split === "practice"));
-const { page, key } = buildReview("review-1", sample, main, warm, "review", 1, cheap);
+const firstOf = (c: Record<string, string[]>) => Object.fromEntries(Object.entries(c).map(([id, w]) => [id, w[0]]));
+const wrong = firstOf(wrongWords(review, [main, cheap], 1));
+const { page, key } = buildReview("review-1", sample, main, warm, "review", 1, wrong, cheap);
 
 const answers = (mark: (sources: string[], n: number, tag: string) => Mark, k: SheetKey = key): ReviewAnswers =>
   ({ sheet: k.sheet, books: Object.fromEntries(k.books.map((b) => [b.n, { marks: Object.fromEntries(Object.entries(b.sources).map(([t, s]) => [t, mark(s, b.n, t)])) }])) });
@@ -51,7 +53,7 @@ test("the cheaper model's words are on the page, and nothing says so", () => {
 });
 
 test("the two models must have had the same test", () => {
-  const build = (c: RunFile) => buildReview("r", sample, main, warm, "review", 1, c);
+  const build = (c: RunFile) => buildReview("r", sample, main, warm, "review", 1, wrong, c);
   assert.throws(() => build({ ...cheap, instructions: "other" }), /same test/);
   assert.throws(() => build({ ...cheap, model: "big" }), /same test/);
   assert.throws(() => build({ ...cheap, books: [{ id: "x", error: "timed out" }, ...cheap.books] }), /failed/);
@@ -104,6 +106,17 @@ test("a review answer must give every word exactly one verdict", () => {
   assert.throws(() => readVerdicts({ verdicts: [v("quiet"), v("quiet"), v("eerie")] }, b), /repeated/);
   assert.throws(() => readVerdicts({ verdicts: [v("cozy"), v("eerie")] }, b), /wrong/);
   assert.throws(() => readVerdicts({}, b), /expected shape/);
+});
+
+test("a planted word must be one the checking model says nothing supports", async () => {
+  const b = { n: 0, text: "A quiet town.", subjects: ["Towns"] };
+  const mark = (no: string[]) => async (q: { text?: string; words?: Array<{ tag: string }> }) => {
+    assert.equal(q.text, b.text);
+    return Object.fromEntries(q.words!.map((w) => [w.tag, w.tag === "eerie" ? "unsure" as const : no.includes(w.tag) ? "no" as const : "yes" as const]));
+  };
+  assert.equal(await checkedWrong(b, ["quiet", "eerie", "funny", "epic"], mark(["funny", "epic"])), "funny");
+  assert.equal(await checkedWrong(b, ["quiet", "eerie"], mark([])), undefined);
+  assert.equal(await checkedWrong(b, [], mark([])), undefined);
 });
 
 test("an incomplete review answer is asked once more, then given up on", async () => {
@@ -193,7 +206,7 @@ test("after a second review, each run is scored on the books it covers", () => {
   const more = [...sample, ...Array.from({ length: 20 }, (_, i) => book(i + 201, "sealed"))];
   const sealedBooks = more.filter((b) => b.split === "sealed");
   const second = { ...runOf("second", "big", sealedBooks), which: "sealed" as const, instructions: "new" };
-  const p2 = buildReview("review-2", more, second, warm, "sealed", 2);
+  const p2 = buildReview("review-2", more, second, warm, "sealed", 2, firstOf(wrongWords(sealedBooks, [second], 2)));
   const both = addMarks(saved, p2.key, answers((s) => (s.includes("planted") ? "no" : "yes"), p2.key), more);
   assert.equal(Object.keys(both.books).length, 40);
   assert.deepEqual([scoreRun(both, main, more).books, scoreRun(both, second, more).books], [20, 20]);
