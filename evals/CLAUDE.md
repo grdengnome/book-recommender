@@ -49,10 +49,10 @@ Paid runs come out of a $25 a month ceiling, not a target (3.16).
 - **Nothing paid is bought twice.** Judge and baseline answers are cached (3.12). Don't bypass the cache without a reason.
 - **Grim runs paid evals** in his Codespace unless he says otherwise.
 
-## The tag trial (6.31)
+## The tag trial (6.31, 6.32)
 
-- Tune the tagger's instructions on the practice books only. The review books are never read for tuning, and the sealed books aren't tagged or read unless the first review fails.
-- Don't show Grim whose word is whose, or any score, before he has finished a review. The AI reviewer goes after him, never counts towards Gate 1, and isn't relied on until it matches him.
+- Tune the tagger's instructions on the practice books only. The review books are never read for tuning, and the 20 sealed books aren't tagged or read until the one check at the 500-book pilot (6.32).
+- Don't show Grim whose word is whose, or any score, before he has finished a review. The AI reviewer goes after him, never counts towards Gate 1, and isn't relied on: it was too generous against his marks.
 - Compare tagging models by his saved marks (`tags/marks.mts`), never by how often they agree with each other. Don't edit the saved answer sheet by hand.
 
 ## Case sets

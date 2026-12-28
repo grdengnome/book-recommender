@@ -1531,5 +1531,6 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **One small tuning round:** *curious* and *informative* made clearer, summaries checked in code, and Haiku asked twice as well. Details in the [plan](./quality/tag-vocabulary-plan.md), "Practice changes".
 - **The tuning round was undone.** Rerun on the practice books (about $0.20), it missed three of the five bars set beforehand, so the first instructions are back and locked. The code check on summaries stays.
 - **The trial ran ($0.61), and Grim did the blind review (Dec 27). It didn't count:** too many planted words may have got through. The page was partly to blame, so the one retake has fewer words, checked wrong words and a clearer rule. Both bars stay.
+- **Gate 1: a narrow miss, and we go ahead (Dec 27).** 77% of Sonnet's moods fit in Grim's retake, against 80% needed; Haiku was level at 76%. Grim read it as a proof of concept that works most of the time. Moods are stored with their strength and will be weighed by it, Haiku tags for now, and the sealed books wait for the 500-book pilot (decision 6.32).
 
-**Next:** Grim's retake, then the AI reviewer and the Gate 1 report.
+**Next:** plan index stage 3, the database.

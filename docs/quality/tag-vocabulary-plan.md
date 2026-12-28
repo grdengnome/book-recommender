@@ -183,3 +183,33 @@ Both models tagged the practice books twice more with `tagger-v2` (about $0.20).
 - The clearer rule asks for evidence, so it may lower the AI's score as easily as raise it.
 - Grim has seen these 20 books and most of the words once, so some marks may come from memory. A few days between the two helps. Where two new words sit side by side, exactly one is wrong, so someone who remembered the first page could guess better than blind.
 - Opus both picks the planted and added words and is the AI reviewer, so its marks on them don't count: turning the planted ones away no longer says anything about it. Its agreement with Grim, which leaves those words out, is what decides.
+
+## Gate 1 result, Dec 27, 2026: a narrow miss, and we go ahead anyway
+
+The retake counted: Grim marked all 20 books with no Can't say, and 19 of the 20 planted words were turned away.
+
+| Measure | Sonnet (main) | Haiku |
+|---|---|---|
+| **Words that fit** | **77%** (56 of 73), needed 80% | 76% (58 of 76) |
+| Likely range | 65% to 88% | Against Sonnet: 10 points lower to 8 higher |
+| Clear or strong words | 82% (40 of 49) | 86% (44 of 51) |
+| Hints | 67% (16 of 24) | 56% (14 of 25) |
+| Same mood both times | 77% | 61% |
+
+- **Rules:** none broken.
+- **Fame:** well-known books 76%, lesser-known 77%, with about as many moods each (3.7 and 3.6). Hiding names did its job.
+- **The AI reviewer isn't reliable enough.** Agreement beyond luck was 0.31 (0.6 needed). It approved 91% of Sonnet's words against Grim's 77%, and turned away only 9 of the 26 real words he did. It can't check the pilot in his place.
+- **Grim's own books:** 14 of his 45 moods were the same word, 11 more a close one.
+- **Cost:** about $1.65 for the whole trial.
+
+**This is a miss, and it isn't being relabelled.** The plan's next step was a fix and a review of the sealed books. Grim chose to go ahead instead (decision 6.32, with the reasons).
+
+**What the result can't tell us.** Grim marked the same books twice, first with "it only has to fit", then with "could you point to something?". Of 108 words he answered firmly both times, 86 stayed the same, 22 moved from Fits to Doesn't, and none moved back. So part of the miss is the wording of the question. Looking afterwards at the 13 clear or strong words he turned away, Claude thought he was strict on 4, the AI overreached on 3, and 6 could go either way. That look covered only the words he rejected, so it can't correct the score, and his marks weren't changed.
+
+**One correction:** Claude's read of the practice books said hints were about as good as stronger words. Grim's review says they aren't.
+
+**Carried to the 500-book pilot.** Two suggestions from Claude, for Grim to settle before anyone marks anything:
+- **Ask what the app needs:** "If a reader asked for a book that feels like this, would they be happy to get this one?" Agree first on what result would make us stop. The sealed books are used once.
+- **Steer with mood tags, never enforce with them.** A reader's hard rules are promises (3.9), and a missing tag would break one silently.
+
+**Still open:** the limit of five moods a book, which Grim found tight. 37 words were used on fewer than 5 books and 11 never, so they stay unproven until the pilot.
