@@ -120,6 +120,9 @@ test("a planted word must be one the checking model says nothing supports", asyn
   assert.deepEqual(await checkedExtras(b, c, ["quiet"], mark(["funny", "cozy"])), { planted: "funny", filler: "tender" });
   assert.deepEqual(await checkedExtras(b, c, ["quiet", "funny"], mark(["funny"])), { planted: "funny" });
   assert.deepEqual(await checkedExtras(b, c, ["quiet"], mark([])), {});
+  // Another drawn word that turns out to fit will do; with nothing that fits, no wrong word goes in.
+  assert.deepEqual(await checkedExtras(b, c, ["quiet"], mark(["funny", "cozy", "tender"])), { planted: "funny", filler: "epic" });
+  assert.deepEqual(await checkedExtras(b, c, ["quiet"], mark(["funny", "epic", "cozy", "tender"])), {});
 });
 
 test("a filler word never touches a score", () => {

@@ -49,7 +49,7 @@ export function extraWords(books: SampleBook[], runs: RunFile[], seed: number, s
     const old = seen?.[String(b.id)] ?? [];
     const familiar = shuffle(old.filter((t) => !models.has(familyOf(t))), random);
     const far = shuffle([...said, ...VOCABULARY.moods.map((m) => m.tag)].filter((t) => !near.has(familyOf(t)) && !old.includes(t)), random);
-    const fitting = seen ? shuffle(VOCABULARY.moods.map((m) => m.tag).filter((t) => near.has(familyOf(t)) && !given.includes(t) && !old.includes(t)), random).slice(0, CANDIDATES) : [];
+    const fitting = seen ? shuffle(VOCABULARY.moods.map((m) => m.tag).filter((t) => near.has(familyOf(t)) && !given.includes(t) && !old.includes(t)), random).slice(0, CANDIDATES + 2) : [];
     return [String(b.id), { wrong: [...new Set([...familiar, ...far])].slice(0, CANDIDATES), fitting }];
   }));
 }

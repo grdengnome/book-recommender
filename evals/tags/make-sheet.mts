@@ -65,10 +65,7 @@ if (kind === "key") {
   const extras: Record<string, Extras> = Object.fromEntries(checked);
   const confirmed = Object.values(extras).filter((e) => e.planted).length;
   if (confirmed < books.length * 0.9) throw new Error(`Only ${confirmed} of ${books.length} books have a confirmed wrong word, too few for the check on the marks. Tell Claude.`);
-  // A new wrong word with no new fitting word beside it could be spotted from memory. The message
-  // stays vague, since the reviewer reads it.
-  const exposed = seen ? books.filter((b) => { const e = extras[String(b.id)]; return e.planted && !e.filler && !seen[String(b.id)]?.includes(e.planted); }).length : 0;
-  console.log(`Wrong words confirmed for ${confirmed} of ${books.length} books.${exposed ? ` ${exposed} books have no spare word (tell Claude).` : ""} ${spendSummary()}`);
+  console.log(`Wrong words confirmed for ${confirmed} of ${books.length} books. ${spendSummary()}`);
   const { page, key } = buildReview(name, sample, run, loadRun(process.env.WARM_UP_RUN ?? "practice"), split, seed, extras, cheap);
   // Replacing the sources would orphan answers already given on the first page.
   if (existsSync(sources) && readJson<SheetKey>(sources, "").sheet !== key.sheet) throw new Error(`${name} was already made from different tags, so answers may exist for it. Tell Claude before deleting ${name}-sources.json.`);

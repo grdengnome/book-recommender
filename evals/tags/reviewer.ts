@@ -85,14 +85,16 @@ export async function reviewBook(book: PageBook, hooks: ReviewHooks = {}): Promi
 }
 
 // Picks each book's planted word: the first candidate that the stronger model says nothing in the
-// text supports. If that word is new to him on a retake, a new word that does fit goes in as well.
-// One paid call a book covers every candidate.
+// text supports. If that word is new to him on a retake, a new word that does fit goes in as well; if
+// none does, the book gets no planted word, since it would be the only new one. One paid call a book.
 export async function checkedExtras(book: PageBook, c: { wrong: string[]; fitting: string[] }, seen: string[] | undefined, mark: (b: PageBook) => Promise<Record<string, Mark>>): Promise<Extras> {
   const words = [...c.wrong, ...c.fitting].map((tag) => ({ tag, means: VOCABULARY.moods.find((m) => m.tag === tag)!.means }));
   const verdicts = await mark({ n: book.n, text: book.text, subjects: book.subjects, words });
   const planted = c.wrong.find((t) => verdicts[t] === "no");
-  const filler = planted && seen && !seen.includes(planted) ? c.fitting.find((t) => verdicts[t] === "yes") : undefined;
-  return { ...(planted ? { planted } : {}), ...(filler ? { filler } : {}) };
+  if (!planted) return {};
+  if (!seen || seen.includes(planted)) return { planted };
+  const filler = [...c.fitting, ...c.wrong].find((t) => !seen.includes(t) && verdicts[t] === "yes");
+  return filler ? { planted, filler } : {};
 }
 
 // How close its score for the main model must be to the owner's.
