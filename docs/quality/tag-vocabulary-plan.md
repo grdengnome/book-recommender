@@ -204,9 +204,9 @@ The retake counted: Grim marked all 20 books with no Can't say, and 19 of the 20
 
 **This is a miss, and it isn't being relabelled.** The plan's next step was a fix and a review of the sealed books. Grim chose to go ahead instead (decision 6.32, with the reasons).
 
-**What the result can't tell us.** Grim marked the same books twice, first with "it only has to fit", then with "could you point to something?". Of 108 words he answered firmly both times, 86 stayed the same, 22 moved from Fits to Doesn't, and none moved back. So part of the miss is the wording of the question. Looking afterwards at the 13 clear or strong words he turned away, Claude thought he was strict on 4, the AI overreached on 3, and 6 could go either way. That look covered only the words he rejected, so it can't correct the score, and his marks weren't changed.
+**What the result can't tell us.** Grim marked the same books twice, first with "it only has to fit", then with "could you point to something?". Of 108 words he answered firmly both times, 86 stayed the same, 22 moved from Fits to Doesn't (17 were the models' words, 5 planted or added ones), and none moved back. So part of the miss is probably the wording of the question. He had also seen the books before and knew the first review hadn't counted, so the wording may not be the only cause. Looking afterwards at the 13 clear or strong words he turned away, Claude thought he was strict on 4, the AI overreached on 3, and 6 could go either way. That look covered only the words he rejected, so it can't correct the score, and his marks weren't changed.
 
-**One correction:** Claude's read of the practice books said hints were about as good as stronger words. Grim's review says they aren't.
+**One correction:** Claude's read of the practice books said hints were about as good as stronger words. Grim's review says they aren't: clearly for Haiku, while Sonnet's gap could still be luck (8 of its 17 misses were hints).
 
 **Carried to the 500-book pilot.** Two suggestions from Claude, for Grim to settle before anyone marks anything:
 - **Ask what the app needs:** "If a reader asked for a book that feels like this, would they be happy to get this one?" Agree first on what result would make us stop. The sealed books are used once.

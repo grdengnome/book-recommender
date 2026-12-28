@@ -10,9 +10,9 @@ Running log of quality findings, known limitations, and decisions made while eva
 
 **Setup:** Grim's retake of the blind review: 20 books, Sonnet's and Haiku's moods and one checked wrong word each, unlabelled. Then Opus on the same pages. About $1.65 for the whole trial.
 **Result:** 77% of Sonnet's moods fit (56 of 73; likely range 65% to 88%), needed 80%. Haiku 76%. 19 of 20 planted words turned away.
-**Findings:** hints are weak (67% and 56%) and clear or strong words aren't (82% and 86%). Lesser-known books did as well as famous ones. Opus as reviewer is too generous to stand in for Grim (agreement beyond luck 0.31).
+**Findings:** hints fit less often than clear or strong words: clearly for Haiku (56% against 86%), possibly by luck for Sonnet (67% against 82%). Lesser-known books did as well as famous ones. Opus as reviewer is too generous to stand in for Grim (agreement beyond luck 0.31).
 **What followed:** recorded as a miss; Grim goes ahead with moods weighted by strength (decision 6.32).
-**Lesson:** how "fits" is worded moved 22 of 108 repeated answers, all one way. Agree the question before the pass mark, and ask what the app needs, not what a librarian would.
+**Lesson:** after "fits" was worded more strictly, 22 of 108 repeated answers moved, all one way. Agree the question before the pass mark, and ask what the app needs, not what a librarian would.
 
 ---
 
