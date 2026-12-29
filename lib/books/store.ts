@@ -143,7 +143,7 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
       for (const h of list.hiddenCovers) await hideCover(tx, h.source, h.ref, h.reason);
     }),
 
-    hideCover: (source, ref, reason) => hideCover(db, source, ref, reason),
+    hideCover: (source, ref, reason) => db.transaction((tx) => hideCover(tx, source, ref, reason)),
 
     async saveSourceRecord(r) {
       await db.query(
@@ -158,9 +158,11 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
 
     mergeBooks: (keep, gone) => db.transaction(async (tx) => {
       if (keep === gone) throw new Error("A book can't be merged into itself");
-      const found = await tx.query<{ id: string; status: string }>("select id::text as id, status from catalog.works where id = any($1::uuid[]) for update", [[keep, gone]]);
-      if (found.length !== 2) throw new Error("Both books must exist and not already be merged");
-      if (found.find((w) => w.id === keep)!.status === "withdrawn") throw new Error("A book can't be merged into a withdrawn one");
+      const ids = await tx.query("select id from catalog.book_ids where id = any($1::uuid[]) and merged_into is null", [[keep, gone]]);
+      if (ids.length !== 2) throw new Error("Both books must exist and not already be merged");
+      // The one that goes may be only an ID, if nothing has been saved under it since a rebuild.
+      const [kept] = await tx.query<{ status: string }>("select status from catalog.works where id = $1 for update", [keep]);
+      if (!kept || kept.status === "withdrawn") throw new Error("A book can only be merged into one that's on the shelf");
       await tx.query("update catalog.external_ids set book_id = $1 where book_id = $2", [keep, gone]);
       await tx.query("update catalog.editions set work_id = $1 where work_id = $2", [keep, gone]);
       await tx.query("update catalog.covers g set work_id = $1 where g.work_id = $2 and not exists (select from catalog.covers k where k.work_id = $1 and k.source = g.source and k.source_ref = g.source_ref)", [keep, gone]);
@@ -190,8 +192,11 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
   };
 }
 
-async function hideCover(db: Db, source: string, ref: string, reason: HiddenReason): Promise<void> {
-  await db.query("insert into catalog.hidden_covers (source, source_ref, reason) values ($1, $2, $3) on conflict do nothing", [source, ref, reason]);
+async function hideCover(tx: Db, source: string, ref: string, reason: HiddenReason): Promise<void> {
+  await tx.query("insert into catalog.hidden_covers (source, source_ref, reason) values ($1, $2, $3) on conflict do nothing", [source, ref, reason]);
+  // A book that showed it gets another of its covers, if it has one.
+  const showed = await tx.query<{ id: string }>("update catalog.works w set default_cover_id = null from catalog.covers c where c.id = w.default_cover_id and c.source = $1 and c.source_ref = $2 returning w.id::text as id", [source, ref]);
+  await fillDefaults(tx, showed.map((w) => w.id));
 }
 
 async function saveBook(tx: Db, book: BookInput): Promise<SaveOutcome> {

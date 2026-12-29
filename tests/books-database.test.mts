@@ -224,6 +224,10 @@ test("a hidden cover disappears at once from every book, and saving the book aga
   assert.equal((await store.byIds(ids)).filter((b) => b.cover).length, 0);
   await save(river());
   assert.equal((await store.byIds(ids)).filter((b) => b.cover).length, 0);
+  // A book with another cover shows that one instead.
+  for (const ref of ["80", "81"]) await save(small(1, { externalIds: [ol("OL30W")], title: { value: "Two covers", source: "openlibrary" }, cover: { ...cover, ref, url: `https://x/${ref}.jpg` } }));
+  await store.hideCover("openlibrary", "81", "taken down");
+  assert.equal((await store.byIds([bookId(ol("OL30W"))]))[0].cover?.url, "https://x/80.jpg");
 });
 
 test("a withdrawn book found in another catalog keeps its ID, and one that's now two books is a conflict", async () => {
@@ -238,6 +242,12 @@ test("a withdrawn book found in another catalog keeps its ID, and one that's now
   await store.removeSource("hardcover");
   const live = await save(small(7));
   assert.deepEqual(await store.saveBook(small(7, { externalIds: [ol("OL7W"), hc("67")] })), { outcome: "conflict", between: [other, live].sort() });
+  // After a rebuild the withdrawn one is only an ID, and the conflict can still be settled.
+  const list = await store.exportPermanent();
+  await db.exec("truncate catalog.book_ids, catalog.authors cascade");
+  await store.restorePermanent(list);
+  await save(small(7));
+  await assert.rejects(store.mergeBooks(other, live), /on the shelf/);
   await store.mergeBooks(live, other);
   assert.deepEqual((await store.byIds([other])).map((b) => b.id), [live]);
 });

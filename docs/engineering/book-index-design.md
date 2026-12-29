@@ -236,7 +236,7 @@ Covers are a core part of what makes the app distinctive: having the images, pre
 | Date fetched | Nov 20, 2026 |
 | Terms | "display only, credit and link back required" |
 | Check result | real cover / stand-in rejected |
-| Visibility | shown / hidden (the kill switch: one cover, or every cover from a publisher; a permanent list, so a rebuild can't undo it) |
+| Visibility | shown / hidden (the kill switch; a permanent list, so a rebuild can't undo it). Built for one cover at a time; one publisher at once, or everything, comes before friends use the app |
 
 **Every generated variant records how it was made** (its recipe), so it can be referenced or recreated even after the design engine changes: engine or provider, model and version, prompt (a versioned prompt file in the repo), settings (seed, scale, other parameters), the input cover, the code version, date, approval and cost. AI tools don't always reproduce exactly, so the saved file is the source of truth and the recipe is the record.
 
