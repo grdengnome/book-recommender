@@ -228,6 +228,9 @@ test("a hidden cover disappears at once from every book, and saving the book aga
   for (const ref of ["80", "81"]) await save(small(1, { externalIds: [ol("OL30W")], title: { value: "Two covers", source: "openlibrary" }, cover: { ...cover, ref, url: `https://x/${ref}.jpg` } }));
   await store.hideCover("openlibrary", "81", "taken down");
   assert.equal((await store.byIds([bookId(ol("OL30W"))]))[0].cover?.url, "https://x/80.jpg");
+  // Even when the catalog keeps offering the hidden one.
+  await save(small(1, { externalIds: [ol("OL30W")], title: { value: "Two covers", source: "openlibrary" }, cover: { ...cover, ref: "81", url: "https://x/81.jpg" } }));
+  assert.equal((await store.byIds([bookId(ol("OL30W"))]))[0].cover?.url, "https://x/80.jpg");
 });
 
 test("a withdrawn book found in another catalog keeps its ID, and one that's now two books is a conflict", async () => {
@@ -250,6 +253,17 @@ test("a withdrawn book found in another catalog keeps its ID, and one that's now
   await assert.rejects(store.mergeBooks(other, live), /on the shelf/);
   await store.mergeBooks(live, other);
   assert.deepEqual((await store.byIds([other])).map((b) => b.id), [live]);
+
+  // Straight after a rebuild both may be only IDs. They can still be merged, then saved as one book.
+  const [a, b] = [await save(small(8)), await save(small(9))];
+  const second = await store.exportPermanent();
+  await db.exec("truncate catalog.book_ids, catalog.authors cascade");
+  await store.restorePermanent(second);
+  const both = small(8, { externalIds: [...small(8).externalIds, ...small(9).externalIds] });
+  assert.equal((await store.saveBook(both)).outcome, "conflict");
+  await store.mergeBooks(a, b);
+  assert.equal(await save(both), a);
+  assert.deepEqual((await store.byIds([b])).map((x) => x.id), [a]);
 });
 
 test("broken characters in catalog text are cleaned, not refused", async () => {

@@ -160,9 +160,11 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
       if (keep === gone) throw new Error("A book can't be merged into itself");
       const ids = await tx.query("select id from catalog.book_ids where id = any($1::uuid[]) and merged_into is null", [[keep, gone]]);
       if (ids.length !== 2) throw new Error("Both books must exist and not already be merged");
-      // The one that goes may be only an ID, if nothing has been saved under it since a rebuild.
-      const [kept] = await tx.query<{ status: string }>("select status from catalog.works where id = $1 for update", [keep]);
-      if (!kept || kept.status === "withdrawn") throw new Error("A book can only be merged into one that's on the shelf");
+      // Either may be only an ID, if nothing has been saved under it since a rebuild. But a stored book
+      // is never merged into a bare ID or a withdrawn book, which would lose it.
+      const found = await tx.query<{ id: string; status: string }>("select id::text as id, status from catalog.works where id = any($1::uuid[]) for update", [[keep, gone]]);
+      const kept = found.find((w) => w.id === keep);
+      if (kept ? kept.status === "withdrawn" : found.length) throw new Error("A book can only be merged into one that's on the shelf");
       await tx.query("update catalog.external_ids set book_id = $1 where book_id = $2", [keep, gone]);
       await tx.query("update catalog.editions set work_id = $1 where work_id = $2", [keep, gone]);
       await tx.query("update catalog.covers g set work_id = $1 where g.work_id = $2 and not exists (select from catalog.covers k where k.work_id = $1 and k.source = g.source and k.source_ref = g.source_ref)", [keep, gone]);
@@ -273,7 +275,8 @@ async function saveBook(tx: Db, book: BookInput): Promise<SaveOutcome> {
          edition_id = excluded.edition_id, publisher = excluded.publisher, checked_real = excluded.checked_real or covers.checked_real, fetched_at = now()`,
       [id, c.source, c.ref, c.url, c.width ?? null, c.height ?? null, c.terms, edition, c.publisher ?? null, c.checkedReal ?? false],
     );
-    await tx.query("update catalog.works set default_cover_id = (select id from catalog.covers where work_id = $1 and source = $2 and source_ref = $3) where id = $1", [id, c.source, c.ref]);
+    await tx.query("update catalog.works set default_cover_id = (select id from catalog.covers c where work_id = $1 and source = $2 and source_ref = $3 and not exists (select from catalog.hidden_covers h where h.source = c.source and h.source_ref = c.source_ref)) where id = $1", [id, c.source, c.ref]);
+    await fillDefaults(tx, [id]); // this cover may be hidden: show another, if there is one
   }
   return { outcome: stored ? "updated" : "added", id };
 }
