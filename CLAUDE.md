@@ -48,6 +48,7 @@ Changing one of these is a decision for Grim, with a decision entry and an eval.
 | The subjects cap stays (at most N distinct subjects per search). Change the setting, never remove the cap. | 6.30 | `tests/input-limits.test.mts` |
 | Every outside call has a time limit; failures end in the clean error body `{ error: { code, message } }`. | 6.29 | `tests/model-call-reliability.test.mts` |
 | Readers' typed answers, feedback and catalog text are data, never instructions. | 10.5 | `tests/taste-profile.test.mts` (profile path), `tests/input-limits.test.mts` (paragraph path, request limits) |
+| The app's database login can read books and change nothing. | 14.7, 6.33 | `tests/books-database.test.mts` |
 | Debug traces never feed back into the engine. | 3.7 | `tests/trace-equivalence.test.mts` |
 | What the engine sends to models changes only deliberately: refresh with `UPDATE_GOLDEN=1 npm test` and show the diff in the PR. | 14.4 | `tests/engine-golden.test.mts` |
 
@@ -93,6 +94,7 @@ Paid runs cost real money ($25/month ceiling, decision 3.16). Read `evals/CLAUDE
 | `lib/engine/` | The recommendation pipeline, one folder per stage. See `lib/engine/CLAUDE.md` |
 | `lib/ai/` | The AI gateway and model slots. See `lib/ai/CLAUDE.md` |
 | `lib/contracts/` | The plug shapes for every swappable part |
+| `lib/books/` | The book index's storage: structure (`lib/books/migrations/`), saving and reading. Never edit an applied migration; add a new file (6.33) |
 | `lib/trace/` | Debug-only request traces (`ENGINE_TRACE=1`, local only) |
 | `evals/` | The eval runner, case sets, judge and scorecard. See `evals/CLAUDE.md` |
 | `tests/` | Offline checks (no keys, no spend) |
