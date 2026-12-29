@@ -4,7 +4,7 @@
 // some of these books are kept unread for a later blind check.
 //   node --no-warnings --env-file=.env.local --import ./tests/support/resolve.mts scripts/catalog-gaps.mts
 // The raw records are kept in .local/catalog-gaps.json (never committed), so a rerun is instant.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { BookInput, EditionInput } from "@/lib/contracts/books";
 import { bookPipelineStore } from "@/lib/books/store";
 import { hardcoverTags, type HardcoverBookRecord } from "@/lib/engine/sources/hardcover/findBook";
@@ -51,7 +51,18 @@ async function lookUp(title: string, author: string): Promise<Raw> {
   }
 }
 
-const saved: Record<string, Raw> = existsSync(RAW) ? JSON.parse(readFileSync(RAW, "utf8")) : {};
+function earlier(): Record<string, Raw> {
+  let text: string;
+  try {
+    text = readFileSync(RAW, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return {}; // the first run
+    throw err;
+  }
+  return JSON.parse(text);
+}
+
+const saved = earlier();
 for (const [i, b] of sample.books.entries()) {
   if (!saved[b.id] || saved[b.id].failed) saved[b.id] = await lookUp(b.title, b.author);
   if ((i + 1) % 10 === 0) {

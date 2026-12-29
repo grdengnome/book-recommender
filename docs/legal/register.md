@@ -25,7 +25,7 @@ The closest precedent, *Perfect 10 v. Amazon* (9th Cir. 2007), found thumbnail i
 - **The cover is never altered.** Our art goes around it (frames, foil and holographic edges, backgrounds, rarity emblems), never on it. Effects stay around the cover's edges until a lawyer says otherwise.
 - **Every card works without a cover,** using our own art, so a takedown is a non-event.
 - **Every cover records where it came from:** source, publisher, date, terms ([book index design, Part 5](../engineering/book-index-design.md)).
-- **A kill switch:** hide covers for one book, one publisher, or everything, instantly, with no redeploy. *Status, Dec 28: only one cover at a time is built, and the app shows no stored covers yet. X.*
+- **A kill switch:** hide covers for one book, one publisher, or everything, instantly, with no redeploy. *Status, Dec 28: only one cover at a time is built, and the app shows no stored covers yet. The rest comes before friends use the app ([design](../engineering/book-index-design.md), Part 5).*
 - **A visible takedown contact,** with a quick response.
 - **Credit and a link back** to the source, which Open Library asks for.
 - **Sources' own rules are respected:** Open Library's Covers API is for display on public websites, not bulk download or a high-traffic backend; bulk covers come from its archive.org files or by asking Open Library.
