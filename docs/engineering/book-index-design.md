@@ -1,8 +1,8 @@
 # Book index design
 
-> **Status:** Draft · Parts 1–3 agreed Nov 16, 2026; Part 4 agreed Nov 17; Part 5 agreed Nov 20; Part 6 agreed Nov 22; Part 7 agreed Nov 23. The design is complete; nothing is built yet.
+> **Status:** Draft · Parts 1–3 agreed Nov 16, 2026; Part 4 agreed Nov 17; Part 5 agreed Nov 20; Part 6 agreed Nov 22; Part 7 agreed Nov 23. The design is complete. Built so far: the tag vocabulary and tagger (stage 2) and the books side of the database (stage 3a, not yet connected to a host).
 
-The book index is our own database of books: the engine's backbone (decision 6.14). It is designed for the whole product (collection, rankings, reading stats, year summaries, premium), but v0 builds only a starter slice. This doc is the agreed design so far. The reasons are in [decisions](../decisions.md) 1.14, 3.16–3.17, 6.17–6.28, 9.14, 10.8–10.13, 11.11 and 14.7.
+The book index is our own database of books: the engine's backbone (decision 6.14). It is designed for the whole product (collection, rankings, reading stats, year summaries, premium), but v0 builds only a starter slice. This doc is the agreed design so far. The reasons are in [decisions](../decisions.md) 1.14, 3.16–3.17, 6.17–6.28, 6.31–6.33, 9.14, 10.8–10.13, 11.11 and 14.7.
 
 ## Where the design stands
 
@@ -157,19 +157,38 @@ The daily cap = monthly budget ÷ 30 ÷ cost per recommendation. Cost per recomm
 
 **Professional setup:**
 - A Neon branch (a copy of the database) for development and evals, so experiments never touch real reader data.
-- A fake stand-in for every contract, so automatic tests stay offline with no keys.
+- A stand-in for every contract, so automatic tests stay offline with no keys. For the two on the database, it's a real Postgres in memory ([6.33](../decisions.md)).
 - Neon, file storage and Vercel in one region.
 - Neon's connection pooler, built for serverless apps that open many short connections.
 
 ### What the database holds
 
+**The questions it must answer.** Each has a home below; a new screen or feature starts by adding its question here.
+
+| Question | Answered from |
+|---|---|
+| Which books fit these hard rules: fiction or not, audience, length? | works (category, audience), the default edition's pages |
+| Which feel tense, slow, bittersweet? How strongly? | work_tags (mood strength, pace, ending…) |
+| Which are standalone, or first in a series? Recent or classic? | works (series, first-published year) |
+| What goes on this book's card? | works, authors, the default edition and cover, the summary |
+| Which books have no cover, no description, or need a check? | works (status), covers |
+| Where did this fact come from, and may we use it? | works.sources, the source on every label, edition and cover |
+| What made this tag? | tag_sets (model, instructions, word list, source texts) |
+| Is this the same book as that one? Which book did this old ID become? | external_ids, book_ids, the title-and-surname key |
+| Later, for a reader's profile: what do the books they liked have in common? | moods, pace, length, era, original language, authors, all by our book ID |
+
+The structure itself is `lib/books/migrations/`, and what the app may ask for is `lib/contracts/books.ts`.
+
 ```
 BOOK SIDE (changes slowly, read constantly)
-works ──< editions ──< covers ──< cover_variants   (original, enhanced; rarity later)
+book_ids ── works            (every ID ever given, and what it was merged into; never deleted)
+  └──< external_ids           (Open Library, Hardcover, ISBN…)
+works ──< editions ──< covers ──< cover_variants   (variants are created by the cover track)
   │└──< work_authors >── authors
-  ├──< external_ids      (Open Library, Hardcover, ISBN…)
-  ├──< source_records    (data as received, kept raw)
-  └──< work_tags         (tag, source, confidence, vocabulary version)
+  ├──< work_labels       (subjects, genres and Hardcover's moods, as each source words them)
+  └──< tag_sets ──< work_tags   (one AI pass: model, instructions, word list, source texts,
+                                 summary; then each tag, with a strength for moods)
+source_records               (data as received, kept raw, by the source's own ID)
 
 READER SIDE (grows forever, written constantly)
 visitors ──< recommendations ──< recommendation_picks >── works
@@ -254,7 +273,7 @@ A backup is a saved file, not a second database.
 
 | What | How | Why |
 |---|---|---|
-| Book index | Keep the pipeline's output files | Rebuild without paying to re-tag or re-enhance |
+| Book index | Keep the pipeline's output files, the list of IDs first of all (6.33) | Rebuild without paying to re-tag or re-enhance, and with every book's ID unchanged |
 | Reader data | One export before the friend test, plus one after any deletion | Neon Free can only rewind 6 hours |
 | Card files | A second copy somewhere other than the main storage | Enhanced covers cost money and time to remake, and can't always be reproduced exactly |
 | Proof | One restore drill before friends use the app | An untested backup isn't a backup |
@@ -360,7 +379,9 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 | 1 | Test readers v2 (about 60 new held-out readers as replayable question-flow answers, versioned, split; 3.26) | Grim's review; every profile valid |
 | 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 80-book trial with Grim's blind review ([plan](../quality/tag-vocabulary-plan.md)) |
 | **Gate 1** | **Are tags worth it?** | At least 80% of the AI's moods fit, in Grim's blind review, with no rule broken (6.31). **Dec 27: missed at 77%; Grim chose to go ahead ([6.32](../decisions.md))**, with one more check at stage 4 |
-| 3 | Database foundation: Neon, the books and reader-data contracts with test stand-ins, setup scripts, read-only and no-delete logins | Offline contract tests; the "can't delete" test; wake-up and query times from Vercel |
+| 3a | Database, books side: the contract, the structure, setup scripts, a read-only login for the app ([6.33](../decisions.md)) | Offline contract tests; the app's login can't change anything; 80 real catalog records loaded into a practice database |
+| 3b | Neon connected: the account, the logins, a development copy | The same permission test on the real host; wake-up and query times from Vercel |
+| 3c | Reader side: the contract, tables and the no-delete login. After the question flow and feedback screens have something to save, and before any friend uses the app | The "can't delete" test; the delete command's test |
 | 4 | Pipeline, a ~50-book dry run, then the 500-book pilot: import, tags, summaries, cover links with sources, fame numbers | Bytes and dollars per book; cover counts by source; a 20-cover spot-check; one check of the mood tags on the 20 sealed books (6.32) |
 | 4b | Thin end-to-end run on pilot books, behind a setting, not judged for quality | It works end to end; real timings |
 | **Gate 2** | **Do the numbers hold?** | Size, cost and speed fit the design; enough real covers; if not, adjust before the full load |
@@ -380,7 +401,7 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 - **Every stage:**
   - **Definition of done:** the check passes, docs are updated, and any change from the design has a decision entry.
   - **An undo:** each engine change ships behind a setting.
-  - **Data checks:** the pipeline refuses bad data (missing descriptions, impossible page counts, tags outside the vocabulary, duplicates).
+  - **Data checks:** the pipeline refuses bad data (missing descriptions, impossible page counts, tags outside the vocabulary, duplicates). A bad edition is dropped, not the whole book.
   - **Snapshots:** the previous index snapshot is kept.
   - **A time box:** if a stage overruns, stop and re-plan.
   - **Gate results** are written up in the progress or eval log.

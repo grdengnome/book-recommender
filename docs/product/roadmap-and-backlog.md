@@ -107,7 +107,7 @@ Bucket: **v0** (in [scope](./v0-scope.md)) · **Later** (real app, after v0) · 
 | Idea | Bucket | Notes |
 |---|---|---|
 | Taste profile on the You tab | Later | Needs accounts |
-| Reading insights (StoryGraph-style, better visuals) | Later | |
+| Reading insights (StoryGraph-style, better visuals) | Later | Grim, Dec 28: a reader profile screen that draws on what a reader did and liked to give insights and more personal recommendations. The books side already keeps the facts it would need (moods, pace, length, era, original language) |
 | Shareable picks and cards | Later | Instagram first; soft marketing |
 | A "Wrapped" yearly recap | Vision | |
 | Social features (friends, what others read) | Later | Beli-style social layer |

@@ -1,6 +1,7 @@
-// Our own IDs. They're worked out from the first outside ID a book is saved with, so rebuilding the
-// index from its source files gives every book the same ID again, and readers' history (which will
-// point at these IDs) never breaks. A book keeps its ID when it gains other outside IDs later.
+// Our own IDs. A new book's is worked out from the first outside ID it's saved with, so the same book
+// usually gets the same ID anywhere. That isn't enough on its own: a book can gain other outside IDs
+// or be merged. So the list of IDs (catalog.book_ids and external_ids) is what counts, and a rebuild
+// starts by putting it back (exportIds and restoreIds in store.ts).
 import { createHash } from "node:crypto";
 import type { ExternalId } from "@/lib/contracts/books";
 import { mainTitle, norm } from "@/lib/engine/sources/bookMatch";
@@ -18,9 +19,10 @@ function uuid(name: string): string {
 }
 
 export const bookId = (e: ExternalId) => uuid(`book:${e.source}:${e.id}`);
-export const editionId = (e: ExternalId) => uuid(`edition:${e.source}:${e.id}`);
-// Without a catalog ID, authors with the same name count as one person until a source tells them apart.
-export const authorId = (a: { name: string; source: string; externalId?: string }) => uuid(a.externalId ? `author:${a.source}:${a.externalId}` : `author:name:${norm(a.name)}`);
+export const editionId = (book: string, e: ExternalId) => uuid(`edition:${book}:${e.source}:${e.id}`);
+// Without a catalog ID, one source's authors with the same name count as one person. Sources are kept
+// apart, so taking one out never leaves its spelling behind.
+export const authorId = (a: { name: string; source: string; externalId?: string }) => uuid(`author:${a.source}:${a.externalId ? `id:${a.externalId}` : `name:${norm(a.name)}`}`);
 
 // Main title and author surname, ignoring subtitles, accents and capitals (bookMatch.ts).
 export const matchKey = (title: string, author: string) => `${norm(mainTitle(title)) || norm(title)}|${norm(author).split(" ").pop() ?? ""}`;

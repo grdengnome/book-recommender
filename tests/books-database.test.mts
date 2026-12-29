@@ -17,7 +17,7 @@ before(async () => {
   db = await booksDb();
   store = bookPipelineStore(db);
 });
-beforeEach(() => db.exec("truncate catalog.works, catalog.authors, catalog.source_records cascade"));
+beforeEach(() => db.exec("truncate catalog.book_ids, catalog.authors, catalog.source_records cascade"));
 
 const ol = (id: string) => ({ source: "openlibrary" as const, id });
 const hc = (id: string) => ({ source: "hardcover" as const, id });
@@ -85,7 +85,7 @@ test("an unknown fact is absent, never null or a placeholder, and the fame signa
 
 test("books come back in the order asked for; unknown IDs are left out", async () => {
   const ids = [await save(small(1)), await save(small(2)), await save(small(3))];
-  const asked = [ids[2], bookId(ol("nowhere")), ids[0], ids[2]];
+  const asked = ["nope", ids[2], bookId(ol("nowhere")), ids[0], ids[2]];
   assert.deepEqual((await store.byIds(asked)).map((b) => b.id), [ids[2], ids[0]]);
   assert.deepEqual(await store.byIds([]), []);
 });
@@ -101,10 +101,22 @@ test("saving a book again updates it whole: the same ID, and nothing stale left 
   assert.deepEqual([await count("works"), await count("editions"), await count("external_ids")], [1, 1, 2]);
 });
 
-test("rebuilding from nothing gives every book the ID it had", async () => {
-  const [a, b] = [await save(river()), await save(small(5))];
-  await db.exec("truncate catalog.works, catalog.authors cascade");
-  assert.deepEqual([await save(small(5)), await save(river())], [b, a]);
+test("a rebuild gives every book the ID it had, even one that gained an outside ID or was merged", async () => {
+  const a = await save(river());
+  // First known from Hardcover, found in Open Library later: its ID doesn't change.
+  const gained = await save(small(5, { externalIds: [hc("50")] }));
+  const grown = small(5, { externalIds: [ol("OL5W"), hc("50")] });
+  assert.equal(await save(grown), gained);
+  const [keep, gone] = [await save(small(6)), await save(small(7))];
+  await store.mergeBooks(keep, gone);
+  const list = JSON.parse(JSON.stringify(await store.exportIds()));
+  await assert.rejects(store.restoreIds(list), /empty database/);
+
+  await db.exec("truncate catalog.book_ids, catalog.authors cascade");
+  await store.restoreIds(list);
+  assert.deepEqual([await save(grown), await save(small(6)), await save(river())], [gained, keep, a]);
+  assert.deepEqual((await store.byIds([gone])).map((b) => b.id), [keep]);
+  assert.deepEqual(await store.exportIds(), list);
   // Written out, because a change here would break every ID readers' history points to.
   assert.equal(a, "280b2f4b-77cd-5020-88e7-6e08e630d05c");
 });
@@ -130,6 +142,37 @@ test("outside IDs that belong to two stored books are a conflict, and merging se
   assert.deepEqual(await store.saveBook(both), { outcome: "updated", id: keep });
   await assert.rejects(store.mergeBooks(gone, keep), /not already be merged/);
   await assert.rejects(store.mergeBooks(keep, keep), /into itself/);
+});
+
+test("merging keeps what matters: a hidden cover stays hidden, pages and tags aren't lost", async () => {
+  const cover = { source: "openlibrary" as const, ref: "5", url: "https://x/5.jpg", terms: "t" };
+  const [keep, gone] = [await save(small(1, { cover })), await save(small(2, { cover, editions: [{ externalId: ol("OL7M"), pages: 90 }] }))];
+  await store.saveTags(gone, tagSet());
+  await db.query("update catalog.covers set visible = false where work_id = $1", [gone]);
+  await store.mergeBooks(keep, gone);
+  const [b] = await store.byIds([keep]);
+  assert.deepEqual([b.cover, b.pages, b.tags.length], [undefined, 90, 4]);
+  // Tags sent to the old ID reach the book it became.
+  await store.saveTags(gone, tagSet({ tags: { ...tagSet().tags, moods: [] } }));
+  assert.equal((await store.byIds([keep]))[0].tags.length, 2);
+  await assert.rejects(store.saveTags(bookId(ol("nowhere")), tagSet()), /no such book/);
+});
+
+test("a merge survives its source being taken out and coming back", async () => {
+  const keep = await save(small(1));
+  const second = small(2, { externalIds: [hc("9")], title: { value: "Beta", source: "hardcover" }, authors: [{ name: "Bo Quux", source: "hardcover" }] });
+  const gone = await save(second);
+  await store.mergeBooks(keep, gone);
+  assert.deepEqual(await store.removeSource("hardcover"), { withdrawn: 0, needReview: 0 });
+  assert.deepEqual(await store.saveBook(second), { outcome: "updated", id: keep });
+  assert.deepEqual((await store.byIds([gone])).map((b) => b.id), [keep]);
+});
+
+test("two books can share an edition without touching each other", async () => {
+  const omnibus = { externalId: ol("OL9M"), pages: 200 };
+  const [a, b] = [await save(small(1, { editions: [omnibus] })), await save(small(2, { editions: [{ ...omnibus, pages: 210 }] }))];
+  await save(small(2));
+  assert.deepEqual((await store.byIds([a, b])).map((x) => x.pages), [200, undefined]);
 });
 
 test("retagging keeps the old set, and only the newest counts", async () => {
@@ -162,6 +205,7 @@ test("a bad record is refused whole: nothing of it is kept", async () => {
     [{ title: { value: "", source: "openlibrary" } }, /check constraint/],
     [{ cover: { source: "openlibrary", ref: "1", url: "http://x", terms: "t" } }, /check constraint/],
     [{ defaultEdition: ol("OL9M") }, /isn't one of its editions/],
+    [{ cover: { source: "openlibrary", ref: "1", url: "https://x", terms: "t", edition: ol("OL9M") } }, /cover's edition/],
     [{ authors: [] }, /no author/],
     [{ externalIds: [] }, /no outside ID/],
   ];
@@ -175,26 +219,33 @@ test("a hidden cover disappears at once, and saving the book again doesn't bring
   assert.equal((await store.byIds([id]))[0].cover, undefined);
   await save(river());
   assert.equal((await store.byIds([id]))[0].cover, undefined);
+  // So does one found to be a stand-in, and a later save without a verdict keeps the verdict.
+  const other = small(1, { cover: { source: "openlibrary", ref: "8", url: "https://x/8.jpg", terms: "t", check: "rejected" } });
+  await save(other);
+  assert.equal((await store.byIds([await save({ ...other, cover: { ...other.cover!, check: undefined } })]))[0].cover, undefined);
 });
 
 test("taking Hardcover out leaves no trace of it, and the rest of the index stands", async () => {
   await store.saveSourceRecord({ ...ol("OL1W"), data: { title: "x" }, fetchedAt: new Date(0) });
-  await store.saveSourceRecord({ ...hc("11"), data: { title: "x" }, fetchedAt: new Date(0) });
+  await store.saveSourceRecord({ ...hc("11"), data: { title: "x\0y" }, fetchedAt: new Date(0) });
   const mixed = await save(river());
   const plain = await save(small(5, { status: "complete" }));
   const only = await save(small(6, { externalIds: [hc("66")], title: { value: "Only Hardcover", source: "hardcover" }, authors: [{ name: "Cy Fox", source: "hardcover" }] }));
+  // Its title is Open Library's, but its author, best edition and spelling of a shared name aren't.
+  const split = await save(small(8, { status: "complete", authors: [{ name: "Quill Zorn", source: "hardcover" }, { name: "WRITER  5", source: "hardcover" }], editions: [{ externalId: hc("e1"), pages: 111, publisher: "Hardcover House" }, { externalId: ol("OL8M"), pages: 99 }] }));
   await store.saveTags(mixed, tagSet({ madeFrom: ["openlibrary", "hardcover"] }));
   await store.saveTags(plain, tagSet());
 
-  assert.deepEqual(await store.removeSource("hardcover"), { withdrawn: 1, needReview: 1 });
-  const left = await store.byIds([mixed, plain, only]);
-  assert.deepEqual(left.map((b) => [b.id, b.status, b.description, b.tags.length]), [[mixed, "needs_review", undefined, 0], [plain, "complete", undefined, 4]]);
+  assert.deepEqual(await store.removeSource("hardcover"), { withdrawn: 1, needReview: 2 });
+  const left = await store.byIds([mixed, plain, split, only]);
+  assert.deepEqual(left.map((b) => [b.id, b.status, b.description, b.tags.length]), [[mixed, "needs_review", undefined, 0], [plain, "complete", undefined, 4], [split, "needs_review", undefined, 0]]);
+  assert.deepEqual([left[1].authors, left[2].pages], [["Writer 5"], 99]);
   assert.deepEqual([left[0].title, left[0].pages, left[0].cover?.source], ["The River Clerk: A Novel", 300, "openlibrary"]);
   // Look through every row of every table, not just the ones we thought of.
   const tables = await db.query<{ name: string }>("select table_name as name from information_schema.tables where table_schema = 'catalog'");
   for (const { name } of tables) {
     const rows = await db.query<{ row: string }>(`select row_to_json(t)::text as row from catalog.${name} t`);
-    assert.ok(!rows.some((r) => /hardcover|Only Hardcover|Cy Fox|the river takes/i.test(r.row)), `${name} still holds something from Hardcover`);
+    assert.ok(!rows.some((r) => /hardcover|Cy Fox|Zorn|the river takes/i.test(r.row) || r.row.includes("WRITER  5")), `${name} still holds something from Hardcover`);
   }
   // Found again elsewhere, a withdrawn book gets its old ID back if the source returns.
   assert.equal(await save(small(6, { externalIds: [hc("66")] })), only);
@@ -221,6 +272,7 @@ test("the app's login can read books and change nothing; the pipeline's can't ch
     assert.equal((await store.saveBook(river())).outcome, "updated");
     await store.saveTags(id, tagSet());
     await assert.rejects(db.exec("drop table catalog.works cascade"), /must be owner/);
+    await assert.rejects(db.exec("delete from catalog.book_ids"), /permission denied/);
   } finally {
     await db.exec("reset role");
   }

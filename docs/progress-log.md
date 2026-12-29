@@ -1534,3 +1534,16 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 - **Gate 1: a narrow miss, and we go ahead (Dec 27).** 77% of Sonnet's moods fit in Grim's retake, against 80% needed; Haiku was level at 76%. Grim read it as a proof of concept that works most of the time. Moods are stored with their strength and will be weighed by it, Haiku tags for now, and the sealed books wait for the 500-book pilot (decision 6.32).
 
 **Next:** plan index stage 3, the database.
+
+---
+
+## December 28, 2026 — Index stage 3a: the books side of the database
+
+**Conclusion:** the part of the database that holds books and tags is built and tested offline. The reader side waits until screens exist to fill it (decision 6.33).
+- **Planned from the questions the app will ask,** which added three things to the November design: mood strength, a home for the AI's summary, and what made each set of tags.
+- **The hard-to-change part is IDs,** so they have their own permanent list, restored first in any rebuild. The first version worked them out from catalog IDs alone; the reviewer showed a merge or a newly found catalog ID would have changed them.
+- **Proved by tests:** the app's login can only read, and Hardcover can be taken out without leaving a trace.
+
+**Next:**
+1. Connect Neon (stage 3b): Grim makes the account; the same permission test runs on the real host.
+2. The pipeline and a 50-book dry run (stage 4).

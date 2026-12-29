@@ -10,6 +10,7 @@ const FACTS = {
   description: "description",
   firstPublishedYear: "first_published_year",
   originalTitle: "original_title",
+  otherTitles: "other_titles",
   originalLanguage: "original_language",
   category: "category",
   form: "form",
@@ -32,6 +33,7 @@ interface Row {
   description: string | null;
   first_published_year: number | null;
   original_title: string | null;
+  other_titles: string[] | null;
   original_language: string | null;
   category: BookRecord["category"] | null;
   form: BookRecord["form"] | null;
@@ -48,21 +50,31 @@ interface Row {
   summary: string | null;
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+// Gives a book that lost its default edition or cover another one: an edition with a page count
+// first, English before others; any cover that may be shown.
+async function fillDefaults(tx: Db, ids: string[]): Promise<void> {
+  await tx.query("update catalog.works w set default_edition_id = (select e.id from catalog.editions e where e.work_id = w.id order by e.pages is null, e.language is distinct from 'eng', e.id limit 1) where w.id = any($1::uuid[]) and w.default_edition_id is null", [ids]);
+  await tx.query("update catalog.works w set default_cover_id = (select c.id from catalog.covers c where c.work_id = w.id and c.visible and c.check_result is distinct from 'rejected' order by c.id limit 1) where w.id = any($1::uuid[]) and w.default_cover_id is null", [ids]);
+}
+
 export function bookStore(db: Db): BookStore {
   return {
     async byIds(ids) {
-      if (!ids.length) return [];
-      const asked = await db.query<{ asked: string; id: string }>("select id::text as asked, coalesce(merged_into, id)::text as id from catalog.works where id = any($1::uuid[])", [ids]);
+      const valid = ids.filter((id) => UUID.test(id));
+      if (!valid.length) return [];
+      const asked = await db.query<{ asked: string; id: string }>("select id::text as asked, coalesce(merged_into, id)::text as id from catalog.book_ids where id = any($1::uuid[])", [valid]);
       const now = new Map(asked.map((a) => [a.asked, a.id]));
       const wanted = [...new Set(ids.map((id) => now.get(id.toLowerCase())).filter(known))];
       const rows = await db.query<Row>(
-        `select w.id::text as id, w.status, w.title, w.description, w.first_published_year, w.original_title, w.original_language,
+        `select w.id::text as id, w.status, w.title, w.description, w.first_published_year, w.original_title, w.other_titles, w.original_language,
                 w.category, w.form, w.audience, w.series_name, w.series_position,
                 e.pages, e.isbn13, e.publisher, c.url as cover_url, c.source as cover_source, c.terms as cover_terms,
                 t.id::text as set_id, case when t.summary_problem is null then t.summary end as summary
            from catalog.works w
            left join catalog.editions e on e.id = w.default_edition_id
-           left join catalog.covers c on c.id = w.default_cover_id and c.visible
+           left join catalog.covers c on c.id = w.default_cover_id and c.visible and c.check_result is distinct from 'rejected'
            left join catalog.tag_sets t on t.work_id = w.id and t.is_current
           where w.id = any($1::uuid[]) and w.status <> 'withdrawn'`,
         [wanted],
@@ -82,6 +94,7 @@ export function bookStore(db: Db): BookStore {
         description: r.description,
         firstPublishedYear: r.first_published_year,
         originalTitle: r.original_title,
+        otherTitles: r.other_titles,
         originalLanguage: r.original_language,
         category: r.category,
         form: r.form,
@@ -106,11 +119,25 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
   return {
     ...bookStore(db),
 
+    async exportIds() {
+      const ids = await db.query<{ id: string; merged_into: string | null }>("select id::text as id, merged_into::text as merged_into from catalog.book_ids order by id");
+      const external = await db.query<{ source: "openlibrary" | "hardcover"; id: string; book: string }>("select source, external_id as id, book_id::text as book from catalog.external_ids order by source, external_id");
+      return { ids: ids.map((i) => ({ id: i.id, ...(i.merged_into ? { mergedInto: i.merged_into } : {}) })), external };
+    },
+
+    restoreIds: (list) => db.transaction(async (tx) => {
+      if ((await tx.query("select id from catalog.book_ids limit 1")).length) throw new Error("The list of IDs can only be restored into an empty database");
+      await tx.query("insert into catalog.book_ids (id) select unnest($1::uuid[])", [list.ids.map((i) => i.id)]);
+      const merged = list.ids.filter((i) => i.mergedInto);
+      await tx.query("update catalog.book_ids b set merged_into = m.into_id from unnest($1::uuid[], $2::uuid[]) as m(id, into_id) where b.id = m.id", [merged.map((i) => i.id), merged.map((i) => i.mergedInto)]);
+      await tx.query("insert into catalog.external_ids (source, external_id, book_id) select * from unnest($1::text[], $2::text[], $3::uuid[])", [list.external.map((e) => e.source), list.external.map((e) => e.id), list.external.map((e) => e.book)]);
+    }),
+
     async saveSourceRecord(r) {
       await db.query(
         `insert into catalog.source_records (source, external_id, fetched_at, data) values ($1, $2, $3::timestamptz, $4::text::jsonb)
          on conflict (source, external_id) do update set fetched_at = excluded.fetched_at, data = excluded.data`,
-        [r.source, r.id, r.fetchedAt.toISOString(), JSON.stringify(r.data)],
+        [r.source, r.id, r.fetchedAt.toISOString(), JSON.stringify(r.data, (_, v) => (typeof v === "string" ? v.replaceAll("\0", "") : v))],
       );
     },
 
@@ -119,14 +146,19 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
 
     mergeBooks: (keep, gone) => db.transaction(async (tx) => {
       if (keep === gone) throw new Error("A book can't be merged into itself");
-      const found = await tx.query<{ id: string; merged_into: string | null }>("select id::text as id, merged_into::text as merged_into from catalog.works where id = any($1::uuid[]) for update", [[keep, gone]]);
-      if (found.length !== 2 || found.some((w) => w.merged_into)) throw new Error("Both books must exist and not already be merged");
-      await tx.query("update catalog.works set default_edition_id = null, default_cover_id = null where id = $1", [gone]);
-      await tx.query("update catalog.external_ids set work_id = $1 where work_id = $2", [keep, gone]);
+      const found = await tx.query<{ id: string; status: string }>("select id::text as id, status from catalog.works where id = any($1::uuid[]) for update", [[keep, gone]]);
+      if (found.length !== 2) throw new Error("Both books must exist and not already be merged");
+      if (found.find((w) => w.id === keep)!.status === "withdrawn") throw new Error("A book can't be merged into a withdrawn one");
+      await tx.query("update catalog.external_ids set book_id = $1 where book_id = $2", [keep, gone]);
       await tx.query("update catalog.editions set work_id = $1 where work_id = $2", [keep, gone]);
-      for (const table of ["work_authors", "work_labels", "covers", "tag_sets"]) await tx.query(`delete from catalog.${table} where work_id = $1`, [gone]);
+      // A cover hidden on either book stays hidden.
+      await tx.query("update catalog.covers k set visible = false from catalog.covers g where k.work_id = $1 and g.work_id = $2 and k.source = g.source and k.source_ref = g.source_ref and not g.visible", [keep, gone]);
+      await tx.query("update catalog.covers g set work_id = $1 where g.work_id = $2 and not exists (select from catalog.covers k where k.work_id = $1 and k.source = g.source and k.source_ref = g.source_ref)", [keep, gone]);
+      await tx.query("update catalog.tag_sets set work_id = $1 where work_id = $2 and not exists (select from catalog.tag_sets k where k.work_id = $1)", [keep, gone]);
+      await tx.query("delete from catalog.works where id = $1", [gone]);
       // Older pointers move too, so an ID is never more than one step from its book.
-      await tx.query("update catalog.works set merged_into = $1, updated_at = now() where merged_into = $2 or id = $2", [keep, gone]);
+      await tx.query("update catalog.book_ids set merged_into = $1 where merged_into = $2 or id = $2", [keep, gone]);
+      await fillDefaults(tx, [keep]);
     }),
 
     removeSource: (source) => db.transaction(async (tx) => {
@@ -135,10 +167,13 @@ export function bookPipelineStore(db: Db): BookPipelineStore {
       const withdrawn = await tx.query<{ id: string }>("update catalog.works set status = 'withdrawn', title = '(withdrawn)', match_key = '', sources = sources - 'title', updated_at = now() where sources->'title'->>'source' = $1 returning id::text as id", [source]);
       for (const f of FACT_NAMES) note(await tx.query(`update catalog.works set ${FACTS[f]} = null, sources = sources - $2::text where sources->$2::text->>'source' = $1 returning id::text as id`, [source, f]));
       note(await tx.query("delete from catalog.tag_sets where $1 = any(made_from) returning work_id::text as id", [source]));
+      // The lookalike key holds the author's surname, so it goes with the author until the book is saved again.
+      await tx.query("update catalog.works set match_key = '' where id in (select work_id from catalog.work_authors where source = $1)", [source]);
       for (const table of ["work_labels", "editions", "covers", "work_authors"]) note(await tx.query(`delete from catalog.${table} where source = $1 returning work_id::text as id`, [source]));
       await tx.query("delete from catalog.authors a where not exists (select from catalog.work_authors wa where wa.author_id = a.id)");
       await tx.query("delete from catalog.external_ids where source = $1", [source]);
       await tx.query("delete from catalog.source_records where source = $1", [source]);
+      await fillDefaults(tx, [...touched]);
       const review = await tx.query("update catalog.works set status = 'needs_review', updated_at = now() where id = any($1::uuid[]) and status <> 'withdrawn' returning id", [[...touched]]);
       return { withdrawn: withdrawn.length, needReview: review.length };
     }),
@@ -151,17 +186,22 @@ async function saveBook(tx: Db, book: BookInput): Promise<SaveOutcome> {
   const key = matchKey(book.title.value, book.authors[0].name);
 
   const owners = await tx.query<{ id: string }>(
-    "select distinct x.work_id::text as id from catalog.external_ids x join unnest($1::text[], $2::text[]) as w(source, external_id) on w.source = x.source and w.external_id = x.external_id",
+    "select distinct x.book_id::text as id from catalog.external_ids x join unnest($1::text[], $2::text[]) as w(source, external_id) on w.source = x.source and w.external_id = x.external_id",
     [book.externalIds.map((e) => e.source), book.externalIds.map((e) => e.id)],
   );
   if (owners.length > 1) return { outcome: "conflict", between: owners.map((o) => o.id).sort() };
-  const existing = owners[0]?.id;
-  if (!existing) {
-    const alike = await tx.query<{ id: string }>("select id::text as id from catalog.works where match_key = $1 and merged_into is null and status <> 'withdrawn' order by id", [key]);
+  // With no outside ID on file, it may still be one we've given an ID before (its source was taken out
+  // and came back). If that ID was merged since, the book is the one it was merged into.
+  const fresh = bookId(book.externalIds[0]);
+  const before = owners[0] ?? (await tx.query<{ id: string }>("select coalesce(merged_into, id)::text as id from catalog.book_ids where id = $1", [fresh]))[0];
+  const id = before?.id ?? fresh;
+  if (!before) {
+    const alike = await tx.query<{ id: string }>("select id::text as id from catalog.works where match_key = $1 and status <> 'withdrawn' order by id", [key]);
     const unchecked = alike.map((a) => a.id).filter((id) => !book.notSameAs?.includes(id));
     if (unchecked.length) return { outcome: "possible duplicate", of: unchecked };
   }
-  const id = existing ?? bookId(book.externalIds[0]);
+  const stored = (await tx.query("select id from catalog.works where id = $1", [id])).length > 0;
+  await tx.query("insert into catalog.book_ids (id) values ($1) on conflict do nothing", [id]);
 
   const facts = FACT_NAMES.map((f) => book[f] as Sourced<unknown> | undefined);
   const sources = Object.fromEntries([["title", book.title] as const, ...FACT_NAMES.map((f, i) => [f, facts[i]] as const)]
@@ -171,10 +211,10 @@ async function saveBook(tx: Db, book: BookInput): Promise<SaveOutcome> {
   // The saved view replaces the old one whole, so a fact a source no longer gives doesn't linger.
   await tx.query(
     `insert into catalog.works (id, ${columns.join(", ")}) values ($1, ${columns.map((c, i) => `$${i + 2}${c === "sources" ? "::text::jsonb" : ""}`).join(", ")})
-     on conflict (id) do update set ${columns.map((c) => `${c} = excluded.${c}`).join(", ")}, merged_into = null, default_edition_id = null, default_cover_id = null, updated_at = now()`,
+     on conflict (id) do update set ${columns.map((c) => `${c} = excluded.${c}`).join(", ")}, default_edition_id = null, default_cover_id = null, updated_at = now()`,
     [id, ...values],
   );
-  for (const e of book.externalIds) await tx.query("insert into catalog.external_ids (source, external_id, work_id) values ($1, $2, $3) on conflict do nothing", [e.source, e.id, id]);
+  for (const e of book.externalIds) await tx.query("insert into catalog.external_ids (source, external_id, book_id) values ($1, $2, $3) on conflict do nothing", [e.source, e.id, id]);
 
   await tx.query("delete from catalog.work_authors where work_id = $1", [id]);
   for (const [i, a] of book.authors.entries()) {
@@ -189,34 +229,40 @@ async function saveBook(tx: Db, book: BookInput): Promise<SaveOutcome> {
       [id, book.labels.map((l) => l.kind), book.labels.map((l) => l.name), book.labels.map((l) => l.source)]);
   }
 
-  const editions = book.editions.map((e) => ({ ...e, id: editionId(e.externalId) }));
+  const editions = book.editions.map((e) => ({ ...e, id: editionId(id, e.externalId) }));
   await tx.query("delete from catalog.editions where work_id = $1 and not (id = any($2::uuid[]))", [id, editions.map((e) => e.id)]);
   for (const e of editions) {
     await tx.query(
       `insert into catalog.editions (id, work_id, source, format, pages, published_year, publisher, language, isbn13, translator) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       on conflict (id) do update set work_id = excluded.work_id, source = excluded.source, format = excluded.format, pages = excluded.pages, published_year = excluded.published_year,
+       on conflict (id) do update set format = excluded.format, pages = excluded.pages, published_year = excluded.published_year,
          publisher = excluded.publisher, language = excluded.language, isbn13 = excluded.isbn13, translator = excluded.translator`,
       [e.id, id, e.externalId.source, e.format ?? null, e.pages ?? null, e.publishedYear ?? null, e.publisher ?? null, e.language ?? null, e.isbn13 ?? null, e.translator ?? null],
     );
   }
-  const main = book.defaultEdition ? editionId(book.defaultEdition) : editions[0]?.id;
+  const main = book.defaultEdition ? editionId(id, book.defaultEdition) : editions[0]?.id;
   if (main && !editions.some((e) => e.id === main)) throw new Error(`"${book.title.value}": the default edition isn't one of its editions`);
   if (main) await tx.query("update catalog.works set default_edition_id = $2 where id = $1", [id, main]);
 
   if (book.cover) {
     const c = book.cover;
+    const edition = c.edition ? editionId(id, c.edition) : null;
+    if (edition && !editions.some((e) => e.id === edition)) throw new Error(`"${book.title.value}": the cover's edition isn't one of its editions`);
     // "visible" isn't touched, so saving a book again never brings back a cover that was hidden.
     await tx.query(
-      `insert into catalog.covers (work_id, source, source_ref, url, width, height, terms) values ($1, $2, $3, $4, $5, $6, $7)
-       on conflict (work_id, source, source_ref) do update set url = excluded.url, width = excluded.width, height = excluded.height, terms = excluded.terms, fetched_at = now()`,
-      [id, c.source, c.ref, c.url, c.width ?? null, c.height ?? null, c.terms],
+      `insert into catalog.covers (work_id, source, source_ref, url, width, height, terms, edition_id, publisher, check_result) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       on conflict (work_id, source, source_ref) do update set url = excluded.url, width = excluded.width, height = excluded.height, terms = excluded.terms,
+         edition_id = excluded.edition_id, publisher = excluded.publisher, check_result = coalesce(excluded.check_result, covers.check_result), fetched_at = now()`,
+      [id, c.source, c.ref, c.url, c.width ?? null, c.height ?? null, c.terms, edition, c.publisher ?? null, c.check ?? null],
     );
     await tx.query("update catalog.works set default_cover_id = (select id from catalog.covers where work_id = $1 and source = $2 and source_ref = $3) where id = $1", [id, c.source, c.ref]);
   }
-  return { outcome: existing ? "updated" : "added", id };
+  return { outcome: stored ? "updated" : "added", id };
 }
 
-async function saveTags(tx: Db, id: string, { tags, ...set }: TagSetInput): Promise<void> {
+async function saveTags(tx: Db, asked: string, { tags, ...set }: TagSetInput): Promise<void> {
+  const [book] = await tx.query<{ id: string }>("select w.id::text as id from catalog.book_ids b join catalog.works w on w.id = coalesce(b.merged_into, b.id) where b.id = $1", [asked]);
+  if (!book) throw new Error("There's no such book to tag");
+  const id = book.id;
   if (set.vocabulary !== VOCABULARY.version) throw new Error(`Tags made with vocabulary ${set.vocabulary}, but the list is ${VOCABULARY.version}: tag the book again`);
   const rows: StoredTag[] = [
     ...tags.moods.map((m) => ({ trait: "mood" as const, tag: m.tag, strength: m.strength })),

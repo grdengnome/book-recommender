@@ -3,10 +3,29 @@
 -- can be given exactly the side it needs. An unknown fact is null, never a guess or a placeholder.
 create schema catalog;
 
+-- Our own ID for every book there has ever been, kept apart from what we know about it. Readers'
+-- history will point here, so a row is never deleted: a book that turned out to be another one points
+-- to it. Rebuilding the index empties the other tables and keeps this one and external_ids.
+create table catalog.book_ids (
+  id uuid primary key,
+  merged_into uuid references catalog.book_ids (id),
+  check (merged_into <> id)
+);
+create index book_ids_merged_into on catalog.book_ids (merged_into) where merged_into is not null;
+
+-- Every ID other catalogs use for a book. One outside ID can only ever belong to one of ours.
+create table catalog.external_ids (
+  source text not null check (source in ('openlibrary', 'hardcover')),
+  external_id text not null check (external_id <> ''),
+  book_id uuid not null references catalog.book_ids (id),
+  primary key (source, external_id)
+);
+create index external_ids_book on catalog.external_ids (book_id);
+
 -- One row per book as readers think of it. "sources" says where each filled column came from:
 -- {"description": {"source": "hardcover"}, "audience": {"source": "ours", "unsure": true}}
 create table catalog.works (
-  id uuid primary key,
+  id uuid primary key references catalog.book_ids (id),
   status text not null check (status in ('complete', 'thin', 'needs_review', 'withdrawn')),
   title text not null check (title <> ''),
   -- Normalised title and author surname, to spot two records of one book. Not unique: two different
@@ -15,6 +34,7 @@ create table catalog.works (
   description text,
   first_published_year int check (first_published_year between -3000 and 2100),
   original_title text,
+  other_titles text[],
   original_language text,
   category text check (category in ('fiction', 'nonfiction')),
   form text check (form in ('novel', 'novella', 'stories', 'essays', 'memoir', 'narrative-nonfiction', 'poetry', 'graphic-novel', 'play', 'other')),
@@ -26,14 +46,10 @@ create table catalog.works (
   sources jsonb not null default '{}',
   default_edition_id uuid,
   default_cover_id bigint,
-  -- Set when this record turned out to be another book: the old ID points to the one that stayed.
-  merged_into uuid references catalog.works (id),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  check (merged_into <> id)
+  updated_at timestamptz not null default now()
 );
-create index works_match_key on catalog.works (match_key) where merged_into is null;
-create index works_merged_into on catalog.works (merged_into) where merged_into is not null;
+create index works_match_key on catalog.works (match_key);
 
 create table catalog.authors (
   id uuid primary key,
@@ -49,7 +65,8 @@ create table catalog.work_authors (
 );
 create index work_authors_author on catalog.work_authors (author_id);
 
--- One published version of a book. Pages, ISBN and cover belong here, not to the book.
+-- One published version of a book. Pages, ISBN and cover belong here, not to the book. Two books can
+-- share an edition (an omnibus), so each has its own row for it.
 create table catalog.editions (
   id uuid primary key,
   work_id uuid not null references catalog.works (id) on delete cascade,
@@ -64,15 +81,6 @@ create table catalog.editions (
 );
 create index editions_work on catalog.editions (work_id);
 alter table catalog.works add foreign key (default_edition_id) references catalog.editions (id) on delete set null;
-
--- Every ID other catalogs use for a book. One outside ID can only ever belong to one of ours.
-create table catalog.external_ids (
-  source text not null check (source in ('openlibrary', 'hardcover')),
-  external_id text not null check (external_id <> ''),
-  work_id uuid not null references catalog.works (id) on delete cascade,
-  primary key (source, external_id)
-);
-create index external_ids_work on catalog.external_ids (work_id);
 
 -- What each source sent, untouched, so the clean view can be rebuilt without asking again.
 create table catalog.source_records (
@@ -97,12 +105,17 @@ create table catalog.work_labels (
 create table catalog.covers (
   id bigint generated always as identity primary key,
   work_id uuid not null references catalog.works (id) on delete cascade,
+  edition_id uuid references catalog.editions (id) on delete set null,
+  -- So one publisher's covers can all be hidden at once (6.23).
+  publisher text,
   source text not null check (source in ('openlibrary', 'hardcover')),
   source_ref text not null,
   url text not null check (url like 'https://%'),
   width int check (width > 0),
   height int check (height > 0),
   terms text not null check (terms <> ''),
+  -- Whether the image is a real cover or a stand-in. Empty until it's been checked.
+  check_result text check (check_result in ('real', 'rejected')),
   -- The kill switch: a hidden cover disappears at once, and the record of it stays.
   visible boolean not null default true,
   fetched_at timestamptz not null default now(),

@@ -43,6 +43,10 @@ export interface CoverInput {
   width?: number;
   height?: number;
   terms: string;
+  edition?: ExternalId;
+  publisher?: string;
+  // Whether it's a real cover or a stand-in; left out until it's been checked.
+  check?: "real" | "rejected";
 }
 
 // The merged view of one book, as the pipeline saves it.
@@ -54,6 +58,7 @@ export interface BookInput {
   description?: Sourced<string>;
   firstPublishedYear?: Sourced<number>;
   originalTitle?: Sourced<string>;
+  otherTitles?: Sourced<string[]>;
   originalLanguage?: Sourced<string>;
   category?: Sourced<BookCategory>;
   form?: Sourced<BookForm>;
@@ -95,6 +100,7 @@ export interface BookRecord {
   description?: string;
   firstPublishedYear?: number;
   originalTitle?: string;
+  otherTitles?: string[];
   originalLanguage?: string;
   category?: BookCategory;
   form?: BookForm;
@@ -123,13 +129,24 @@ export type SaveOutcome =
   // Its outside IDs belong to more than one stored book. Not saved: they need merging first.
   | { outcome: "conflict"; between: string[] };
 
+// Every ID we've given out: which outside IDs it covers, and what it was merged into.
+export interface IdList {
+  ids: Array<{ id: string; mergedInto?: string }>;
+  external: Array<ExternalId & { book: string }>;
+}
+
 export interface BookPipelineStore extends BookStore {
-  // A source's record exactly as received, so the merged view can always be rebuilt.
+  // The list of IDs is saved with the pipeline's other files. A rebuild puts it back first, into an
+  // empty database, so every book gets the ID readers' history knows.
+  exportIds(): Promise<IdList>;
+  restoreIds(list: IdList): Promise<void>;
+  // A source's record as received (minus NUL characters, which Postgres can't hold), so the merged view can always be rebuilt.
   saveSourceRecord(record: ExternalId & { data: unknown; fetchedAt: Date }): Promise<void>;
   saveBook(book: BookInput): Promise<SaveOutcome>;
   // A new set becomes the current one; earlier sets are kept, to compare or go back to.
   saveTags(bookId: string, set: TagSetInput): Promise<void>;
-  // Two records turned out to be one book. The old ID keeps working.
+  // Two records turned out to be one book. The old ID keeps working, a hidden cover stays hidden, and
+  // the tags move across if the book that stays has none. Save the kept book again to refresh its facts.
   mergeBooks(keep: string, gone: string): Promise<void>;
   // Takes a source out entirely: its records, facts, labels, editions and covers, and any tags made
   // from its text. A book whose title came from it is withdrawn until it's saved again from another
