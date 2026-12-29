@@ -5,22 +5,17 @@
 //   node --no-warnings --env-file=.env.local --import ./tests/support/resolve.mts scripts/catalog-gaps.mts
 // The raw records are kept in .local/catalog-gaps.json (never committed), so a rerun is instant.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import type { BookInput, EditionInput } from "@/lib/contracts/books";
 import { bookPipelineStore } from "@/lib/books/store";
-import { hardcoverTags, type HardcoverBookRecord } from "@/lib/engine/sources/hardcover/findBook";
+import { hardcoverTags } from "@/lib/engine/sources/hardcover/findBook";
 import { hardcoverBook } from "../evals/judge/catalog";
 import { authorsMatch, titlesMatch } from "@/lib/engine/sources/bookMatch";
 import sample from "../evals/tags/sample-v1.json" with { type: "json" };
 import { booksDb } from "../tests/support/db";
+import { english, last, text, toBook, type OlDoc, type OlEdition, type OlWork, type Raw } from "./catalogRecords";
 
 const RAW = ".local/catalog-gaps.json";
 const OL = "https://openlibrary.org";
 const UA = "book-recommender-index/0.1 (https://github.com/grdengnome/book-recommender)";
-
-interface OlDoc { key: string; title: string; author_name?: string[]; author_key?: string[]; author_alternative_name?: string[]; first_publish_year?: number; edition_count?: number; cover_i?: number }
-interface OlEdition { key: string; number_of_pages?: number; publishers?: string[]; publish_date?: string; languages?: Array<{ key: string }>; isbn_13?: string[]; physical_format?: string; series?: string[]; translated_from?: Array<{ key: string }> }
-interface OlWork { description?: string | { value?: string }; subjects?: string[] }
-interface Raw { doc?: OlDoc; work?: OlWork; editions?: OlEdition[]; hc?: HardcoverBookRecord; failed?: boolean }
 
 if (!process.env.HARDCOVER_API_TOKEN) throw new Error("HARDCOVER_API_TOKEN is missing: is it in .env.local?");
 
@@ -73,42 +68,6 @@ for (const [i, b] of sample.books.entries()) {
 }
 const failed = Object.values(saved).filter((r) => r.failed).length;
 if (failed) console.log(`${failed} lookups failed and aren't counted. Run this again to retry only those.`);
-
-const last = (key: string) => key.split("/").pop()!;
-const text = (d: OlWork["description"]) => (typeof d === "string" ? d : d?.value ?? "").trim();
-const english = (e: OlEdition) => !!e.languages?.some((l) => l.key === "/languages/eng");
-const year = (e: OlEdition) => Number(e.publish_date?.match(/\b(1[4-9]|20)\d\d\b/)?.[0]) || undefined;
-
-// A first, simple merge, only to try the design. The real one is the pipeline's (index stage 4).
-function toBook(r: Raw): BookInput | undefined {
-  const { doc, hc } = r;
-  const title = doc?.title ?? hc?.title;
-  const authors = doc?.author_name?.length
-    ? doc.author_name.map((name, i) => ({ name, source: "openlibrary" as const, externalId: doc.author_key?.[i] }))
-    : (hc?.contributions ?? []).flatMap((c) => (c.author ? [{ name: c.author.name, source: "hardcover" as const }] : []));
-  if (!title || !authors.length) return undefined;
-  const from = doc ? ("openlibrary" as const) : ("hardcover" as const);
-  const [olText, hcText] = [text(r.work?.description), (hc?.description ?? "").trim()];
-  const editions = (r.editions ?? []).map((e): EditionInput & { english: boolean } => ({
-    externalId: { source: "openlibrary", id: last(e.key) }, format: e.physical_format, pages: e.number_of_pages || undefined, publishedYear: year(e), publisher: e.publishers?.[0], language: e.languages?.[0] && last(e.languages[0].key), isbn13: e.isbn_13?.[0]?.replace(/-/g, ""), english: english(e),
-  }));
-  const best = editions.find((e) => e.english && e.pages) ?? editions.find((e) => e.pages) ?? editions[0];
-  const firstYear = doc?.first_publish_year ?? hc?.release_year;
-  const series = r.editions?.find((e) => e.series?.length)?.series?.[0];
-  return {
-    externalIds: [...(doc ? [{ source: "openlibrary" as const, id: last(doc.key) }] : []), ...(hc ? [{ source: "hardcover" as const, id: String(hc.id) }] : [])],
-    status: olText || hcText ? "complete" : "thin",
-    title: { value: title, source: from }, authors,
-    ...(olText || hcText ? { description: olText ? { value: olText, source: "openlibrary" as const } : { value: hcText, source: "hardcover" as const } } : {}),
-    ...(firstYear ? { firstPublishedYear: { value: firstYear, source: from } } : {}),
-    ...(series ? { seriesName: { value: series, source: "openlibrary" as const } } : {}),
-    ...(doc?.edition_count ? { editionCount: { value: doc.edition_count, source: "openlibrary" as const } } : {}),
-    labels: [...(r.work?.subjects ?? []).map((name) => ({ kind: "subject" as const, name, source: "openlibrary" as const })), ...(hc ? (["Genre", "Mood"] as const).flatMap((k) => hardcoverTags(hc, k).map((name) => ({ kind: k === "Genre" ? ("genre" as const) : ("mood" as const), name, source: "hardcover" as const }))) : [])],
-    editions: editions.map(({ english: _, ...e }) => e),
-    ...(best ? { defaultEdition: best.externalId } : {}),
-    ...(doc?.cover_i ? { cover: { source: "openlibrary" as const, ref: String(doc.cover_i), url: `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`, terms: "display only, credit and link back" } } : {}),
-  };
-}
 
 const looked = sample.books.map((b) => ({ band: b.band, r: saved[b.id] })).filter((x) => !x.r.failed);
 const labelText = (r: Raw) => [...(r.work?.subjects ?? []), ...(r.hc ? hardcoverTags(r.hc, "Genre") : [])].join(" | ").toLowerCase();
