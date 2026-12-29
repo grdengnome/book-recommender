@@ -2,7 +2,7 @@
 // checked by scripts/books-setup.mts, which runs against the real host.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loginAddress, newPassword, setLogin, tooMuch, withSettings } from "@/lib/books/logins";
+import { isAddressFor, isWrongPassword, loginAddress, newPassword, setLogin, tooMuch, withSettings } from "@/lib/books/logins";
 import { openBooks } from "@/lib/books/postgres";
 import { booksDb } from "./support/db";
 
@@ -36,6 +36,17 @@ test("the app's address goes through the pooler, the pipeline's doesn't, and nei
   assert.equal(reader.hostname, "ep-quiet-1-pooler.us-east-1.aws.neon.tech");
   assert.equal(writer.hostname, "ep-quiet-1.us-east-1.aws.neon.tech");
   assert.deepEqual([reader.username, reader.password, writer.username, writer.password], ["books_app", "p1", "books_pipeline", "p2"]);
+});
+
+test("a saved login is only replaced for a wrong password or a different database", () => {
+  const saved = loginAddress(owner, "reader", "p1");
+  assert.ok(isAddressFor(saved, owner.replace(".tech/", ".tech:5432/"), "reader"));
+  assert.ok(!isAddressFor(saved, owner.replace("quiet", "other"), "reader"));
+  assert.ok(!isAddressFor(saved, owner, "writer"));
+  assert.ok(!isAddressFor("not an address", owner, "reader"));
+  assert.ok(isWrongPassword({ code: "28P01", message: "password authentication failed" }));
+  assert.ok(isWrongPassword({ code: "XX000", message: "password authentication failed for user 'books_app'" }));
+  for (const passing of [{ code: "XX000", message: "the host is waking up" }, { code: "53300", message: "too many connections" }, new Error("timeout")]) assert.ok(!isWrongPassword(passing));
 });
 
 test("saving a setting changes only its own line", () => {

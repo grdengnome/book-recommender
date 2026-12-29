@@ -16,7 +16,7 @@ export function openBooks(address: string, { connections = 1 } = {}): { db: Db; 
   // Always encrypted, and always checking it's really the host. Only these five parts of the address are
   // used, so nothing after a "?" can turn that off.
   const pool = new pg.Pool({
-    host: url.hostname, port: Number(url.port || 5432), database: decodeURIComponent(url.pathname.slice(1)),
+    host: url.hostname.replace(/^\[|\]$/g, ""), port: Number(url.port || 5432), database: decodeURIComponent(url.pathname.slice(1)),
     user: decodeURIComponent(url.username), password: decodeURIComponent(url.password),
     ssl: LOCAL.has(url.hostname) ? false : { rejectUnauthorized: true }, max: connections,
     connectionTimeoutMillis: 15_000, query_timeout: 30_000, // a sleeping host needs a moment to wake

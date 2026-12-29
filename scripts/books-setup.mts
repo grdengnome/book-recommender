@@ -6,7 +6,7 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import type { BookInput } from "@/lib/contracts/books";
 import type { Db } from "@/lib/books/db";
-import { giveRole, LOGINS, loginAddress, newPassword, setLogin, tooMuch, withSettings, type Login } from "@/lib/books/logins";
+import { giveRole, isAddressFor, isWrongPassword, LOGINS, loginAddress, newPassword, setLogin, tooMuch, withSettings, type Login } from "@/lib/books/logins";
 import { migrate } from "@/lib/books/migrate";
 import { openBooks } from "@/lib/books/postgres";
 import { bookPipelineStore, bookStore } from "@/lib/books/store";
@@ -37,13 +37,11 @@ function saveSetting(name: string, value: string): void {
 async function works(address: string | undefined, login: Login, owner: string): Promise<boolean> {
   if (!address) return false;
   try {
-    if (!URL.canParse(address)) return false;
-    const [a, b] = [new URL(address), new URL(loginAddress(owner, login, "x"))];
-    if (a.host !== b.host || a.pathname !== b.pathname || a.username !== b.username) return false;
+    if (!isAddressFor(address, owner, login)) return false;
     await using(address, (db) => db.query("select 1"));
     return true;
   } catch (err) {
-    if ((err as { code?: string }).code === "28P01") return false;
+    if (isWrongPassword(err)) return false;
     throw err;
   }
 }

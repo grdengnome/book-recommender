@@ -33,6 +33,21 @@ export function loginAddress(owner: string, login: Login, password: string): str
   return url.href;
 }
 
+// Is this saved address the one we'd make for this login today, whatever its password?
+export function isAddressFor(saved: string, owner: string, login: Login): boolean {
+  if (!URL.canParse(saved)) return false;
+  const [a, b] = [new URL(saved), new URL(loginAddress(owner, login, "x"))];
+  const where = (u: URL) => [u.hostname, u.port || "5432", u.pathname, u.username].join(" ");
+  return where(a) === where(b);
+}
+
+// A clear "wrong password", and nothing else. Postgres has a code for it; Neon's front door sends a
+// general code instead, so there the message has to say so.
+export function isWrongPassword(err: unknown): boolean {
+  const { code, message = "" } = err as { code?: string; message?: string };
+  return code === "28P01" || (code === "XX000" && message.startsWith("password authentication failed for user"));
+}
+
 // Sets lines in a settings file, leaving every other line exactly as it was. If a name is there more
 // than once the last one is what counts, so that one is set and the earlier ones go.
 export function withSettings(text: string, values: Record<string, string>): string {
