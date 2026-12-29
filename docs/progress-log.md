@@ -1573,3 +1573,5 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Next:**
 1. A page to browse 10 to 20 real books, so Grim can see how the data is captured before more is loaded.
 2. The pipeline and a 50-book dry run (stage 4).
+
+**Later the same day:** the browsing page (`scripts/browse-books.mts`) showed Grim 20 real books as the database holds them. "Looks pretty good so far." His questions led to the [stage 4 plan](./engineering/index-stage-4-plan.md): fill in fiction or nonfiction, form, age group, setting and ingredients with a separate AI call; leave the mood tagger and its five-mood limit alone. He also asked for a hosting review, now on the roadmap for after the friend test.

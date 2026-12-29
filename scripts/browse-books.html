@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browse the book database</title>
+<style>
+:root { --page:#eef0f3; --card:#fff; --ink:#1b2330; --muted:#5d6878; --line:#dde2e9; --accent:#2456c7; --soft:#e6edfb; --gap:#8a5a00; --gapbg:#fbefd2; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --page:#12161d; --card:#1b212b; --ink:#e9edf3; --muted:#9aa5b5; --line:#2e3745; --accent:#8fb0f5; --soft:#1f2c47; --gap:#f0c56e; --gapbg:#3a2e12; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.wrap { max-width:1080px; margin:0 auto; padding:24px 16px 60px; }
+h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:22px; line-height:1.2; margin:0; } h3 { font-size:13px; font-weight:600; color:var(--muted); margin:22px 0 8px; }
+p { margin:0; max-width:68ch; } .muted { color:var(--muted); } small { font-size:12.5px; }
+.layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:16px; margin-top:18px; align-items:start; }
+nav, .book { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+nav { padding:6px; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+nav button { display:block; width:100%; text-align:left; border:0; background:none; color:inherit; font:inherit; font-size:14px; line-height:1.35; padding:8px 10px; border-radius:8px; cursor:pointer; }
+nav button:hover { background:var(--page); } nav button[aria-current="true"] { background:var(--soft); }
+nav small { display:block; color:var(--muted); }
+.book { padding:22px; } .head { display:flex; gap:18px; } .head > div { min-width:0; }
+.head img { width:110px; height:auto; align-self:flex-start; border-radius:4px; } .nocover { flex:none; width:110px; height:160px; border:1px dashed var(--line); border-radius:4px; display:grid; place-items:center; color:var(--muted); font-size:12.5px; text-align:center; }
+.switch { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:18px; }
+.switch button { border:0; background:none; color:inherit; font:inherit; font-size:14px; padding:6px 14px; cursor:pointer; } .switch button[aria-pressed="true"] { background:var(--soft); color:var(--accent); font-weight:600; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:13.5px; }
+.strong { background:var(--accent); border-color:var(--accent); color:var(--card); } .clear { background:var(--soft); border-color:var(--accent); } .hint { border-style:dashed; border-color:var(--muted); }
+.gap { background:var(--gapbg); color:var(--gap); border-color:transparent; }
+dl { display:grid; grid-template-columns:max-content minmax(0,1fr) max-content; gap:5px 16px; margin:0; font-size:14px; } dt { color:var(--muted); } dd { margin:0; overflow-wrap:anywhere; } dd.from { color:var(--muted); font-size:12.5px; }
+.desc { white-space:pre-line; overflow-wrap:anywhere; }
+.scroll { overflow:auto; max-height:320px; border:1px solid var(--line); border-radius:8px; } table { border-collapse:collapse; font-size:13px; } th, td { text-align:left; vertical-align:top; padding:6px 10px; border-bottom:1px solid var(--line); max-width:320px; overflow-wrap:break-word; } th { color:var(--muted); font-weight:500; white-space:nowrap; } td.id { font-family:ui-monospace,monospace; font-size:12px; white-space:nowrap; } td.same { color:var(--accent); }
+textarea { width:100%; min-height:76px; font:inherit; color:inherit; background:var(--page); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+.act { font:inherit; font-size:14px; border:1px solid var(--accent); color:var(--accent); background:none; border-radius:8px; padding:6px 12px; margin-top:8px; cursor:pointer; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:760px) { .layout { grid-template-columns:minmax(0,1fr); } nav { position:static; max-height:220px; } dl { grid-template-columns:max-content minmax(0,1fr); } dd.from { grid-column:2; margin-top:-5px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Browse the book database</h1>
+  <p class="muted">Real books, saved and read back the way the database holds them. As you look: could you tell whether you'd want this book? What would you want to know that isn't here? Does anything look wrong?</p>
+  <div class="layout"><nav id="list" aria-label="Books"></nav><main class="book" id="book"></main></div>
+</div>
+<script>
+const { model, books } = /*DATA*/null;
+const SOURCE = { openlibrary: "Open Library", hardcover: "Hardcover", ours: "Us" };
+const TRAITS = { pace: "Pace", focus: "People or plot", style: "Writing style", ideas: "Think or escape", ending: "Ending" };
+let at = 0, view = "book";
+const KEY = "browse-books-notes";
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+
+// Everything from a catalog goes in as text, never as HTML.
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in e ? (e[k] = v) : e.setAttribute(k, v);
+  e.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  return e;
+}
+const h3 = (t) => el("h3", { textContent: t });
+const from = (s) => SOURCE[s] || s || "";
+const chip = (t, kind = "") => el("span", { className: "chip " + kind, textContent: t });
+
+// The chosen edition's page count, or else any other we hold: Hardcover's is for the book as a whole.
+const pagesOf = (b) => b.editions.find((e) => e.id === b.defaultEdition && e.pages) || b.editions.find((e) => e.pages);
+
+function gaps(b) {
+  const g = [];
+  if (!b.cover) g.push("cover");
+  if (!pagesOf(b)) g.push("page count");
+  if (!b.category) g.push("fiction or nonfiction");
+  if (!b.audience) g.push("who it's for (adult, young adult, children)");
+  if (!b.form) g.push("form (novel, stories, essays…)");
+  if (!b.subjects.length) g.push("subjects");
+  if (!b.originalLanguage) g.push("original language");
+  if (!b.tags.length) g.push("moods");
+  for (const t of Object.keys(TRAITS)) if (b.tags.length && !b.tags.some((x) => x.trait === t)) g.push(TRAITS[t].toLowerCase() + " (the AI couldn't tell)");
+  return g;
+}
+
+function asBook(b) {
+  const ed = b.editions.find((e) => e.id === b.defaultEdition);
+  const pages = pagesOf(b);
+  const src = (name) => b.sources[name] ? from(b.sources[name].source) : "";
+  const genres = b.labels.filter((l) => l.kind === "genre").map((l) => l.name);
+  const facts = [
+    ["First published", b.firstPublishedYear, src("firstPublishedYear")],
+    ["Pages", pages && pages.pages, pages && from(pages.source)],
+    ["Publisher", b.publisher, ed && from(ed.source)],
+    ["ISBN", b.isbn13, ed && from(ed.source)],
+    ["Series", b.seriesName, src("seriesName")],
+    ["Editions we hold", b.editions.filter((e) => e.source === "openlibrary").length || null, "Open Library"],
+    ["Genres", genres.join(", "), genres.length ? "Hardcover" : ""],
+    ["Subjects", b.subjects.slice(0, 15).join(", ") + (b.subjects.length > 15 ? ` and ${b.subjects.length - 15} more` : ""), b.subjects.length ? "Open Library" : ""],
+  ].filter(([, v]) => v);
+  const moods = b.tags.filter((t) => t.trait === "mood");
+  return [
+    el("div", { className: "head" },
+      b.cover ? el("img", { src: b.cover.url, alt: "Cover of " + b.title, loading: "lazy" }) : el("div", { className: "nocover", textContent: "No cover stored" }),
+      el("div", {}, el("h2", { textContent: b.title }), el("p", { className: "muted", textContent: b.authors.join(", ") }),
+        b.summary && el("p", { textContent: b.summary, style: "margin-top:10px" }), b.summary && el("small", { className: "muted", textContent: "Our AI's summary, written without seeing the title" }))),
+    h3("Moods"), moods.length ? el("div", { className: "chips" }, ["strong", "clear", "hint"].flatMap((s) => moods.filter((m) => m.strength === s).map((m) => chip(`${m.tag} · ${s}`, s)))) : el("p", { className: "muted", textContent: "None" }),
+    h3("How it reads"), el("dl", {}, b.tags.filter((t) => t.trait !== "mood").flatMap((t) => [el("dt", { textContent: TRAITS[t.trait] }), el("dd", { textContent: t.tag }), el("dd", { className: "from", textContent: "Our AI" })])),
+    h3("What's missing"), el("div", { className: "chips" }, gaps(b).map((g) => chip(g, "gap"))), el("small", { className: "muted", textContent: "Nothing fills in category, audience, form or original language yet. That's the real loading step's job." }),
+    h3("Facts, and where each came from"), el("dl", {}, facts.flatMap(([k, v, s]) => [el("dt", { textContent: k }), el("dd", { textContent: v }), el("dd", { className: "from", textContent: s || "" })])),
+    h3("Description" + (src("description") ? ", from " + src("description") : "")), el("p", { className: "desc", textContent: b.description || "None" }),
+  ];
+}
+
+const show = (v) => v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+const short = (s) => s.length > 220 ? s.slice(0, 220) + "…" : s;
+const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/;
+function asTables(b) {
+  return [
+    el("h2", { textContent: b.title }), el("p", { className: "muted", textContent: "The same book as separate rows. The blue ID is this book's own: it's how the database knows which rows belong together." }),
+    b.tables.flatMap((t) => [
+      h3(`${t.name} · ${t.holds} · ${t.rows.length} ${t.rows.length === 1 ? "row" : "rows"}`),
+      // One wide row reads better as a list of its columns.
+      t.rows.length === 1 && Object.keys(t.rows[0]).length > 8 ? el("dl", {}, Object.entries(t.rows[0]).flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: short(show(v)) || "(empty)", style: show(v) ? (show(v) === b.id ? "color:var(--accent)" : "") : "color:var(--muted)" }), el("dd", { className: "from" })])) :
+      t.rows.length ? el("div", { className: "scroll", tabIndex: 0 }, el("table", {},
+        el("thead", {}, el("tr", {}, Object.keys(t.rows[0]).map((k) => el("th", { textContent: k })))),
+        el("tbody", {}, t.rows.map((r) => el("tr", {}, Object.values(r).map((v) => { const s = show(v), id = UUID.test(s); return el("td", { className: (id ? "id" : "") + (s === b.id ? " same" : ""), textContent: id ? s.slice(0, 8) + "…" : short(s), title: id ? s : "" }); })))))) : el("p", { className: "muted", textContent: "No rows" }),
+    ]),
+  ];
+}
+
+function draw() {
+  const b = books[at];
+  document.getElementById("list").replaceChildren(...books.map((x, i) => el("button", { type: "button", "aria-current": String(i === at), onclick: () => { at = i; draw(); scrollTo(0, 0); } }, x.title, el("small", { textContent: x.authors.join(", ") + (notes[x.id] ? " · noted" : "") }))));
+  const button = (v, label) => el("button", { type: "button", "aria-pressed": String(view === v), onclick: () => { view = v; draw(); }, textContent: label });
+  const copied = el("small", { className: "muted", role: "status" });
+  const note = el("textarea", { id: "note", value: notes[b.id] || "", oninput: (e) => { notes[b.id] = e.target.value; try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch {} } });
+  document.getElementById("book").replaceChildren(
+    el("div", { className: "switch" }, button("book", "As a book"), button("tables", "As tables")),
+    ...(view === "book" ? asBook(b) : asTables(b)).flat(Infinity).filter(Boolean),
+    el("h3", {}, el("label", { htmlFor: "note", textContent: "Your notes on this book" })), note,
+    el("button", { type: "button", className: "act", textContent: "Copy all my notes", onclick: async () => {
+      const text = books.filter((x) => (notes[x.id] || "").trim()).map((x) => `${x.title}: ${notes[x.id].trim()}`).join("\n\n") || "No notes yet";
+      try { await navigator.clipboard.writeText(text); copied.textContent = " Copied. Paste them to Claude."; } catch { note.value = text; note.select(); copied.textContent = " Couldn't copy by itself: press Cmd+C."; }
+    } }), copied);
+}
+draw();
+</script>
+</body>
+</html>

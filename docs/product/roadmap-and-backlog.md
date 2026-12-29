@@ -130,6 +130,7 @@ Bucket: **v0** (in [scope](./v0-scope.md)) · **Later** (real app, after v0) · 
 | Few main tabs | v0 | Six or fewer; Discover live, others "coming soon" |
 | In-app feedback (picks + general) | v0 | Stored |
 | Web app first, then app store | v0 → Later | |
+| Hosting review: compare Vercel with other hosts on cost, time limits and effort to move | Later | After the friend test, before going public or charging (Grim, Dec 29). The free plan is for non-commercial use only (decision 9.10). Until then, no Vercel-only features unless chosen on purpose |
 | Sign-in | Later | Required before public launch |
 | Push notifications (useful, not spam) | Later | |
 | Social media video marketing | Vision | Short clips of the reveal and cards |
