@@ -33,6 +33,8 @@ Readers' answers filter on fiction or nonfiction and age group, and the catalogs
 - **It's kept in its own table,** with the model, instructions and source texts that made it, so taking out a catalog also takes out what was made from its text (6.33). That's one database change, plus the code that saves, reads and removes it.
 - **Title and author stay hidden,** as in the tagger, so famous books don't get richer facts from the AI's memory.
 
+**Asked twice (Grim, Dec 29).** On the 50 books the AI answers the new facts twice, separately. Fiction or nonfiction, form and age group are kept only when both answers agree; otherwise they're "can't tell". Setting and ingredients are compared by eye. How often the answers change decides whether every book is asked twice at 500 and beyond, which would add about $3 for 12,000 books. The mood tagger had this test in stage 2.
+
 **Pass marks, set now:**
 - **Fiction or nonfiction:** agrees with the catalogs on at least 95% of the books where a subject or genre says "fiction" or "nonfiction" in so many words. For this test **those words are hidden from the AI**, or it would be marked on answers it was given. With about 40 such books, two misses are allowed: enough to catch a bad method, not to prove a good one, so it's measured again at 500. Under the mark, it isn't used to filter.
 - **Age group:** too few catalog labels to test on 50 books. It's checked by hand at 500, and no promise to a reader rests on it before then.
