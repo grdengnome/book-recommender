@@ -218,7 +218,7 @@ Image files don't go in the database (size, transfer limits, speed). **The recor
 
 **Backfilling.** New data that can be derived from what we kept, or that is a fact about a book, can be added to old records. Data only observable in the moment cannot; old rows get "unknown", never a guess. Backfilled values are labelled as such.
 
-**Size.** The full structure is designed from day one, and tables are created when first used (Part 4); the book count starts small. Rough estimate: 10–15 KB per book all-in, so 20,000–30,000 books fit Neon's 1 GB; the pilot measures the real figure. The Open Library download is processed offline and only the chosen books are loaded.
+**Size.** The full structure is designed from day one, and tables are created when first used (Part 4); the book count starts small. Rough estimate: 10–15 KB per book all-in, so 20,000–30,000 books fit Neon's 1 GB; the pilot measures the real figure. (Dec 28: the raw catalog records alone averaged about 16 KB for 80 real books, before the database compresses them, so the estimate may be low; 10,000 books would still be about 160 MB of raw records.) The Open Library download is processed offline and only the chosen books are loaded.
 
 ### Covers
 
@@ -402,7 +402,7 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 - **Every stage:**
   - **Definition of done:** the check passes, docs are updated, and any change from the design has a decision entry.
   - **An undo:** each engine change ships behind a setting.
-  - **Data checks:** the pipeline refuses bad data (missing descriptions, impossible page counts, tags outside the vocabulary, duplicates). A bad edition is dropped, not the whole book.
+  - **Data checks:** the pipeline refuses bad data (missing descriptions, impossible page counts, tags outside the vocabulary, duplicates). A bad edition is dropped, not the whole book. Page counts come from both catalogs, and a book with no stated category or audience is marked unknown until something settles it ([progress log, Dec 28](../progress-log.md)).
   - **Snapshots:** the previous index snapshot is kept.
   - **A time box:** if a stage overruns, stop and re-plan.
   - **Gate results** are written up in the progress or eval log.

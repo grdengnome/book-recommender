@@ -1542,7 +1542,18 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Conclusion:** the part of the database that holds books and tags is built and tested offline. The reader side waits until screens exist to fill it (decision 6.33).
 - **Planned from the questions the app will ask,** which added three things to the November design: mood strength, a home for the AI's summary, and what made each set of tags.
 - **The hard-to-change part is IDs,** so they have their own permanent list, restored first in any rebuild. The first version worked them out from catalog IDs alone; the reviewer showed a merge or a newly found catalog ID would have changed them.
-- **Proved by tests:** the app's login can only read, and Hardcover can be taken out without leaving a trace.
+- **Proved by tests:** the app's login can only read, and Hardcover can be taken out with none of its data left behind.
+- **Tried on real records** (the tag trial's 80 books, `scripts/catalog-gaps.mts`): all 80 saved and read back, none refused. The books were drawn from Hardcover and had to have a description, so "80 of 80" for those two says nothing about books in general. What the rest shows:
+
+| Fact | Open Library alone | With Hardcover |
+|---|---|---|
+| Any record | 63 of 80 | 80 (by design) |
+| Description | 41 (29 of 35 well known, 12 of 45 lesser known) | 80 (by design) |
+| Page count | 57 | 79 |
+| Subjects or genres | 51 | 77 |
+
+- **What it means for the pipeline (stage 4):** page counts must be taken from Hardcover too, or 23 of these 80 books could never answer a length question. Fiction or nonfiction is stated outright for 64, and a young audience for only 7, so silence can't be read as "for adults".
+- **A dependence to watch:** 39 of the 80 get their description, and so their mood tags, only from Hardcover, and 33 of those are lesser known. If Hardcover ever says no (6.18), the lesser-known books lose most.
 
 **Next:**
 1. Connect Neon (stage 3b): Grim makes the account; the same permission test runs on the real host.
