@@ -104,7 +104,7 @@ Feedback is for diagnosis only in v0; it doesn't change tags or picks. Typed fee
 
 **v0 events** (each defined in the event dictionary): pick shown · thumbs and thumbs changed · thumbs-down reasons · already read and its follow-up · open-box text · "Not quite? Try again" · taps on the "coming soon" tabs · "add to shelf" taps · general feedback · failed requests.
 
-**Tables: created when first used.** v0 creates only the tables it writes to. Book side: works, editions, authors, work authors, external IDs, source records, work tags, covers and cover variants. Reader side: visitors, recommendations, recommendation picks, events, rate-limit counts. Comparisons, readers and collection, and summary tables are designed (Part 5's diagram) but created by the PR that first writes to them. Everything points at stable IDs (our book ID, the visitor ID), so later tables attach without changing existing data.
+**Tables: created when first used.** v0 creates only the tables it writes to. Book side: our IDs, works, editions, authors, work authors, external IDs, source records, labels, tag sets, work tags, covers and hidden covers (built, 6.33); cover variants come with the cover track. Reader side: visitors, recommendations, recommendation picks, events, rate-limit counts. Comparisons, readers and collection, and summary tables are designed (Part 5's diagram) but created by the PR that first writes to them. Everything points at stable IDs (our book ID, the visitor ID), so later tables attach without changing existing data.
 
 **Room for data we haven't thought of yet:**
 - Every event has a flexible field that holds any number of named items. Something new can be recorded from the next release with no database change; an item gets its own column once we filter on it often.
@@ -182,7 +182,8 @@ The structure itself is `lib/books/migrations/`, and what the app may ask for is
 ```
 BOOK SIDE (changes slowly, read constantly)
 book_ids ── works            (every ID ever given, and what it was merged into; never deleted)
-  └──< external_ids           (Open Library, Hardcover, ISBN…)
+  └──< external_ids           (Open Library, Hardcover)
+hidden_covers                (the kill switch: never shown again, on any book)
 works ──< editions ──< covers ──< cover_variants   (variants are created by the cover track)
   │└──< work_authors >── authors
   ├──< work_labels       (subjects, genres and Hardcover's moods, as each source words them)
@@ -235,7 +236,7 @@ Covers are a core part of what makes the app distinctive: having the images, pre
 | Date fetched | Nov 20, 2026 |
 | Terms | "display only, credit and link back required" |
 | Check result | real cover / stand-in rejected |
-| Visibility | shown / hidden (the kill switch: per book, per publisher, or everything) |
+| Visibility | shown / hidden (the kill switch: one cover, or every cover from a publisher; a permanent list, so a rebuild can't undo it) |
 
 **Every generated variant records how it was made** (its recipe), so it can be referenced or recreated even after the design engine changes: engine or provider, model and version, prompt (a versioned prompt file in the repo), settings (seed, scale, other parameters), the input cover, the code version, date, approval and cost. AI tools don't always reproduce exactly, so the saved file is the source of truth and the recipe is the record.
 
@@ -273,7 +274,7 @@ A backup is a saved file, not a second database.
 
 | What | How | Why |
 |---|---|---|
-| Book index | Keep the pipeline's output files, the list of IDs first of all (6.33) | Rebuild without paying to re-tag or re-enhance, and with every book's ID unchanged |
+| Book index | Keep the pipeline's output files, the permanent record of IDs and hidden covers first of all (6.33) | Rebuild without paying to re-tag or re-enhance, and with every book's ID unchanged |
 | Reader data | One export before the friend test, plus one after any deletion | Neon Free can only rewind 6 hours |
 | Card files | A second copy somewhere other than the main storage | Enhanced covers cost money and time to remake, and can't always be reproduced exactly |
 | Proof | One restore drill before friends use the app | An untested backup isn't a backup |

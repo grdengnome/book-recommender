@@ -1,7 +1,7 @@
 // Our own IDs. A new book's is worked out from the first outside ID it's saved with, so the same book
 // usually gets the same ID anywhere. That isn't enough on its own: a book can gain other outside IDs
 // or be merged. So the list of IDs (catalog.book_ids and external_ids) is what counts, and a rebuild
-// starts by putting it back (exportIds and restoreIds in store.ts).
+// starts by putting it back (exportPermanent and restorePermanent in store.ts).
 import { createHash } from "node:crypto";
 import type { ExternalId } from "@/lib/contracts/books";
 import { mainTitle, norm } from "@/lib/engine/sources/bookMatch";

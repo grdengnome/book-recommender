@@ -5,7 +5,8 @@ create schema catalog;
 
 -- Our own ID for every book there has ever been, kept apart from what we know about it. Readers'
 -- history will point here, so a row is never deleted: a book that turned out to be another one points
--- to it. Rebuilding the index empties the other tables and keeps this one and external_ids.
+-- to it. This table, external_ids and hidden_covers hold what no source file could give back, so a
+-- rebuild starts by restoring them.
 create table catalog.book_ids (
   id uuid primary key,
   merged_into uuid references catalog.book_ids (id),
@@ -13,7 +14,8 @@ create table catalog.book_ids (
 );
 create index book_ids_merged_into on catalog.book_ids (merged_into) where merged_into is not null;
 
--- Every ID other catalogs use for a book. One outside ID can only ever belong to one of ours.
+-- Every ID other catalogs use for a book. One outside ID can only ever belong to one of ours. Taking a
+-- source out removes its IDs from here, and ours stay.
 create table catalog.external_ids (
   source text not null check (source in ('openlibrary', 'hardcover')),
   external_id text not null check (external_id <> ''),
@@ -21,6 +23,15 @@ create table catalog.external_ids (
   primary key (source, external_id)
 );
 create index external_ids_book on catalog.external_ids (book_id);
+
+-- The kill switch: a cover listed here is never shown, on any book, however often it's saved again.
+create table catalog.hidden_covers (
+  source text not null check (source in ('openlibrary', 'hardcover')),
+  source_ref text not null,
+  reason text not null check (reason in ('taken down', 'stand-in')),
+  hidden_at timestamptz not null default now(),
+  primary key (source, source_ref)
+);
 
 -- One row per book as readers think of it. "sources" says where each filled column came from:
 -- {"description": {"source": "hardcover"}, "audience": {"source": "ours", "unsure": true}}
@@ -35,7 +46,8 @@ create table catalog.works (
   first_published_year int check (first_published_year between -3000 and 2100),
   original_title text,
   other_titles text[],
-  original_language text,
+  -- Three-letter codes, as Open Library uses ("eng", "swe").
+  original_language text check (original_language ~ '^[a-z]{3}$'),
   category text check (category in ('fiction', 'nonfiction')),
   form text check (form in ('novel', 'novella', 'stories', 'essays', 'memoir', 'narrative-nonfiction', 'poetry', 'graphic-novel', 'play', 'other')),
   audience text check (audience in ('adult', 'young-adult', 'children')),
@@ -75,7 +87,7 @@ create table catalog.editions (
   pages int check (pages between 1 and 10000),
   published_year int check (published_year between 1400 and 2100),
   publisher text,
-  language text,
+  language text check (language ~ '^[a-z]{3}$'),
   isbn13 text check (isbn13 ~ '^[0-9]{13}$'),
   translator text
 );
@@ -114,10 +126,8 @@ create table catalog.covers (
   width int check (width > 0),
   height int check (height > 0),
   terms text not null check (terms <> ''),
-  -- Whether the image is a real cover or a stand-in. Empty until it's been checked.
-  check_result text check (check_result in ('real', 'rejected')),
-  -- The kill switch: a hidden cover disappears at once, and the record of it stays.
-  visible boolean not null default true,
+  -- Set once someone or something has checked it's a real cover. A stand-in goes in hidden_covers.
+  checked_real boolean not null default false,
   fetched_at timestamptz not null default now(),
   unique (work_id, source, source_ref)
 );

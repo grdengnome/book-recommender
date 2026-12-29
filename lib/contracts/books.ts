@@ -24,6 +24,7 @@ export interface ExternalId {
   id: string;
 }
 
+// Languages are three-letter codes, as Open Library uses ("eng", "swe").
 export interface EditionInput {
   externalId: ExternalId;
   format?: string;
@@ -45,8 +46,8 @@ export interface CoverInput {
   terms: string;
   edition?: ExternalId;
   publisher?: string;
-  // Whether it's a real cover or a stand-in; left out until it's been checked.
-  check?: "real" | "rejected";
+  // True once it's been checked. A stand-in isn't saved with a flag: hide it (hideCover).
+  checkedReal?: boolean;
 }
 
 // The merged view of one book, as the pipeline saves it.
@@ -129,27 +130,33 @@ export type SaveOutcome =
   // Its outside IDs belong to more than one stored book. Not saved: they need merging first.
   | { outcome: "conflict"; between: string[] };
 
-// Every ID we've given out: which outside IDs it covers, and what it was merged into.
-export interface IdList {
+// What no source file could give back: every ID we've given out, which outside IDs it covers, what it
+// was merged into, and the covers we decided never to show.
+export type HiddenReason = "taken down" | "stand-in";
+export interface PermanentRecord {
   ids: Array<{ id: string; mergedInto?: string }>;
   external: Array<ExternalId & { book: string }>;
+  hiddenCovers: Array<{ source: ExternalId["source"]; ref: string; reason: HiddenReason }>;
 }
 
 export interface BookPipelineStore extends BookStore {
-  // The list of IDs is saved with the pipeline's other files. A rebuild puts it back first, into an
-  // empty database, so every book gets the ID readers' history knows.
-  exportIds(): Promise<IdList>;
-  restoreIds(list: IdList): Promise<void>;
-  // A source's record as received (minus NUL characters, which Postgres can't hold), so the merged view can always be rebuilt.
+  // Saved with the pipeline's other files. A rebuild puts it back first, into an empty database, so
+  // every book gets the ID readers' history knows and a hidden cover stays hidden.
+  exportPermanent(): Promise<PermanentRecord>;
+  restorePermanent(record: PermanentRecord): Promise<void>;
+  // The kill switch: this cover disappears at once, from every book, for good.
+  hideCover(source: ExternalId["source"], ref: string, reason: HiddenReason): Promise<void>;
+  // A source's record as received (minus broken characters, which Postgres can't hold), so the merged view can always be rebuilt.
   saveSourceRecord(record: ExternalId & { data: unknown; fetchedAt: Date }): Promise<void>;
   saveBook(book: BookInput): Promise<SaveOutcome>;
   // A new set becomes the current one; earlier sets are kept, to compare or go back to.
   saveTags(bookId: string, set: TagSetInput): Promise<void>;
-  // Two records turned out to be one book. The old ID keeps working, a hidden cover stays hidden, and
-  // the tags move across if the book that stays has none. Save the kept book again to refresh its facts.
+  // Two records turned out to be one book. The old ID keeps working, and the tags
+  // move across if the book that stays has none. Save the kept book again to refresh its facts.
   mergeBooks(keep: string, gone: string): Promise<void>;
   // Takes a source out entirely: its records, facts, labels, editions and covers, and any tags made
   // from its text. A book whose title came from it is withdrawn until it's saved again from another
-  // source; one that only lost some facts is marked for review.
+  // source; one that only lost some facts is marked for review. Save those
+  // again before adding new books: until then, one that lost its author can't be recognised as a lookalike.
   removeSource(source: ExternalId["source"]): Promise<{ withdrawn: number; needReview: number }>;
 }

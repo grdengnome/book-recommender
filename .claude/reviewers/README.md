@@ -34,7 +34,7 @@ The reviewer picks experts mostly from **what the PR touches**, using the table 
 | `lib/engine/recommend.ts` | Reliability, plus whichever of the above the change touches |
 | `evals/**`, `docs/quality/readiness-bar.md` | Eval methods |
 | `package.json`, `package-lock.json`, `.github/**` | Supply chain |
-| `lib/trace/**`, logs, stored data, `.local/` paths | Data and privacy |
+| `lib/trace/**`, `lib/books/**`, logs, stored data, `.local/` paths | Data and privacy |
 | Any `CLAUDE.md`, `docs/**`, `README.md` files, `.claude/**` | Docs and knowledge, **on top of the 3** (decision 11.14): when the doc change only follows the code, a light check that the docs match the change |
 | Docs only | Docs and knowledge, plus the expert for any doc named above (such as `docs/quality/readiness-bar.md`) |
 

@@ -13,8 +13,11 @@ grant usage on schema catalog to books_reader, books_writer;
 grant select on all tables in schema catalog to books_reader;
 -- The pipeline changes rows, never the structure.
 grant select, insert, update, delete on all tables in schema catalog to books_writer;
--- Except the list of IDs, which nothing may ever delete from.
-revoke delete on catalog.book_ids from books_writer;
+-- Except what must last: an ID can be merged but never changed or deleted, and only the owner can
+-- bring a hidden cover back.
+revoke update, delete on catalog.book_ids from books_writer;
+grant update (merged_into) on catalog.book_ids to books_writer;
+revoke update, delete on catalog.hidden_covers from books_writer;
 grant usage on all sequences in schema catalog to books_writer;
 
 -- Tables added later follow the same rule without anyone having to remember it.
