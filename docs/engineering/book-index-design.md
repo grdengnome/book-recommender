@@ -383,7 +383,7 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 | 3a | Database, books side: the contract, the structure, setup scripts, a read-only login for the app ([6.33](../decisions.md)) | Offline contract tests; the app's login can't change anything; 80 real catalog records loaded into a practice database |
 | 3b | Neon connected: the account, the structure, two limited logins, one setup command. **Done Dec 29** | The same permission test on the real host. Times from Vercel wait for the pilot, when there are books to ask for |
 | 3c | Reader side: the contract, tables, the no-delete login and a development copy of the database. After the question flow and feedback screens have something to save, and before any friend uses the app | The "can't delete" test; the delete command's test |
-| 4 | Pipeline, a ~50-book dry run, then the 500-book pilot: import, tags, summaries, cover links with sources, fame numbers | Bytes and dollars per book; cover counts by source; a 20-cover spot-check; one check of the mood tags on the 20 sealed books (6.32) |
+| 4 | Pipeline, a ~50-book dry run, then the 500-book pilot ([plan](./index-stage-4-plan.md)): import, tags, summaries, cover links with sources, fame numbers | Bytes and dollars per book; cover counts by source; a 20-cover spot-check; one check of the mood tags on the 20 sealed books (6.32) |
 | 4b | Thin end-to-end run on pilot books, behind a setting, not judged for quality | It works end to end; real timings |
 | **Gate 2** | **Do the numbers hold?** | Size, cost and speed fit the design; enough real covers; if not, adjust before the full load |
 | 5 | The v0 starter set (Part 7) | Part 7's checks |

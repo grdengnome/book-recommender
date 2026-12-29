@@ -60,10 +60,13 @@ const h3 = (t) => el("h3", { textContent: t });
 const from = (s) => SOURCE[s] || s || "";
 const chip = (t, kind = "") => el("span", { className: "chip " + kind, textContent: t });
 
+// The chosen edition's page count, or else any other we hold: Hardcover's is for the book as a whole.
+const pagesOf = (b) => b.editions.find((e) => e.id === b.defaultEdition && e.pages) || b.editions.find((e) => e.pages);
+
 function gaps(b) {
   const g = [];
   if (!b.cover) g.push("cover");
-  if (!b.pages) g.push("page count");
+  if (!pagesOf(b)) g.push("page count");
   if (!b.category) g.push("fiction or nonfiction");
   if (!b.audience) g.push("who it's for (adult, young adult, children)");
   if (!b.form) g.push("form (novel, stories, essays…)");
@@ -76,15 +79,16 @@ function gaps(b) {
 
 function asBook(b) {
   const ed = b.editions.find((e) => e.id === b.defaultEdition);
+  const pages = pagesOf(b);
   const src = (name) => b.sources[name] ? from(b.sources[name].source) : "";
   const genres = b.labels.filter((l) => l.kind === "genre").map((l) => l.name);
   const facts = [
     ["First published", b.firstPublishedYear, src("firstPublishedYear")],
-    ["Pages", b.pages, ed && from(ed.source)],
+    ["Pages", pages && pages.pages, pages && from(pages.source)],
     ["Publisher", b.publisher, ed && from(ed.source)],
     ["ISBN", b.isbn13, ed && from(ed.source)],
     ["Series", b.seriesName, src("seriesName")],
-    ["Editions we hold", b.editions.length || null, ""],
+    ["Editions we hold", b.editions.filter((e) => e.source === "openlibrary").length || null, "Open Library"],
     ["Genres", genres.join(", "), genres.length ? "Hardcover" : ""],
     ["Subjects", b.subjects.slice(0, 15).join(", ") + (b.subjects.length > 15 ? ` and ${b.subjects.length - 15} more` : ""), b.subjects.length ? "Open Library" : ""],
   ].filter(([, v]) => v);

@@ -28,7 +28,7 @@ export function toBook(r: Raw): BookInput | undefined {
   }));
   // Hardcover gives one page count for the book, not one per edition, and it's often the only one there is.
   if (hc?.pages && !editions.some((e) => e.pages)) editions.push({ externalId: { source: "hardcover", id: `book-${hc.id}` }, pages: hc.pages, english: false });
-  const best = editions.find((e) => e.english && e.pages) ?? editions.find((e) => e.pages) ?? editions[0];
+  const best = editions.find((e) => e.english && e.pages) ?? editions.find((e) => e.pages && e.externalId.source === "openlibrary") ?? editions[0];
   const firstYear = doc?.first_publish_year ?? hc?.release_year;
   const series = r.editions?.find((e) => e.series?.length)?.series?.[0];
   return {
