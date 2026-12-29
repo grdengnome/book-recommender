@@ -71,6 +71,8 @@ What each outside service gets when a reader asks for picks, and how long it kee
 | **Hardcover** | Tag IDs from our fixed vocabulary, and book titles and authors. Never the reader's own words | To find tag-matched books, and each pick's description and moods | Unknown; assume it's kept |
 | **Vercel** (hosting) | Request details (address, browser, time) and the lines the server prints, which today include each request's picks and, when a card is rewritten, its card text | To run the app | Runtime logs: 1 hour on the Hobby plan. [Vercel's runtime logs page](https://vercel.com/docs/logs/runtime) |
 
+Neon (the database host, connected Dec 29, 2026) isn't in this table yet because it holds only book records. Add it when the reader side is built (index stage 3c).
+
 **Open questions for later:**
 - Whether the model's search words should be scrubbed of personal details before they go to Open Library. A decision for Grim if the privacy note raises it.
 - Card text in production logs: it should print only when debug traces are on. A code fix in the reliability PR (sweep finding S30).

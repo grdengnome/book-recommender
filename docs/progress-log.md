@@ -1558,3 +1558,18 @@ Alongside: dependency checkup PR (npm reports 25 package vulnerabilities); claim
 **Next:**
 1. Connect Neon (stage 3b): Grim makes the account; the same permission test runs on the real host.
 2. The pipeline and a 50-book dry run (stage 4).
+
+---
+
+## December 29, 2026 — Index stage 3b: the book database is live on Neon
+
+**Conclusion:** the structure and both limited logins are on the real host (Postgres 18.7, N. Virginia), and every check passed on the first run. It holds no books yet.
+- **One command does it all** (`scripts/books-setup.mts`): applies changes, makes the logins, saves their addresses, then tries forbidden actions with each login and undoes them. Run it again after any database change.
+- **Proved on Neon:** the app's login, through the pooler, can read and change nothing; the pipeline's can't delete IDs, bring back hidden covers or change the structure; a book saves and reads back unchanged.
+- **Speed from the Codespace:** 1.6 seconds for the first connection (possibly Neon waking up), then 39 ms to connect and 16 ms a question. The app's own speed, from Vercel, is measured in the pilot.
+- **Neon's own AI connector was left off:** it would give Claude wide access to the database. Read-only access can be looked at if pasting results gets tedious (Grim agreed).
+- **Two parts moved:** timings from Vercel to the pilot, and the development copy to stage 3c, when there's reader data to protect.
+
+**Next:**
+1. A page to browse 10 to 20 real books, so Grim can see how the data is captured before more is loaded.
+2. The pipeline and a 50-book dry run (stage 4).

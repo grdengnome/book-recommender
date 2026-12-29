@@ -1,6 +1,6 @@
 # Book index design
 
-> **Status:** Draft · Parts 1–3 agreed Nov 16, 2026; Part 4 agreed Nov 17; Part 5 agreed Nov 20; Part 6 agreed Nov 22; Part 7 agreed Nov 23. The design is complete. Built so far: the tag vocabulary and tagger (stage 2) and the books side of the database (stage 3a, not yet connected to a host).
+> **Status:** Draft · Parts 1–3 agreed Nov 16, 2026; Part 4 agreed Nov 17; Part 5 agreed Nov 20; Part 6 agreed Nov 22; Part 7 agreed Nov 23. The design is complete. Built so far: the tag vocabulary and tagger (stage 2) and the books side of the database (stages 3a and 3b: live on Neon since Dec 29, empty until the pipeline fills it).
 
 The book index is our own database of books: the engine's backbone (decision 6.14). It is designed for the whole product (collection, rankings, reading stats, year summaries, premium), but v0 builds only a starter slice. This doc is the agreed design so far. The reasons are in [decisions](../decisions.md) 1.14, 3.16–3.17, 6.17–6.28, 6.31–6.33, 9.14, 10.8–10.13, 11.11 and 14.7.
 
@@ -381,8 +381,8 @@ Each stage is one PR with its check. ⚖️ marks high-stakes stages (they chang
 | 2 | Tag vocabulary v1 and the tag-and-summary prompt, tried on sample books with no database | The 80-book trial with Grim's blind review ([plan](../quality/tag-vocabulary-plan.md)) |
 | **Gate 1** | **Are tags worth it?** | At least 80% of the AI's moods fit, in Grim's blind review, with no rule broken (6.31). **Dec 27: missed at 77%; Grim chose to go ahead ([6.32](../decisions.md))**, with one more check at stage 4 |
 | 3a | Database, books side: the contract, the structure, setup scripts, a read-only login for the app ([6.33](../decisions.md)) | Offline contract tests; the app's login can't change anything; 80 real catalog records loaded into a practice database |
-| 3b | Neon connected: the account, the logins, a development copy | The same permission test on the real host; wake-up and query times from Vercel |
-| 3c | Reader side: the contract, tables and the no-delete login. After the question flow and feedback screens have something to save, and before any friend uses the app | The "can't delete" test; the delete command's test |
+| 3b | Neon connected: the account, the structure, two limited logins, one setup command. **Done Dec 29** | The same permission test on the real host. Times from Vercel wait for the pilot, when there are books to ask for |
+| 3c | Reader side: the contract, tables, the no-delete login and a development copy of the database. After the question flow and feedback screens have something to save, and before any friend uses the app | The "can't delete" test; the delete command's test |
 | 4 | Pipeline, a ~50-book dry run, then the 500-book pilot: import, tags, summaries, cover links with sources, fame numbers | Bytes and dollars per book; cover counts by source; a 20-cover spot-check; one check of the mood tags on the 20 sealed books (6.32) |
 | 4b | Thin end-to-end run on pilot books, behind a setting, not judged for quality | It works end to end; real timings |
 | **Gate 2** | **Do the numbers hold?** | Size, cost and speed fit the design; enough real covers; if not, adjust before the full load |
