@@ -45,6 +45,7 @@ Each doc starts with a status line:
 | [Dependencies](./engineering/dependencies.md) | How dependency updates arrive, and the upgrades we're deliberately holding back | Living |
 | [Repo guide](./engineering/repo-guide.md) | How the repo is organized, its rules, how to write the logs, and the restructure history | Living |
 | [Book index design](./engineering/book-index-design.md) | Our own book database: records, sources, tags, reader data, storage, covers, engine use and the starter set (all 7 parts agreed) | Draft |
+| [`engineering/index-stage-4-plan.md`](./engineering/index-stage-4-plan.md) | How books get loaded into the index: the steps, the new facts, the 50-book dry run and the 500-book pilot |
 | [Legal and IP register](./legal/register.md) | Every legal and IP item: risks, current rules, fallbacks, lawyer questions (covers first) | Living |
 
 ## Quality
