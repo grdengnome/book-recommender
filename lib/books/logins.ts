@@ -21,6 +21,9 @@ export async function setLogin(db: Db, login: Login, password: string): Promise<
   await db.exec(`${exists ? "alter" : "create"} role ${name} login password '${password}'; grant ${role} to ${name};`);
 }
 
+// Gives an existing login its role again, in case it was lost. Its password stays.
+export const giveRole = (db: Db, login: Login) => db.exec(`grant ${LOGINS[login].role} to ${LOGINS[login].name}`);
+
 // The app opens many short connections, so its address goes through Neon's pooler.
 export function loginAddress(owner: string, login: Login, password: string): string {
   const url = new URL(owner);
@@ -30,12 +33,15 @@ export function loginAddress(owner: string, login: Login, password: string): str
   return url.href;
 }
 
-// Sets lines in a settings file, leaving every other line exactly as it was.
+// Sets lines in a settings file, leaving every other line exactly as it was. If a name is there more
+// than once the last one is what counts, so that one is set and the earlier ones go.
 export function withSettings(text: string, values: Record<string, string>): string {
   let out = text;
   for (const [name, value] of Object.entries(values)) {
-    const line = new RegExp(`^${name}=.*$`, "m");
-    out = line.test(out) ? out.replace(line, () => `${name}=${value}`) : `${out}${out && !out.endsWith("\n") ? "\n" : ""}${name}=${value}\n`;
+    const line = `[ \\t]*(?:export[ \\t]+)?${name}[ \\t]*=.*`;
+    const left = (out.match(new RegExp(`^${line}$`, "gm")) ?? []).length;
+    for (let i = 1; i < left; i++) out = out.replace(new RegExp(`^${line}(\\r?\\n)`, "m"), "");
+    out = left ? out.replace(new RegExp(`^${line}$`, "m"), () => `${name}=${value}`) : `${out}${out && !out.endsWith("\n") ? "\n" : ""}${name}=${value}\n`;
   }
   return out;
 }
@@ -74,6 +80,12 @@ export async function tooMuch(db: Db, login: Login): Promise<string[]> {
   for (const t of tables) await attempt(`empty ${t}`, `truncate catalog.${t} cascade`);
   for (const where of ["catalog", "public"]) await attempt(`make a table in ${where}`, `create table ${where}.not_allowed (id int)`);
   await attempt("make a login", "create role not_allowed");
+  // Anywhere else in the database: no writing, and no new schemas.
+  const elsewhere = await db.query<{ name: string }>(`select n.nspname || '.' || c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where c.relkind in ('r', 'p') and n.nspname <> 'catalog' and n.nspname !~ '^(pg_|information_schema$)'
+      and (has_any_column_privilege(c.oid, 'INSERT, UPDATE') or has_table_privilege(c.oid, 'DELETE, TRUNCATE')) order by 1`);
+  for (const t of elsewhere) problems.push(`change ${t.name}`);
+  if ((await db.query<{ yes: boolean }>("select has_database_privilege(current_database(), 'CREATE') as yes"))[0].yes) problems.push("make a schema");
   const roles = await db.query<{ name: string }>("select rolname as name from pg_roles where rolname <> current_user and pg_has_role(current_user, oid, 'member') and rolname <> $1", [LOGINS[login].role]);
   for (const r of roles) problems.push(`act as ${r.name}`);
   const powers = await db.query("select from pg_roles where rolname = current_user and (rolsuper or rolcreatedb or rolcreaterole or rolbypassrls or rolreplication)");

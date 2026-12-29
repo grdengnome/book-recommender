@@ -13,11 +13,12 @@ const run = (on: Runner): Pick<Db, "query" | "exec"> => ({
 
 export function openBooks(address: string, { connections = 1 } = {}): { db: Db; close(): Promise<void> } {
   const url = new URL(address);
-  // Always encrypted, and always checking it's really the host: the address can't turn that off.
-  const local = LOCAL.has(url.hostname);
-  for (const setting of ["sslmode", "channel_binding"]) url.searchParams.delete(setting);
+  // Always encrypted, and always checking it's really the host. Only these five parts of the address are
+  // used, so nothing after a "?" can turn that off.
   const pool = new pg.Pool({
-    connectionString: url.href, ssl: local ? false : { rejectUnauthorized: true }, max: connections,
+    host: url.hostname, port: Number(url.port || 5432), database: decodeURIComponent(url.pathname.slice(1)),
+    user: decodeURIComponent(url.username), password: decodeURIComponent(url.password),
+    ssl: LOCAL.has(url.hostname) ? false : { rejectUnauthorized: true }, max: connections,
     connectionTimeoutMillis: 15_000, query_timeout: 30_000, // a sleeping host needs a moment to wake
   });
   // A host that goes to sleep drops idle connections. The pool opens a new one, so that isn't an error.
@@ -27,6 +28,10 @@ export function openBooks(address: string, { connections = 1 } = {}): { db: Db; 
     transaction: async (work) => {
       const client = await pool.connect();
       let broken = false;
+      // If the host hangs up partway, the next query fails and the transaction with it. Without a
+      // listener, the hang-up itself would stop the whole program.
+      const hungUp = () => { broken = true; };
+      client.on("error", hungUp);
       try {
         await client.query("begin");
         const result = await work({ ...run(client), transaction: async () => { throw new Error("Already in a transaction"); } });
@@ -36,6 +41,7 @@ export function openBooks(address: string, { connections = 1 } = {}): { db: Db; 
         await client.query("rollback").catch(() => { broken = true; });
         throw err;
       } finally {
+        client.off("error", hungUp);
         client.release(broken); // a connection that can't undo is thrown away, never reused
       }
     },

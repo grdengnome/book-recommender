@@ -3,10 +3,10 @@
 // Needs BOOKS_OWNER_URL in .env.local (the direct address, connection pooling off). It applies any new
 // migrations, makes the app's and the pipeline's logins and writes their addresses into .env.local,
 // then proves what each login can and can't do. It never prints an address or a password.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import type { BookInput } from "@/lib/contracts/books";
 import type { Db } from "@/lib/books/db";
-import { LOGINS, loginAddress, newPassword, setLogin, tooMuch, withSettings, type Login } from "@/lib/books/logins";
+import { giveRole, LOGINS, loginAddress, newPassword, setLogin, tooMuch, withSettings, type Login } from "@/lib/books/logins";
 import { migrate } from "@/lib/books/migrate";
 import { openBooks } from "@/lib/books/postgres";
 import { bookPipelineStore, bookStore } from "@/lib/books/store";
@@ -21,16 +21,30 @@ async function using<T>(address: string, work: (db: Db) => Promise<T>): Promise<
   try { return await work(db); } finally { await close(); }
 }
 
-// A login already saved in .env.local is kept if it still gets in to this same database.
+// Written beside the real file, then swapped in whole, so a failure partway can't lose other settings.
+function saveSetting(name: string, value: string): void {
+  const draft = `${FILE}.new.local`;
+  try {
+    writeFileSync(draft, withSettings(readFileSync(FILE, "utf8"), { [name]: value }), { mode: 0o600 });
+    renameSync(draft, FILE);
+  } finally {
+    rmSync(draft, { force: true });
+  }
+}
+
+// A login already saved in .env.local is kept if it still gets in to this same database. Only a clear
+// "wrong password" gets it a new one: that would lock out every other copy, so a passing fault stops here.
 async function works(address: string | undefined, login: Login, owner: string): Promise<boolean> {
   if (!address) return false;
   try {
+    if (!URL.canParse(address)) return false;
     const [a, b] = [new URL(address), new URL(loginAddress(owner, login, "x"))];
     if (a.host !== b.host || a.pathname !== b.pathname || a.username !== b.username) return false;
     await using(address, (db) => db.query("select 1"));
     return true;
-  } catch {
-    return false;
+  } catch (err) {
+    if ((err as { code?: string }).code === "28P01") return false;
+    throw err;
   }
 }
 
@@ -52,6 +66,7 @@ async function main() {
       const { name, setting } = LOGINS[login];
       const saved = process.env[setting];
       if (await works(saved, login, owner)) {
+        await giveRole(db, login);
         address[login] = saved!;
         console.log(`Login ${name}: already set up.`);
         continue;
@@ -59,7 +74,7 @@ async function main() {
       const password = newPassword();
       await setLogin(db, login, password);
       address[login] = loginAddress(owner, login, password);
-      writeFileSync(FILE, withSettings(readFileSync(FILE, "utf8"), { [setting]: address[login] }));
+      saveSetting(setting, address[login]);
       console.log(`Login ${name}: made, and saved in ${FILE} as ${setting}.`);
     }
   });
