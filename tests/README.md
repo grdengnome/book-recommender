@@ -1,6 +1,6 @@
 # tests/
 
-> **Status:** Living · Automatic checks, run on every pull request by GitHub Actions (`.github/workflows/checks.yml`). Last updated Dec 26, 2026. Every test file must be listed here; `claude-md.test.mts` checks.
+> **Status:** Living · Automatic checks, run on every pull request by GitHub Actions (`.github/workflows/checks.yml`). Last updated Dec 29, 2026. Every test file must be listed here; `claude-md.test.mts` checks.
 
 Run them all with `npm test`, or everything GitHub runs with `npm run check` (type check + lint + tests). Every test runs offline: no API keys, no network, no spend.
 
@@ -8,6 +8,7 @@ Run them all with `npm test`, or everything GitHub runs with `npm run check` (ty
 |---|---|
 | `ai-gateway.test.mts` | Every AI job has a slot with a known, priced model; an override setting changes only its own job and a bad one falls back; a missing key is reported before any call; nothing outside `lib/ai/` talks to a provider or names a model |
 | `books-database.test.mts` | The books side of the database (6.33), on a real Postgres in memory: a book comes back as saved; IDs survive a rebuild; lookalikes and conflicts are held, not merged; a merge keeps pages, cover and tags; a hidden cover never comes back; retagging keeps the old set; bad records are refused whole; removing a source leaves no trace of it; the app's login can only read; setup changes run once and in order |
+| `books-connection.test.mts` | The hosted database's two logins do their own job and no more, the check that proves it can fail, saving their addresses touches only its own lines, and an unencrypted connection is refused |
 | `card-evidence.test.mts` | Every card gets Hardcover's evidence, and only for the right book (decision 2.26): a same-title book by another author never feeds a card; thin records get a note forbidding claims about feel; a repeated pick isn't searched again |
 | `card-honesty.test.mts` | Cards are honest (decision 2.26): described from the records first, no claim beyond them, a real gap with the reader's ask gets a heads-up, the avoid list reaches the writer as data, the writer's private notes never reach the reader |
 | `claude-md.test.mts` | Every `CLAUDE.md` stays true (decision 11.15): named paths, settings and decisions exist, no superseded decision is cited, every temporary guardrail has an end, the root file stays within 150 lines; living docs cite no superseded decision; this table lists every test; the docs map links every README and `CLAUDE.md` |
